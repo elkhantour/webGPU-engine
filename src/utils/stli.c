@@ -1,9 +1,13 @@
 #include "stli.h"
 #include <string.h>
 
-StaticListStatus stli_create(size_t *capacity, size_t *count, const size_t num,
+StaticListStatus stli_create(size_t *capacity, size_t *count,
+                             size_t *out_type_size, const char **out_label,
+                             const size_t type_size, const size_t num,
                              const char *label) {
 
+  *out_type_size = type_size;
+  *out_label = label;
   *capacity = num;
   *count = 0;
 

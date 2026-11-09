@@ -46,7 +46,8 @@ typedef enum {
   _(Mipmap)                                                                    \
   _(Kawase)                                                                    \
   _(BGRA2RGBA)                                                                 \
-  _(Colormap)
+  _(Colormap)                                                                  \
+  _(Frustum)
 
 typedef enum {
 #define _(Label) ComputePipelineType_##Label,

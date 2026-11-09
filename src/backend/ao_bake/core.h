@@ -44,11 +44,7 @@ typedef struct {
   Mesh *owner;
 } AOBakeTextureListEntry;
 
-typedef struct {
-  AOBakeTextureListEntry *entries;
-  size_t capacity;
-  size_t count;
-} AOBakeTextureList;
+typedef DYNAMIC_LIST(AOBakeTextureListEntry) AOBakeTextureList;
 
 typedef struct {
   WGPUTexture texture;

@@ -38,7 +38,7 @@ void debug_view_add(DebugView *debug_view, const ViewDescriptor *view) {
   }
 
   // create view mesh
-  Mesh *new_view = &debug_view->mesh[debug_view->count++];
+  Mesh *new_view = &debug_view->entries[debug_view->count++];
   Primitive plane = primitive_plane();
 
   mesh_create_primitive(new_view, &(MeshCreatePrimitiveDescriptor){
@@ -117,12 +117,12 @@ void debug_view_compute_position(DebugView *debug_view, vec3 result) {
   float row = init_offset;
 
   for (size_t v = 1; v < debug_view->count; v++) {
-    col += VIEW_MARGIN / 100.0f + debug_view->mesh[v].scale[0];
+    col += VIEW_MARGIN / 100.0f + debug_view->entries[v].scale[0];
 
     // skip to new line
     if (col >= 2.0) {
       col = init_offset;
-      row += VIEW_MARGIN / 100.0f + debug_view->mesh[v].scale[1];
+      row += VIEW_MARGIN / 100.0f + debug_view->entries[v].scale[1];
     }
   }
 

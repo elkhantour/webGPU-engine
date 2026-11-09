@@ -4,8 +4,12 @@
 #include <string.h>
 
 FreeListStatus frli_create(void **entries, uint8_t **used, size_t *capacity,
-                           size_t *count, size_t type_size, size_t num,
+                           size_t *count, size_t *out_type_size,
+                           const char **out_label, size_t type_size, size_t num,
                            const char *label) {
+  *out_type_size = type_size;
+  *out_label = label;
+
   *entries = calloc(num, type_size);
   *used = calloc(num, sizeof(uint8_t));
   *capacity = num;

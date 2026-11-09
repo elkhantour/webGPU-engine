@@ -57,19 +57,16 @@ void shader_bind_group_create(Shader *shader, bind_group_index index) {
       &shader->bind_groups.entries[index].samplers;
 
   // init Uniforms array
-  dyli_create((void *)&uniform_group->entries, &uniform_group->capacity,
-              &uniform_group->count, sizeof(ShaderBindGroupUniformEntry),
-              SHADER_UNIFORMS_DEFAULT_CAPACITY, "Shader uniform list");
+  DYLI_CREATE(uniform_group, SHADER_UNIFORMS_DEFAULT_CAPACITY,
+              sizeof(ShaderBindGroupUniformEntry), "Shader uniform list");
 
   // init Texture array
-  dyli_create((void *)&texture_group->entries, &texture_group->capacity,
-              &texture_group->count, sizeof(ShaderBindGroupTextureEntry),
-              SHADER_UNIFORMS_DEFAULT_CAPACITY, "Shader texture list");
+  DYLI_CREATE(texture_group, SHADER_UNIFORMS_DEFAULT_CAPACITY,
+              sizeof(ShaderBindGroupTextureEntry), "Shader texture list");
 
   // init Sampler array
-  dyli_create((void *)&sampler_group->entries, &sampler_group->capacity,
-              &sampler_group->count, sizeof(ShaderBindGroupSamplerEntry),
-              SHADER_UNIFORMS_DEFAULT_CAPACITY, "Shader sampler list");
+  DYLI_CREATE(sampler_group, SHADER_UNIFORMS_DEFAULT_CAPACITY,
+              sizeof(ShaderBindGroupSamplerEntry), "Shader sampler list");
 
   shader->bind_groups.count++;
 }
@@ -85,19 +82,13 @@ void shader_bind_group_clear(Shader *shader) {
     ShaderBindGroup *current_group = &shader->bind_groups.entries[b];
 
     // reseting uniforms
-    dyli_free((void *)&current_group->uniforms.entries,
-              &current_group->uniforms.capacity,
-              &current_group->uniforms.count);
+    DYLI_FREE(&current_group->uniforms);
 
     // reseting textures
-    dyli_free((void *)&current_group->textures.entries,
-              &current_group->textures.capacity,
-              &current_group->textures.count);
+    DYLI_FREE(&current_group->textures);
 
     // reseting samplers
-    dyli_free((void *)&current_group->samplers.entries,
-              &current_group->samplers.capacity,
-              &current_group->samplers.count);
+    DYLI_FREE(&current_group->samplers);
 
     if (current_group->bind_group) {
       wgpuBindGroupRelease(current_group->bind_group);

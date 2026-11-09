@@ -109,15 +109,13 @@ typedef struct {
   WGPUTexture texture;
   WGPUTexture resolve_texture;
   WGPUTextureView resolve_view;
-  WGPUTextureView views[RENDER_PASS_VIEW_CAPACITY];
-  size_t views_count;
+  STATIC_LIST(WGPUTextureView, RENDER_PASS_VIEW_CAPACITY) views;
   WGPURenderPassColorAttachment attachment;
 } RenderPassColor;
 
 typedef struct {
   WGPUTexture texture;
-  WGPUTextureView views[RENDER_PASS_VIEW_CAPACITY];
-  size_t views_count;
+  STATIC_LIST(WGPUTextureView, RENDER_PASS_VIEW_CAPACITY) views;
   WGPURenderPassDepthStencilAttachment attachment;
 } RenderPassDepth;
 

@@ -24,57 +24,46 @@ typedef struct {
   const char *shader_name; // needed for debug purpose
 } MeshDrawPacket;
 
-typedef struct {
-  MeshDrawPacket *entries;
-  size_t count;
-  size_t capacity;
-} MeshDrawPacketList;
+typedef DYNAMIC_LIST(MeshDrawPacket) MeshDrawPacketList;
 
 EXTERN_C_BEGIN
 
 static inline DynamicListStatus
 mesh_draw_packet_list_create(MeshDrawPacketList *list, size_t capacity) {
-  return dyli_create((void **)&list->entries, &list->capacity, &list->count,
-                     sizeof(MeshDrawPacket), capacity, "Mesh Draw Packet List");
+  return DYLI_CREATE(list, sizeof(MeshDrawPacket), capacity,
+                     "Mesh Draw Packet List");
 }
 
 static inline MeshDrawPacket *
 mesh_draw_packet_list_new_entry(MeshDrawPacketList *list) {
-  MeshDrawPacket *entry = (MeshDrawPacket *)dyli_new_entry(
-      (void **)&list->entries, &list->capacity, &list->count,
-      sizeof(MeshDrawPacket), "Mesh Draw Packet List");
+  MeshDrawPacket *entry = (MeshDrawPacket *)DYLI_NEW_ENTRY(list);
 
   return entry;
 }
 
 static inline DynamicListStatus
 mesh_draw_packet_list_remove(MeshDrawPacketList *list, MeshDrawPacket *entry) {
-  return dyli_remove((void *)list->entries, &list->count,
-                     sizeof(MeshDrawPacket), (void *)entry,
-                     "Mesh Draw Packet List");
+  return DYLI_REMOVE(list, (void *)entry);
 }
 
 static inline DynamicListStatus
 mesh_draw_packet_list_destroy(MeshDrawPacketList *list) {
-  return dyli_free((void **)&list->entries, &list->capacity, &list->count);
+  return DYLI_FREE(list);
 }
 
 static inline DynamicListStatus
 mesh_draw_packet_list_remove_at_index(MeshDrawPacketList *list, size_t index) {
-  return dyli_remove_at_index((void *)list->entries, &list->count,
-                              sizeof(MeshDrawPacket), index,
-                              "Mesh Draw Packet List");
+  return DYLI_REMOVE_AT(list, index);
 }
 
 static inline DynamicListStatus
 mesh_draw_packet_list_empty(MeshDrawPacketList *list) {
-  return dyli_empty((void *)list->entries, &list->count,
-                    sizeof(MeshDrawPacket));
+  return DYLI_EMPTY(list);
 }
 
 static inline MeshDrawPacket *
 mesh_draw_packet_list_find_mesh(MeshDrawPacketList *list, Mesh *mesh,
-                                   size_t *index) {
+                                size_t *index) {
 
   for (size_t i = 0; i < list->count; i++)
     if (list->entries[i].mesh->id == mesh->id) {

@@ -5,6 +5,7 @@
 
 #include "core.h"
 #include "index.h"
+#include "utils/dyli.h"
 
 #define VERTEX_GROUP_CAPACITY_DEFAULT 53
 
@@ -25,11 +26,7 @@ typedef struct {
   size_t capacity;
 } VertexGroup;
 
-typedef struct {
-  VertexGroup *entries;
-  size_t count;
-  size_t capacity;
-} VertexGroupSet;
+typedef DYNAMIC_LIST(VertexGroup) VertexGroupSet;
 
 /*Vertex Group*/
 VertexGroupStatus vertex_group_create(VertexGroup *, size_t, const char *);

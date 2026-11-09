@@ -23,17 +23,8 @@ typedef struct {
   vec3 initial_attribute;
 } SceneSelectionObject;
 
-typedef struct {
-  SceneSelectionObject *entries;
-  size_t capacity;
-  size_t count;
-} SceneSelectionObjectList;
-
-typedef struct {
-  reg_id_t *entries;
-  size_t count;
-  size_t capacity;
-} SceneSelectionTargetList;
+typedef DYNAMIC_LIST(SceneSelectionObject) SceneSelectionObjectList;
+typedef DYNAMIC_LIST(reg_id_t) SceneSelectionTargetList;
 
 // linked attribtutes ( mesh[i] + targets[i] => Selection Object )
 typedef struct {
@@ -70,8 +61,7 @@ scene_selection_filter_selection_empty(SceneSelectionFilter *);
 
 DynamicListStatus
 scene_selection_filter_selection_empty(SceneSelectionFilter *filter) {
-  return dyli_empty((void *)filter->selection.entries,
-                    &filter->selection.count, sizeof(SceneSelectionObject));
+  return DYLI_EMPTY(&filter->selection);
 }
 
 SceneSelectionObject *
@@ -132,10 +122,7 @@ SceneSelectionFilterStatus scene_selection_filter_selection_add_mesh(
       .target = filter->targets.entries[index],
   };
 
-  DynamicListStatus insert =
-      dyli_insert((void **)&selection->entries, &selection->capacity,
-                  &selection->count, sizeof(SceneSelectionObject),
-                  (void *)&object, 1, "Scene Selection Object List");
+  DynamicListStatus insert = DYLI_INSERT(selection, (void *)&object, 1);
 
   for (size_t i = 0; i < mesh->children.count; i++)
     scene_selection_filter_selection_add_mesh(filter, mesh->children.entries[i],
@@ -160,9 +147,7 @@ scene_selection_filter_selection_remove_mesh(SceneSelectionFilter *filter,
 
   SceneSelectionObjectList *selection_list = &filter->selection;
 
-  DynamicListStatus remove = dyli_remove_at_index(
-      (void *)selection_list->entries, &selection_list->count,
-      sizeof(SceneSelectionObject), index, "Scene Selection Object List");
+  DynamicListStatus remove = DYLI_REMOVE_AT(selection_list, index);
 
   for (size_t i = 0; i < mesh->children.count; i++)
     scene_selection_filter_selection_remove_mesh(filter,

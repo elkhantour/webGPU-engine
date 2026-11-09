@@ -3,9 +3,8 @@
 
 #include <stddef.h>
 
+#include "runtime/mesh/core.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/mesh/core.h"
-#include "runtime/mesh/core.h"
 
 typedef enum {
   CameraRaycastHitListStatus_Success,
@@ -20,13 +19,10 @@ typedef struct {
   float distance;
 } CameraRaycastHit;
 
-typedef struct {
-  CameraRaycastHit *entries;
-  size_t capacity;
-  size_t count;
-} CameraRaycastHitList;
+typedef DYNAMIC_LIST(CameraRaycastHit) CameraRaycastHitList;
 
-CameraRaycastHitListStatus camera_raycast_hit_list_create(CameraRaycastHitList *, size_t);
+CameraRaycastHitListStatus
+camera_raycast_hit_list_create(CameraRaycastHitList *, size_t);
 void camera_raycast_hit_list_empty(CameraRaycastHitList *);
 void camera_raycast_hit_list_sort(CameraRaycastHitList *);
 

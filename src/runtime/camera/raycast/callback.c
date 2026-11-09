@@ -47,7 +47,7 @@ void camera_raycast_check_bounds(
   // go though each meshes of each ref lists and check bound
   for (size_t l = 0; l < cam_desc->include->count; l++) {
 
-    MeshRefList *ref_list = cam_desc->include->lists[l];
+    MeshRefList *ref_list = cam_desc->include->entries[l];
 
     // printf("include count: %lu\n", ref_list->count);
     for (size_t m = 0; m < ref_list->count; m++) {

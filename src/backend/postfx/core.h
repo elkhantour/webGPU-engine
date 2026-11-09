@@ -122,10 +122,7 @@ struct PostFx {
   TextureResolution width, height;
   Profiler *profiler;
 
-  struct {
-    post_fx_draw_callback entries[POST_FX_TYPE_COUNT];
-    uint8_t count;
-  } callbacks;
+  STATIC_LIST(post_fx_draw_callback, POST_FX_TYPE_COUNT) callbacks;
 };
 
 typedef struct {

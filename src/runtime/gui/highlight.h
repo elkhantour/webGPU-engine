@@ -25,12 +25,7 @@ typedef struct {
   gui_highlight_on_leave on_leave;
 } GuiHighlightObject;
 
-typedef struct {
-
-  GuiHighlightObject entries[GUI_HIGHLIGHT_CAPACITY];
-  size_t count;
-
-} GuiHighlight;
+typedef STATIC_LIST(GuiHighlightObject, GUI_HIGHLIGHT_CAPACITY) GuiHighlight;
 
 EXTERN_C_BEGIN
 
@@ -53,7 +48,6 @@ gui_highlight_listen_im(const GuiHighlightObject *object) {
 
   return GuiHighlightState_Success;
 }
-
 
 EXTERN_C_END
 

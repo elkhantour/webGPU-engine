@@ -2,10 +2,10 @@
 #define _GUI_WINDOW_TEXTURE_VIEWER_H_
 
 #include "backend/depth_preview.h"
-#include "utils/dyli.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_wgpu.h"
 #include "runtime/gui/windows/core.hpp"
+#include "utils/dyli.h"
 
 namespace UI {
 
@@ -27,7 +27,7 @@ private:
   WGPUTextureView viewAt(size_t i) const;
 
   // list of WGPUTextureView (filled by rem_get_texture_views)
-  DynamicList views_ = {};
+  DYNAMIC_LIST(WGPUTextureView) views_ = {};
 
   // grid
   float thumb_ = 128.0f;

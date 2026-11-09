@@ -545,7 +545,7 @@ void selection_system_init_mouse_events(SceneSelection *selection, Scene *scene,
           .size = 0,
           .include =
               &(MeshRefListArray){
-                  .lists =
+                  .entries =
                       {
                           &selection->filters[SceneSelectionType_Mesh].meshes,
                           &selection->filters[SceneSelectionType_MeshShadow]
@@ -1033,6 +1033,6 @@ void selection_system_update_gizmo_pos_to_selection(Gizmo *gizmo,
 void selection_system_update_gizmo_raycast_list(Gizmo *gizmo,
                                                 const GizmoMode mode) {
 
-  selection_system_gizmo_raycast_list.lists[0] =
+  selection_system_gizmo_raycast_list.entries[0] =
       &gizmo->interactive_handles[mode];
 }

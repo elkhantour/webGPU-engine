@@ -57,9 +57,12 @@ void render_pass_init_color(RenderPass *pass,
                             const RenderPassCreateDescriptor *desc) {
 
   // assign color attributes
+  STLI_CREATE(&pass->color.views, sizeof(WGPUTextureView),
+              "Render Pass Color Views");
+
   pass->color.texture = desc->color->texture;
   pass->color.attachment = desc->color->attachment;
-  pass->color.views_count = 1;
+  pass->color.views.count = 1;
 
   render_pass_texture_create_color(pass,
                                    &(RenderPassTextureDescriptor){
@@ -74,9 +77,12 @@ void render_pass_init_color(RenderPass *pass,
 void render_pass_init_depth(RenderPass *pass,
                             const RenderPassCreateDescriptor *desc) {
 
+  STLI_CREATE(&pass->depth.views, sizeof(WGPUTextureView),
+              "Render Pass Depth Views");
+
   pass->depth.texture = desc->depth->texture;
   pass->depth.attachment = desc->depth->attachment;
-  pass->depth.views_count = 1;
+  pass->depth.views.count = 1;
 
   if (pass->depth.attachment.view == NULL)
     render_pass_texture_create_depth(pass,
@@ -192,37 +198,28 @@ void render_pass_draw_list_copy(const RenderPassLayoutListDescriptor *src,
 
 StaticListStatus render_pass_view_color_insert(RenderPass *pass,
                                                WGPUTextureView view) {
-
-  return stli_insert((void *)pass->color.views, RENDER_PASS_VIEW_CAPACITY,
-                     &pass->color.views_count, sizeof(WGPUTextureView),
-                     (void *)&view, "Render Pass Color View List");
+  return STLI_INSERT(&pass->color.views, (void *)&view);
 }
 
 StaticListStatus render_pass_view_depth_insert(RenderPass *pass,
                                                WGPUTextureView view) {
-  return stli_insert((void *)pass->depth.views, RENDER_PASS_VIEW_CAPACITY,
-                     &pass->depth.views_count, sizeof(WGPUTextureView),
-                     (void *)&view, "Render Pass Depth View List");
+  return STLI_INSERT(&pass->depth.views, (void *)&view);
 }
 
 StaticListStatus render_pass_view_color_remove(RenderPass *pass,
                                                WGPUTextureView view) {
-  return stli_remove((void *)pass->color.views, &pass->color.views_count,
-                     sizeof(WGPUTextureView), (void *)view,
-                     "Render Pass Color View List");
+  return STLI_REMOVE(&pass->color.views, (void *)view);
 }
 StaticListStatus render_pass_view_depth_remove(RenderPass *pass,
                                                WGPUTextureView view) {
-  return stli_remove((void *)pass->depth.views, &pass->depth.views_count,
-                     sizeof(WGPUTextureView), (void *)view,
-                     "Render Pass Color View List");
+  return STLI_REMOVE(&pass->depth.views, (void *)view);
 }
 
 WGPUTextureView render_pass_view_color(RenderPass *pass, size_t index) {
-  return pass->color.views[index];
+  return pass->color.views.entries[index];
 }
 WGPUTextureView render_pass_view_depth(RenderPass *pass, size_t index) {
-  return pass->depth.views[index];
+  return pass->depth.views.entries[index];
 }
 
 /*

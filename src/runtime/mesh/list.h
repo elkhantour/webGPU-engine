@@ -6,24 +6,16 @@
 #include "./core.h"
 #include "transform.h"
 
-typedef struct {
-  struct Mesh *entries;
-  size_t capacity;
-  size_t count;
-} MeshList;
+typedef DYNAMIC_LIST(struct Mesh) MeshList;
 
-
-static inline DynamicListStatus mesh_list_create(MeshList *list, size_t capacity) {
-
-  return dyli_create((void **)&list->entries, &list->capacity, &list->count,
-                     sizeof(Mesh), capacity, "Mesh list");
+static inline DynamicListStatus mesh_list_create(MeshList *list,
+                                                 size_t capacity) {
+  return DYLI_CREATE(list, capacity, sizeof(Mesh), "Mesh list");
 }
 
 static inline Mesh *mesh_list_new_mesh(MeshList *list) {
-  return (Mesh *)dyli_new_entry((void **)&list->entries, &list->capacity,
-                                &list->count, sizeof(Mesh), "Mesh list");
+  return (Mesh *)DYLI_NEW_ENTRY(list);
 }
-
 
 static inline void mesh_list_set_position(MeshList *list, vec3 position) {
   for (size_t i = 0; i < list->count; i++)

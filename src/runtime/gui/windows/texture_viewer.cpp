@@ -119,7 +119,7 @@ UI::TextureViewer::~TextureViewer() {
   releaseDerived();
   depth_preview_destroy(&depth_);
   if (views_.entries) {
-    dyli_free((void **)&views_.entries, &views_.capacity, &views_.count);
+    DYLI_FREE(&views_);
   }
 }
 
@@ -152,11 +152,10 @@ void UI::TextureViewer::refresh() {
   // 2) make sure the list can hold them (free + create, no expand needed)
   if (count > views_.capacity) {
     if (views_.entries) {
-      dyli_free((void **)&views_.entries, &views_.capacity, &views_.count);
+      DYLI_FREE(&views_);
     }
     DynamicListStatus st =
-        dyli_create((void **)&views_.entries, &views_.count, &views_.capacity,
-                    sizeof(WGPUTextureView), count, "texture_views");
+        DYLI_CREATE(&views_, count, sizeof(WGPUTextureView), "texture_views");
     if (st != DynamicListStatus_Success) {
       views_.count = 0;
       selected_ = nullptr;
@@ -458,7 +457,7 @@ void UI::TextureViewer::drawInspector() {
 
 void UI::TextureViewer::ensureDerived(WGPUTexture tex, WGPUTextureFormat fmt,
                                       int mip, int layer) {
-  
+
   if (derived_ && derivedTex_ == tex && derivedMip_ == mip &&
       derivedLayer_ == layer)
     return;

@@ -64,8 +64,6 @@
 
  */
 
-#define UBO_CAPACITY 128
-#define UBO_MAX_TYPE_SIZE 65536
 #define UBO_UPDATE_QUEUE_CAPACITY 128
 #define UBO_INDEX_UNFOUND UINT32_MAX
 
@@ -78,20 +76,20 @@ typedef enum {
 } UBOStatus;
 
 // clang-format off
-#define UBO_LIST(_)                                  \
-  _(  Camera,            CameraUniform             ) \
-  _(  Viewport,          ViewportUniform           ) \
-  _(  Mesh,              MeshUniform               ) \
-  _(  ViewProjection,    ProjectionUniform         ) \
-  _(  LightList,         LightListUniform          ) \
-  _(  ProbeList,         ProbeListUniform          ) \
-  _(  Environment,       SceneEnvironmentUniform   )
+#define UBO_LIST(_)                                           \
+    _(  Camera,            CameraUniform,               8)    \
+    _(  Viewport,          ViewportUniform,             8)    \
+    _(  Mesh,              MeshUniform,              1024)    \
+    _(  ViewProjection,    ProjectionUniform,         128)    \
+    _(  LightList,         LightListUniform,            1)    \
+    _(  ProbeList,         ProbeListUniform,            1)    \
+    _(  Environment,       SceneEnvironmentUniform,     1)
 
 // clang-format on
 #define UBO_TYPE_COUNT 7
 
 typedef enum {
-#define _(Name, Uniform) UBOType_##Name,
+#define _(Name, Uniform, Capacity) UBOType_##Name,
   UBO_LIST(_)
 #undef _
 } UBOType;
@@ -101,19 +99,18 @@ typedef struct {
   void *uniform;
 } UBOSlot;
 
-typedef struct {
-  ubo_id_t entries[UBO_UPDATE_QUEUE_CAPACITY];
-  size_t count;
-  size_t capacity;
-} UBOBufferUpdateQueue;
+typedef STATIC_LIST(ubo_id_t, UBO_UPDATE_QUEUE_CAPACITY) UBOBufferUpdateQueue;
 
 typedef struct {
-  uint8_t entries[UBO_CAPACITY * UBO_MAX_TYPE_SIZE];
-  UBOBufferUpdateQueue update_queue;
+  uint8_t *entries;
   size_t capacity;
   size_t count;
-  WGPUBuffer handle;
   size_t type_size;
+  const char *label;
+
+  UBOBufferUpdateQueue update_queue;
+  WGPUBuffer handle;
+
 } __attribute__((aligned(16))) UBOBuffer;
 
 typedef struct {
@@ -183,7 +180,6 @@ static inline ubo_id_t ubo_slot_id(const UBOSlot *slot) { return slot->id; }
 StaticListStatus ubo_update_queue_insert(UBOManager *, const UBOType,
                                          const ubo_id_t);
 StaticListStatus ubo_update_queue_shift(UBOManager *, const UBOType);
-
 
 EXTERN_C_END
 

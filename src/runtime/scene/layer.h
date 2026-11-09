@@ -29,11 +29,7 @@ typedef struct {
   MeshRefList meshes;
 } SceneLayer;
 
-typedef struct {
-  size_t count;
-  size_t capacity;
-  SceneLayer *entries;
-} SceneLayerSet;
+typedef DYNAMIC_LIST(SceneLayer) SceneLayerSet;
 
 void scene_layer_init(SceneLayerSet *);
 

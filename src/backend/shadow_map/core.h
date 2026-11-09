@@ -65,9 +65,8 @@ typedef struct {
     WGPUTextureView color, depth; // global/all layers
 
     struct { // cached individual layers view (1 layer <=> 1 light)
-      WGPUTextureView *color, *depth;
-      size_t count;
-      size_t capacity;
+      DYNAMIC_LIST(WGPUTextureView) color;
+      DYNAMIC_LIST(WGPUTextureView) depth;
     } layers;
 
   } view;
@@ -114,9 +113,7 @@ shadow_map_register_point_light(ShadowMap *sm, PointLight *light) {
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Point];
   PointLightRefList *list = &group->caster.point;
 
-  DynamicListStatus insert = dyli_insert(
-      (void **)&list->entries, &list->capacity, &list->count,
-      sizeof(PointLight *), (void *)&light, 1, "Shadow Map Point Light");
+  DynamicListStatus insert = DYLI_INSERT(list, (void *)&light, 1);
 
   return insert;
 }
@@ -127,9 +124,7 @@ shadow_map_register_spot_light(ShadowMap *sm, SpotLight *light) {
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Directional];
   SpotLightRefList *list = &group->caster.directional.spot;
 
-  DynamicListStatus insert = dyli_insert(
-      (void **)&list->entries, &list->capacity, &list->count,
-      sizeof(SpotLight *), (void *)&light, 1, "Shadow Map Spot Light");
+  DynamicListStatus insert = DYLI_INSERT(list, (void *)&light, 1);
 
   return insert;
 }
@@ -140,9 +135,7 @@ static inline DynamicListStatus shadow_map_register_sun_light(ShadowMap *sm,
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Directional];
   SunLightRefList *list = &group->caster.directional.sun;
 
-  DynamicListStatus insert = dyli_insert(
-      (void **)&list->entries, &list->capacity, &list->count,
-      sizeof(SunLight *), (void *)&light, 1, "Shadow Map Sun Light");
+  DynamicListStatus insert = DYLI_INSERT(list, (void *)&light, 1);
 
   return insert;
 }
@@ -153,9 +146,7 @@ shadow_map_unregister_point_light(ShadowMap *sm, PointLight *light) {
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Point];
   PointLightRefList *list = &group->caster.point;
 
-  return dyli_remove((void **)&list->entries, &list->count,
-                     sizeof(PointLight *), (void *)&light,
-                     "Shadow Map Point Light");
+  return DYLI_REMOVE(list, (void *)&light);
 }
 
 static inline DynamicListStatus
@@ -164,8 +155,7 @@ shadow_map_unregister_spot_light(ShadowMap *sm, SpotLight *light) {
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Directional];
   SpotLightRefList *list = &group->caster.directional.spot;
 
-  return dyli_remove((void **)&list->entries, &list->count, sizeof(SpotLight *),
-                     (void *)&light, "Shadow Map Spot Light");
+  return DYLI_REMOVE(list, (void *)&light);
 }
 
 static inline DynamicListStatus
@@ -174,8 +164,7 @@ shadow_map_unregister_sun_light(ShadowMap *sm, SunLight *light) {
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Directional];
   SunLightRefList *list = &group->caster.directional.sun;
 
-  return dyli_remove((void **)&list->entries, &list->count, sizeof(SunLight *),
-                     (void *)&light, "Shadow Map Sun Light");
+  return DYLI_REMOVE(list, (void *)&light);
 }
 
 static inline size_t shadow_map_sun_layer(ShadowMap *sm, size_t index) {
@@ -192,8 +181,7 @@ static inline size_t shadow_map_point_light_index(ShadowMap *sm,
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Point];
   PointLightRefList *list = &group->caster.point;
 
-  dyli_find_index((const void *)list->entries, list->count,
-                  sizeof(PointLight *), (void *)&light, &index);
+  DYLI_FIND_INDEX(list, (void *)&light, &index);
 
   if (index == SHADOW_MAP_LIGHT_UNFOUND)
     logger_add(LoggerFlag_Error, "Unable for find point light (%p)", light);
@@ -209,8 +197,7 @@ static inline size_t shadow_map_sun_light_index(ShadowMap *sm,
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Directional];
   SunLightRefList *list = &group->caster.directional.sun;
 
-  dyli_find_index((const void *)list->entries, list->count, sizeof(SunLight *),
-                  (void *)&light, &index);
+  DYLI_FIND_INDEX(list, (void *)&light, &index);
 
   if (index == SHADOW_MAP_LIGHT_UNFOUND)
     logger_add(LoggerFlag_Error, "Unable for find sun light (%p)", light);
@@ -226,8 +213,7 @@ static inline size_t shadow_map_spot_light_index(ShadowMap *sm,
   ShadowMapLight *group = &sm->lights[ShadowMapLightType_Directional];
   SpotLightRefList *list = &group->caster.directional.spot;
 
-  dyli_find_index((const void *)list->entries, list->count, sizeof(SpotLight *),
-                  (void *)&light, &index);
+  DYLI_FIND_INDEX(list, (void *)&light, &index);
 
   if (index == SHADOW_MAP_LIGHT_UNFOUND)
     logger_add(LoggerFlag_Error, "Unable for find spot light (%p)", light);

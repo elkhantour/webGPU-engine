@@ -2,9 +2,9 @@
 #define _INPUT_KEY_RECORD_H_
 
 #include <cglm/cglm.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 
 #include "backend/registry.h"
 #include "emscripten/html5.h"
@@ -78,6 +78,8 @@ typedef struct {
   KeyRecordSequence *entries;
   size_t capacity;
   size_t count;
+  size_t type_size;
+  const char *label;
 } KeyRecordSequenceList;
 
 typedef struct {
@@ -87,23 +89,22 @@ typedef struct {
 
 // Core
 KeyRecordStatus keyrec_sequence_listener_create(KeyRecordSequenceList *,
-                                                      size_t);
+                                                size_t);
 
 KeyRecordStatus keyrec_add_sequence(KeyRecordSequenceList *,
-                                          KeyRecordSequence *);
+                                    KeyRecordSequence *);
 
 KeyRecordStatus keyrec_destroy_sequence(KeyRecordSequenceList *,
-                                              KeyRecordSequence *);
+                                        KeyRecordSequence *);
 
-KeyRecordSequenceListResult
-keyrec_find_sequence_by_id(KeyRecordSequenceList *, reg_id_t);
+KeyRecordSequenceListResult keyrec_find_sequence_by_id(KeyRecordSequenceList *,
+                                                       reg_id_t);
 
 // HTML Callbacks
-bool keyrec_html_keydown_callback(int, const EmscriptenKeyboardEvent *,
-                                        void *);
+bool keyrec_html_keydown_callback(int, const EmscriptenKeyboardEvent *, void *);
 
-void keyrec_flush(KeyRecord*);
+void keyrec_flush(KeyRecord *);
 
-bool keyrec_sequence_equal(keyrec_t*, keyrec_t*, size_t);
+bool keyrec_sequence_equal(keyrec_t *, keyrec_t *, size_t);
 
 #endif

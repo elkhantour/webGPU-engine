@@ -29,12 +29,7 @@ typedef struct {
   UBOSlot ubo_camera[PROBE_REFLECTION_VIEW_COUNT];
 } ProbeReflection;
 
-typedef struct {
-  ProbeReflection **entries;
-  size_t count;
-  size_t capacity;
-} ProbeReflectionList;
-
+typedef DYNAMIC_LIST(ProbeReflection *) ProbeReflectionList;
 /* === Probe Reflection === */
 
 void probe_reflection_create(ProbeReflection *, vec3);

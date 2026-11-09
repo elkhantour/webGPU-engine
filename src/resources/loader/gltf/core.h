@@ -42,8 +42,7 @@ typedef struct {
   WGPUTextureView view; // Kept until binding is done (very very end)
   WGPUTextureFormat format; // Kept until binding is done (very very end)
 
-  DYNAMIC_LIST(LoaderGLTFTextureWaiter)
-  waiters; // mesh requiring the texture when it wasn't loaded
+  DYNAMIC_LIST(LoaderGLTFTextureWaiter) waiters; // mesh requiring the texture when it wasn't loaded
 } LoaderGLTFTexture;
 
 typedef struct {

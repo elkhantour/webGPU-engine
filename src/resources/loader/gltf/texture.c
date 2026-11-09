@@ -154,25 +154,20 @@ static DynamicListStatus texture_slot_init(LoaderGLTFTexture *texture,
   *texture = (LoaderGLTFTexture){0};
   texture->state = LoaderGLTFTextureState_Pending;
   texture->name = name;
-  return dyli_create((void *)&texture->waiters.entries,
-                     &texture->waiters.capacity, &texture->waiters.count,
-                     sizeof(LoaderGLTFTextureWaiter), capacity,
+  return DYLI_CREATE(&texture->waiters, capacity,
+                     sizeof(LoaderGLTFTextureWaiter),
                      "Loader Gltf Texture Waiter");
 }
 
 void texture_slot_free(LoaderGLTFTexture *texture) {
-  dyli_free((void *)&texture->waiters.entries, &texture->waiters.capacity,
-            &texture->waiters.count);
+  DYLI_FREE(&texture->waiters);
   *texture = (LoaderGLTFTexture){0};
 }
 
 static DynamicListStatus
 texture_slot_defer_mesh(LoaderGLTFTexture *texture,
                         LoaderGLTFTextureWaiter *waiter) {
-  return dyli_insert((void *)&texture->waiters.entries,
-                     &texture->waiters.capacity, &texture->waiters.count,
-                     sizeof(LoaderGLTFTextureWaiter), waiter, 1,
-                     "Loader Gltf Texture Waiter");
+  return DYLI_INSERT(&texture->waiters, waiter, 1);
 }
 
 /**

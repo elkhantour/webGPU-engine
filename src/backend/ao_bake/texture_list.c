@@ -7,34 +7,28 @@
 
 DynamicListStatus ao_bake_texture_list_create(AOBakeTextureList *list,
                                               size_t capacity) {
-  return dyli_create((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(AOBakeTextureListEntry), capacity,
+  return DYLI_CREATE(list, capacity, sizeof(AOBakeTextureListEntry),
                      "AO Texture List");
 }
 
 DynamicListStatus ao_bake_texture_list_insert(AOBakeTextureList *list,
                                               AOBakeTextureListEntry *entry) {
-  return dyli_insert((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(AOBakeTextureListEntry), (void *)entry, 1,
-                     "AO Texture List");
+  return DYLI_INSERT(list, (void *)entry, 1);
 }
 
 AOBakeTextureListEntry *
 ao_bake_texture_list_new_entry(AOBakeTextureList *list) {
-  return dyli_new_entry((void *)&list->entries, &list->capacity, &list->count,
-                        sizeof(AOBakeTextureListEntry), "AO Texture List");
+  return (AOBakeTextureListEntry *)DYLI_NEW_ENTRY(list);
 }
 
 DynamicListStatus ao_bake_texture_list_remove(AOBakeTextureList *list,
                                               AOBakeTextureListEntry *entry) {
-  return dyli_remove((void *)&list->entries, &list->count,
-                     sizeof(AOBakeTextureListEntry), (void *)entry,
-                     "AO Texture List");
+  return DYLI_REMOVE(list, (void *)entry);
 }
 
 DynamicListStatus ao_bake_texture_list_destroy(AOBakeTextureList *list,
                                                AOBakeTextureListEntry *entry) {
-  return dyli_free((void *)&list->entries, &list->capacity, &list->count);
+  return DYLI_FREE(list);
 }
 
 Texture *ao_bake_texture_list_find(AOBakeTextureList *list, Mesh *mesh,

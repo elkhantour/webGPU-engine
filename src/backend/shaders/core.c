@@ -29,6 +29,7 @@
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/include/depthvis.h"
+#include "backend/shaders/include/frustum.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/pipeline/set.h"
 #include "webgpu/webgpu.h"
@@ -76,6 +77,7 @@ static const ComputePipelineStateObject
         [ ComputePipelineType_Kawase         ]   =   &layout_kawase,
 	[ ComputePipelineType_BGRA2RGBA      ]   =   &layout_bgra2rgba,
 	[ ComputePipelineType_Colormap       ]   =   &layout_colormap,
+	[ ComputePipelineType_Frustum        ]   =   &layout_frustum,
         // clang-format on
 };
 

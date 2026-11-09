@@ -17,15 +17,22 @@
 #include "runtime/scene/environment/core.h"
 #include "runtime/shader/utils.h"
 #include "runtime/viewport/core.h"
+#include "utils/dyli.h"
 #include "utils/projection.h"
 #include "utils/stli.h"
 #include "webgpu/webgpu.h"
 
 static const struct {
   const size_t size;
+  const size_t capacity;
   const char *label;
 } ubo_type[UBO_TYPE_COUNT] = {
-#define _(Name, Uniform) [UBOType_##Name] = {sizeof(Uniform), #Name},
+#define _(Name, Uniform, Capacity)                                             \
+  [UBOType_##Name] = {                                                         \
+      .size = sizeof(Uniform),                                                 \
+      .capacity = Capacity,                                                    \
+      .label = #Name,                                                          \
+  },
     UBO_LIST(_)
 #undef _
 };
@@ -54,20 +61,14 @@ void ubo_init(UBOManager *manager) {
           "bytes (%lu).",
           i, MIN_SIZE, ubo_type[i].size);
 
-    if (ubo_type[i].size > UBO_MAX_TYPE_SIZE)
-      logger_add(LoggerFlag_Warning,
-                 "Attempting to set a buffer (%d) with a type size "
-                 "superior to the maximum allowed size (%hu)"
-                 ", type size bytes %lu.",
-                 i, UBO_MAX_TYPE_SIZE, ubo_type[i].size);
-
     UBOBuffer *buffer = &manager->buffers[i];
-    buffer->type_size = ubo_type[i].size;
-    buffer->count = 0;
-    buffer->capacity = UBO_CAPACITY * UBO_MAX_TYPE_SIZE;
+
+    DYLI_CREATE(buffer, ubo_type[i].capacity, ubo_type[i].size,
+                ubo_type[i].label);
+
     buffer->update_queue.capacity = UBO_UPDATE_QUEUE_CAPACITY;
     buffer->handle = rem_new_buffer(&(WGPUBufferDescriptor){
-        .size = buffer->capacity,
+        .size = ubo_type[i].size * ubo_type[i].capacity,
         .mappedAtCreation = false,
         .usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform,
         .label = ubo_type[i].label,
@@ -80,17 +81,17 @@ void ubo_destroy(UBOManager *manager) {}
 UBOStatus ubo_update_entry(UBOManager *manager, const UBOType type,
                            const UBOSlot *slot) {
 
-  if (slot->id >= UBO_CAPACITY) {
+  UBOBuffer *buffer = &manager->buffers[type];
+  if (slot->id >= buffer->capacity) {
     logger_add(LoggerFlag_Warning,
                "Attempting to write into UBO out of bound index (%lu) max UBO "
                "capacity is currently set to %d.",
-               slot->id, UBO_CAPACITY);
+               slot->id, buffer->capacity);
     return UBOStatus_OutOfBound;
   }
 
-  UBOBuffer *ubo = &manager->buffers[type];
-  memcpy((char *)ubo->entries + slot->id * ubo->type_size, slot->uniform,
-         ubo->type_size);
+  memcpy((char *)buffer->entries + slot->id * buffer->type_size, slot->uniform,
+         buffer->type_size);
 
   // TODO improve index incrementation (currently very unsafe)
   manager->buffers[type].count = slot->id + 1;
@@ -114,7 +115,7 @@ UBOStatus ubo_upload_entry(UBOManager *manager, const UBOType type,
 void ubo_upload(UBOManager *manager, const UBOType type) {
 
   UBOBuffer *ubo = &manager->buffers[type];
-  rem_write_buffer(ubo->handle, 0, ubo->entries, ubo->type_size * UBO_CAPACITY,
+  rem_write_buffer(ubo->handle, 0, ubo->entries, ubo->type_size * ubo->capacity,
                    REMWriteFlag_None);
 }
 
@@ -126,8 +127,8 @@ UBOSlot ubo_new_entry(UBOManager *manager, const UBOType type) {
   UBOBuffer *ubo = &manager->buffers[type];
 
   return (UBOSlot){
-      .uniform = stli_new_entry((void *)ubo->entries, ubo->capacity,
-                                &ubo->count, ubo->type_size, "UBO Manager"),
+      .uniform =
+          STLI_NEW_ENTRY(ubo), // use static list cause don't allow expand
       .id = ubo->count,
   };
 }
@@ -135,8 +136,7 @@ UBOSlot ubo_new_entry(UBOManager *manager, const UBOType type) {
 StaticListStatus ubo_remove_entry(UBOManager *manager, const UBOType type,
                                   ubo_id_t index) {
   UBOBuffer *ubo = &manager->buffers[type];
-  return stli_remove((void *)ubo->entries, &ubo->count, ubo->type_size,
-                     &ubo->entries[index], "UBO Manager");
+  return STLI_REMOVE(ubo, &ubo->entries[index]);
 }
 
 size_t ubo_count(UBOManager *ubo, const UBOType type) {
@@ -175,16 +175,12 @@ UBOStatus ubo_insert_entry(UBOManager *manager, const UBOType type,
 StaticListStatus ubo_update_queue_insert(UBOManager *manager,
                                          const UBOType type,
                                          const ubo_id_t id) {
-
   UBOBufferUpdateQueue *queue = &manager->buffers[type].update_queue;
-
-  return stli_insert((void *)queue->entries, queue->capacity, &queue->count,
-                     sizeof(ubo_id_t), (void *)&id, "UBO Update Queue");
+  return STLI_INSERT(queue, (void *)&id);
 }
 
 StaticListStatus ubo_update_queue_shift(UBOManager *manager,
                                         const UBOType type) {
   UBOBufferUpdateQueue *queue = &manager->buffers[type].update_queue;
-  return stli_shift((void *)queue->entries, &queue->count, sizeof(ubo_id_t),
-                    "UBO Update Queue");
+  return STLI_SHIFT(queue);
 }

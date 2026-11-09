@@ -70,7 +70,9 @@ PostFxStatus post_fx_init(PostFx *fx, const PostFxDescriptor *desc) {
   fx->height = desc->height;
   fx->scene_view = desc->scene_view;
   fx->profiler = desc->profiler;
-  fx->callbacks.count = 0;
+
+  STLI_CREATE(&fx->callbacks, sizeof(post_fx_draw_callback),
+              "Post FX Callback List");
 
   // define effect callbacks
   for (size_t i = 0; i < POST_FX_TYPE_COUNT; i++) {
@@ -364,9 +366,9 @@ PostFxStatus post_fx_bloom_destroy(PostFx *fx) {
   PostFxEffect *effect = post_fx_effect(fx, PostFxType_Bloom);
 
   post_fx_effect_destroy(effect);
-  
+
   rem_destroy_view(&effect->views[PostFxViewIndex_Bloom]);
-  
+
   post_fx_state_disable_effect(fx, PostFxType_Bloom);
   post_fx_remove_callback(fx, effect->draw_callback);
 
@@ -383,7 +385,7 @@ PostFxStatus post_fx_bloom_destroy(PostFx *fx) {
 PostFxStatus post_fx_composite_destroy(PostFx *fx) {
   post_fx_effect_destroy(post_fx_effect(fx, PostFxType_Composite));
   post_fx_state_disable_effect(fx, PostFxType_Composite);
-  
+
   PostFxEffect *effect = post_fx_effect(fx, PostFxType_Composite);
   post_fx_remove_callback(fx, effect->draw_callback);
 
@@ -392,8 +394,9 @@ PostFxStatus post_fx_composite_destroy(PostFx *fx) {
 
 /**
    Common destroyer functions
-   WARNING: We do not automatically destroy views, cause views might be shared accross
-   other enities, so it would be dangerous to automatically batch release them.
+   WARNING: We do not automatically destroy views, cause views might be shared
+   accross other enities, so it would be dangerous to automatically batch
+   release them.
  */
 PostFxStatus post_fx_effect_destroy(PostFxEffect *effect) {
 
@@ -530,24 +533,13 @@ PostFxStatus post_fx_composite_update_bindgroup(PostFx *fx) {
 }
 
 PostFxStatus post_fx_add_callback(PostFx *fx, post_fx_draw_callback callback) {
-
-  if (fx->callbacks.count == POST_FX_TYPE_COUNT) {
-    logger_add(LoggerFlag_Error, "Post fx callback list reached max capacity.");
-    return PostFxStatus_MaxCapacity;
-  }
-
-  fx->callbacks.entries[fx->callbacks.count++] = callback;
-
+  STLI_INSERT(&fx->callbacks, &callback);
   return PostFxStatus_Success;
 }
 
 PostFxStatus post_fx_remove_callback(PostFx *fx,
                                      post_fx_draw_callback callback) {
-
-  StaticListStatus remove = stli_remove(
-      fx->callbacks.entries, (size_t *)&fx->callbacks.count,
-      sizeof(post_fx_draw_callback), &callback, "Postfx callback list");
-
+  STLI_REMOVE(&fx->callbacks, &callback);
   return PostFxStatus_Success;
 }
 

@@ -44,9 +44,7 @@ int mesh_topology_anchor_insert(MeshTopologyAnchor *anchor, vindex_t *index,
       }
 
     if (exists == false) {
-      dyli_insert((void *)&anchor->entries, &anchor->capacity, &anchor->count,
-                  sizeof(*anchor->entries), &index[i], 1,
-                  "Mesh Base Anchor List");
+      DYLI_INSERT(anchor, &index[i], 1);
     }
   }
 
@@ -54,15 +52,11 @@ int mesh_topology_anchor_insert(MeshTopologyAnchor *anchor, vindex_t *index,
 }
 
 int mesh_topology_anchor_expand(MeshTopologyAnchor *anchor) {
-  return dyli_expand((void *)&anchor->entries, &anchor->capacity,
-                     &anchor->count, sizeof(*anchor->entries),
-                     2 * anchor->capacity, "Mesh Base Anchor List");
+  return DYLI_EXPAND(anchor, 2 * anchor->capacity);
 }
 
 int mesh_topology_anchor_create(MeshTopologyAnchor *anchor, size_t capacity) {
-
-  return dyli_create((void *)&anchor->entries, &anchor->capacity,
-                     &anchor->count, sizeof(*anchor->entries), capacity,
+  return DYLI_CREATE(anchor, capacity, sizeof(vindex_t),
                      "Mesh Base Anchor List");
 }
 
@@ -173,37 +167,15 @@ uint32_t mesh_topology_anchor_list_hash(vertex_position key) {
   return h;
 }
 
-int mesh_topology_anchor_list_expand(MeshTopologyAnchorList *list) {
-
-  size_t new_capacity = 2 * list->capacity;
-  MeshTopologyAnchor *temp = (MeshTopologyAnchor *)realloc(
-      list->entries, sizeof(MeshTopologyAnchor) * new_capacity);
-
-  if (temp == NULL) {
-    logger_add(LoggerFlag_Error, "Couldn't expand line mesh anchor list");
-    return MeshTopologyAnchorStatus_AllocFail;
-  }
-
-  list->entries = temp;
-  list->capacity = new_capacity;
-
-  return MeshTopologyAnchorStatus_Success;
+DynamicListStatus
+mesh_topology_anchor_list_expand(MeshTopologyAnchorList *list) {
+  return DYLI_EXPAND(list, 2);
 }
 
-int mesh_topology_anchor_list_create(MeshTopologyAnchorList *list,
-                                     size_t capacity) {
-
-  list->capacity = capacity;
-  list->count = 0;
-  list->entries = calloc(capacity, sizeof(MeshTopologyAnchor));
-
-  if (list->entries == NULL) {
-    logger_add(LoggerFlag_Error, "Couldn't create new line mesh anchor list.");
-    list->capacity = 0;
-    return MeshTopologyAnchorStatus_AllocFail;
-  }
-
-  return MeshTopologyAnchorStatus_Success;
+DynamicListStatus mesh_topology_anchor_list_create(MeshTopologyAnchorList *list,
+                                                   size_t capacity) {
+  return DYLI_CREATE(list, capacity, sizeof(MeshTopologyAnchor),
+                     "Mesh Topology Anchor List");
 }
 
 /**
@@ -317,14 +289,14 @@ void mesh_topology_anchor_list_destroy(MeshTopologyAnchorList *list) {
     // DEBUG
     printf("anchor %lu / %lu: %p\n", i, list->count, anchor);
 
-    dyli_free((void *)&anchor->entries, &anchor->capacity, &anchor->count);
+    DYLI_FREE(anchor);
   }
 
   // DEBUG
   printf("list: %p\n", list->entries);
 
   // clear list
-  dyli_free((void *)&list->entries, &list->capacity, &list->count);
+  DYLI_FREE(list);
 }
 
 /**
@@ -349,8 +321,7 @@ void mesh_topology_anchor_list_map(MeshTopologyAnchorList *hashed,
 
   // expand the initial mapped list if capacity cannot hold the index count
   while (base->index->count > mapped->capacity)
-    dyli_expand((void *)&mapped->entries, &mapped->capacity, &mapped->count,
-                sizeof(MeshTopologyAnchor), 2, "Mesh Base Mapped Anchors");
+    DYLI_EXPAND(mapped, 2);
 
   // get each base index position
   for (size_t i = 0; i < base->index->count; i++) {

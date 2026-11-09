@@ -43,9 +43,8 @@ void scene_selection_init(SceneSelection *selection) {
     scene_selection_target_list_create(&filter->targets,
                                        MESH_REF_LIST_CAPACITY);
 
-    dyli_create((void *)&filter->selection.entries, &filter->selection.capacity,
-                &filter->selection.count, sizeof(SceneSelectionObject),
-                MESH_REF_LIST_CAPACITY, "Scene Selection Object List");
+    DYLI_CREATE(&filter->selection, MESH_REF_LIST_CAPACITY,
+                sizeof(SceneSelectionObject), "Scene Selection Object List");
   }
 }
 

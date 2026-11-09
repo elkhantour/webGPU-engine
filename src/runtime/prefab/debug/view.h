@@ -1,12 +1,12 @@
 #ifndef _DEBUG_VIEWS_H_
 #define _DEBUG_VIEWS_H_
 #include <cglm/cglm.h>
+#include <cglm/types.h>
 #include <stddef.h>
 #include <webgpu/webgpu.h>
-#include <cglm/types.h>
 
-#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 /**
    Debug View allows to display on screen an array of textures (i.e.renders)
  */
@@ -24,12 +24,7 @@ typedef struct {
 
 } DebugViewCreateDescriptor;
 
-typedef struct {
-  Mesh mesh[VIEW_MAX_CAPACITY];
-  size_t count;
-  size_t capacity;
-
-} DebugView;
+typedef STATIC_LIST(Mesh, VIEW_MAX_CAPACITY) DebugView;
 
 void debug_view_create(DebugView *, const DebugViewCreateDescriptor *);
 void debug_view_add(DebugView *, const ViewDescriptor *);

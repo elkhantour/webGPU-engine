@@ -5,6 +5,7 @@
 #include <cglm/types.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include "utils/dyli.h"
 
 typedef struct {
   ivec3 a;
@@ -13,11 +14,7 @@ typedef struct {
 
 typedef ivec2 EdgeKey;
 
-typedef struct {
-  Edge *entries;
-  size_t count;
-  size_t capacity;
-} EdgeList;
+typedef DYNAMIC_LIST(Edge) EdgeList;
 
 typedef struct {
   EdgeKey key;

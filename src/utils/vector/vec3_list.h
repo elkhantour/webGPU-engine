@@ -7,11 +7,7 @@
 
 #include "utils/dyli.h"
 
-typedef struct {
-  vec3 *entries;
-  size_t count;
-  size_t capacity;
-} Vec3List;
+typedef DYNAMIC_LIST(vec3) Vec3List;
 
 DynamicListStatus vec3_list_create(Vec3List *, size_t);
 DynamicListStatus vec3_list_insert(Vec3List *, vec3);

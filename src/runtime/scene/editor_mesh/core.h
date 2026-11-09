@@ -72,6 +72,8 @@ struct SceneEditorMeshList {
   SceneEditorMesh *entries;
   size_t capacity;
   size_t count;
+  size_t type_size;
+  const char *label;
 
   // Since Editor Mesh List may have multiple targets and meshes, we still need
   // to define a refernce/ main mesh, i.e. the origin.
@@ -80,11 +82,7 @@ struct SceneEditorMeshList {
   SceneEditorMesh *origin;
 };
 
-typedef struct {
-  SceneEditorMeshList *entries;
-  size_t capacity;
-  size_t count;
-} SceneEditorMeshListArray;
+typedef DYNAMIC_LIST(SceneEditorMeshList) SceneEditorMeshListArray;
 
 typedef struct {
   size_t target_list_index; // the index of the object in it's parent list, so

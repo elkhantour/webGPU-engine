@@ -10,44 +10,15 @@
 
 StaticListStatus light_list_create(LightList *list, size_t capacity) {
 
-  const struct {
-    size_t *capacity;
-    size_t *count;
-    const char *label;
-  } LIGHT_STATIC_LIST[] = {
-      {
-          .capacity = &list->point.capacity,
-          .count = &list->point.count,
-          .label = "Point Light List Base",
-      },
-      {
-          .capacity = &list->spot.capacity,
-          .count = &list->spot.count,
-          .label = "Spot Light List Base",
-      },
-      {
-          .capacity = &list->sun.capacity,
-          .count = &list->sun.count,
-          .label = "Sun Light List Base",
-      },
-      {
-          .capacity = &list->ambient.capacity,
-          .count = &list->ambient.count,
-          .label = "Ambient Light List Base",
-      },
-  };
-
-  static const size_t LIGHT_STATIC_COUNT =
-      sizeof(LIGHT_STATIC_LIST) / sizeof(LIGHT_STATIC_LIST[0]);
-
-  for (size_t i = 0; i < LIGHT_STATIC_COUNT; i++)
-    stli_create(LIGHT_STATIC_LIST[i].capacity, LIGHT_STATIC_LIST[i].count,
-                capacity, LIGHT_STATIC_LIST[i].label);
+  STLI_CREATE(&list->point, sizeof(PointLight), "Point Light List ");
+  STLI_CREATE(&list->spot, sizeof(SpotLight), "Spot Light List ");
+  STLI_CREATE(&list->sun, sizeof(SunLight), "Sun Light List ");
+  STLI_CREATE(&list->ambient, sizeof(AmbientLight), "Ambient Light List ");
 
   return StaticListStatus_Success;
 }
 
-#define LIGHT_LIST_NEW(Type, FuncName, List, Label)                            \
+#define LIGHT_LIST_NEW(Type, FuncName, List)                                   \
   Type *light_list_new_##FuncName(List *list) {                                \
                                                                                \
     Type *light = rem_new_##FuncName();                                        \
@@ -55,39 +26,31 @@ StaticListStatus light_list_create(LightList *list, size_t capacity) {
     if (light == NULL)                                                         \
       return NULL;                                                             \
                                                                                \
-    if (stli_insert((void *)list->entries, list->capacity, &list->count,       \
-                    sizeof(Type *), (void *)&light,                            \
-                    Label) != StaticListStatus_Success)                        \
+    if (STLI_INSERT(list, (void *)&light) != StaticListStatus_Success)         \
       return NULL;                                                             \
                                                                                \
     return light;                                                              \
   }
 
-#define LIGHT_LIST_INSERT(List, FuncName, Type, Label)                         \
+#define LIGHT_LIST_INSERT(List, FuncName, Type)                                \
   StaticListStatus light_list_##FuncName##_insert(List *list, Type *light) {   \
-                                                                               \
-    return stli_insert((void *)list->entries, list->capacity, &list->count,    \
-                       sizeof(Type *), (void *)&light, Label);                 \
+    return STLI_INSERT(list, (void *)&light);                                  \
   }
 
-#define LIGHT_LIST_REMOVE(List, FuncName, Type, Label)                         \
+#define LIGHT_LIST_REMOVE(List, FuncName, Type)                                \
   StaticListStatus light_list_##FuncName##_remove(List *list, Type *light) {   \
-    return stli_remove((void *)list->entries, &list->count, sizeof(Type *),    \
-                       (void *)light, Label);                                  \
+    return STLI_REMOVE(list, (void *)light, Label);                            \
   }
 
 // clang-format off
-LIGHT_LIST_NEW(PointLight,   point_light,   PointLightList,   "Point Light"   );
-LIGHT_LIST_NEW(AmbientLight, ambient_light, AmbientLightList, "Ambient Light" );
-LIGHT_LIST_NEW(SpotLight,    spot_light,    SpotLightList,    "Spot Light"    );
-LIGHT_LIST_NEW(SunLight,     sun_light,     SunLightList,     "Sun Light"     );
+LIGHT_LIST_NEW(PointLight,   point_light,   PointLightList     );
+LIGHT_LIST_NEW(AmbientLight, ambient_light, AmbientLightList   );
+LIGHT_LIST_NEW(SpotLight,    spot_light,    SpotLightList      );
+LIGHT_LIST_NEW(SunLight,     sun_light,     SunLightList       );
 
-LIGHT_LIST_INSERT(PointLightList, point, PointLight, "Point Light Shadow List" );
-LIGHT_LIST_REMOVE(PointLightList, point, PointLight, "Point Light Shadow List" );
-LIGHT_LIST_INSERT(SpotLightList,  spot,  SpotLight,  "Spot Light Shadow List"  );
-LIGHT_LIST_REMOVE(SpotLightList,  spot,  SpotLight,  "Spot Light Shadow List"  );
-LIGHT_LIST_INSERT(SunLightList,   sun,   SunLight,   "Sun Light Shadow List"   );
-LIGHT_LIST_REMOVE(SunLightList,   sun,   SunLight,   "Sun Light Shadow List"   );
+LIGHT_LIST_INSERT(PointLightList, point, PointLight );
+LIGHT_LIST_INSERT(SpotLightList,  spot,  SpotLight  );
+LIGHT_LIST_INSERT(SunLightList,   sun,   SunLight   );
 // clang-format on
 
 LightListSlot light_list_uniform_new_entry(LightListUniform *list,

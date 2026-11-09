@@ -89,8 +89,7 @@ DynamicListStatus
 probe_reflection_grid_list_create(ProbeReflectionGridList *list,
                                   const size_t capacity) {
 
-  return dyli_create((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(ProbeReflectionGrid), capacity,
+  return DYLI_CREATE(list, capacity, sizeof(ProbeReflectionGrid),
                      "Probe Reflection Grid list");
 }
 
@@ -102,9 +101,7 @@ probe_reflection_grid_list_insert(ProbeReflectionGridList *list,
   if (list->count == PROBE_REFLECTION_GRID_LIST_CAPACITY)
     return DynamicListStatus_UndefError;
 
-  return dyli_insert((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(ProbeReflectionGrid *), (void *)&entry, 1,
-                     "Probe Reflection Grid list");
+  return DYLI_INSERT(list, (void *)&entry, 1);
 }
 
 ProbeReflectionGrid *
@@ -138,14 +135,12 @@ probe_reflection_grid_list_new_entry(ProbeReflectionGridList *list) {
 DynamicListStatus
 probe_reflection_grid_list_remove(ProbeReflectionGridList *list,
                                   ProbeReflectionGrid *entry) {
-  return dyli_remove((void *)list->entries, &list->count,
-                     sizeof(ProbeReflectionGrid *), (void *)entry,
-                     "Probe Reflection Grid list");
+  return DYLI_REMOVE(list, (void *)entry);
 }
 
 DynamicListStatus
 probe_reflection_grid_list_destroy(ProbeReflectionGridList *list) {
-  return dyli_free((void *)list->entries, &list->capacity, &list->count);
+  return DYLI_FREE(list);
 }
 
 size_t

@@ -1,14 +1,15 @@
 #ifndef _HTML_EVENT_CORE_H_
 #define _HTML_EVENT_CORE_H_
-#include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "backend/registry.h"
 #include "emscripten/em_types.h"
 #include "emscripten/html5.h"
+#include "utils/dyli.h"
 
-typedef enum{
+typedef enum {
   HTMLEventStatus_Success,
   HTMLEventStatus_AllocFail,
   HTMLEventStatus_UndefError,
@@ -49,12 +50,8 @@ typedef struct {
   reg_id_t owner;
 } HTMLEventMouse;
 
-typedef struct {
-  HTMLEventMouse *entries;
-  size_t count;
-  size_t capacity;
-} HTMLEventMouseList;
-
+typedef DYNAMIC_LIST(HTMLEventMouse) HTMLEventMouseList;
+				  
 // wheel events
 typedef struct {
   em_wheel_callback_func callback;
@@ -64,11 +61,8 @@ typedef struct {
   reg_id_t owner;
 } HTMLEventWheel;
 
-typedef struct {
-  HTMLEventWheel *entries;
-  size_t count;
-  size_t capacity;
-} HTMLEventWheelList;
+
+typedef DYNAMIC_LIST(HTMLEventWheel) HTMLEventWheelList;
 
 // key events
 typedef struct {
@@ -79,11 +73,7 @@ typedef struct {
   reg_id_t owner;
 } HTMLEventKey;
 
-typedef struct {
-  HTMLEventKey *entries;
-  size_t count;
-  size_t capacity;
-} HTMLEventKeyList;
+typedef DYNAMIC_LIST(HTMLEventKey) HTMLEventKeyList;
 
 typedef struct {
 
@@ -94,7 +84,7 @@ typedef struct {
   HTMLEventMouseList mouse_move;
   HTMLEventMouseList mouse_down;
   HTMLEventMouseList mouse_up;
-  
+
   // key
   HTMLEventKeyList key_up;
   HTMLEventKeyList key_down;

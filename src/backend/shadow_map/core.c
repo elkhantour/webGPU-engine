@@ -157,16 +157,14 @@ ShadowMapStatus light_group_init(ShadowMapLight *group,
   // Cached Individual Texture Views for each lights for faster access during
   // draw/update
 
-  dyli_create((void *)&group->view.layers.color, &group->view.layers.capacity,
-              &group->view.layers.count, sizeof(WGPUTextureView), layer_count,
+  DYLI_CREATE(&group->view.layers.color, layer_count, sizeof(WGPUTextureView),
               "Shadow Map Layer Color");
 
-  dyli_create((void *)&group->view.layers.depth, &group->view.layers.capacity,
-              &group->view.layers.count, sizeof(WGPUTextureView), layer_count,
+  DYLI_CREATE(&group->view.layers.depth, layer_count, sizeof(WGPUTextureView),
               "Shadow Map Layer Depth");
 
   for (size_t i = 0; i < layer_count; i++) {
-    group->view.layers.depth[i] =
+    WGPUTextureView depth_view =
         rem_new_view(group->texture.depth,
                      &(WGPUTextureViewDescriptor){
                          .label = "Shadow per layer texture view - Depth",
@@ -177,8 +175,9 @@ ShadowMapStatus light_group_init(ShadowMapLight *group,
                          .mipLevelCount = 1,
                          .baseMipLevel = 0,
                      });
+    DYLI_INSERT(&group->view.layers.depth, (void *)&depth_view, 1);
 
-    group->view.layers.color[i] =
+    WGPUTextureView color_view =
         rem_new_view(group->texture.color,
                      &(WGPUTextureViewDescriptor){
                          .label = "Shadow per layer texture view - Color",
@@ -189,27 +188,24 @@ ShadowMapStatus light_group_init(ShadowMapLight *group,
                          .mipLevelCount = 1,
                          .baseMipLevel = 0,
                      });
+    DYLI_INSERT(&group->view.layers.color, (void *)&color_view, 1);
   }
 
   switch (type) {
 
   case ShadowMapLightType_Point:
-    dyli_create((void *)&group->caster.point.entries,
-                &group->caster.point.capacity, &group->caster.point.count,
-                sizeof(PointLight *), SHADOW_MAP_LAYER_CAPACITY,
-                "Shadow Map Caster - Point");
+
+    DYLI_CREATE(&group->caster.point, SHADOW_MAP_LAYER_CAPACITY,
+                sizeof(PointLight *), "Shadow Map Caster - Point");
     break;
 
   case ShadowMapLightType_Directional:
-    dyli_create((void *)&group->caster.directional.sun.entries,
-                &group->caster.directional.sun.capacity,
-                &group->caster.directional.sun.count, sizeof(SunLight *),
-                SHADOW_MAP_LAYER_CAPACITY, "Shadow Map Caster - Sun");
 
-    dyli_create((void *)&group->caster.directional.spot.entries,
-                &group->caster.directional.spot.capacity,
-                &group->caster.directional.spot.count, sizeof(SpotLight *),
-                SHADOW_MAP_LAYER_CAPACITY, "Shadow Map Caster - Spot");
+    DYLI_CREATE(&group->caster.directional.sun, SHADOW_MAP_LAYER_CAPACITY,
+                sizeof(SunLight *), "Shadow Map Caster - Sun");
+
+    DYLI_CREATE(&group->caster.directional.spot, SHADOW_MAP_LAYER_CAPACITY,
+                sizeof(SpotLight *), "Shadow Map Caster - Spot");
     break;
 
   default:
@@ -228,34 +224,25 @@ ShadowMapStatus light_group_destroy(ShadowMapLight *group,
   rem_destroy_view(&group->view.color);
   rem_destroy_view(&group->view.depth);
 
-  for (size_t i = 0; i < group->view.layers.count; i++) {
-    rem_destroy_view(&group->view.layers.color[i]);
-    rem_destroy_view(&group->view.layers.depth[i]);
+  for (size_t i = 0; i < group->view.layers.color.count; i++) {
+    rem_destroy_view(&group->view.layers.color.entries[i]);
+    rem_destroy_view(&group->view.layers.depth.entries[i]);
   }
 
-  dyli_free((void *)&group->view.layers.color, &group->view.layers.capacity,
-            &group->view.layers.count);
-
-  dyli_free((void *)&group->view.layers.depth, &group->view.layers.capacity,
-            &group->view.layers.count);
+  DYLI_FREE(&group->view.layers.color);
+  DYLI_FREE(&group->view.layers.depth);
 
   render_pass_destroy(&group->render_pass);
 
   switch (type) {
 
   case ShadowMapLightType_Point:
-    dyli_free((void *)&group->caster.point.entries,
-              &group->caster.point.capacity, &group->caster.point.count);
+    DYLI_FREE(&group->caster.point);
     break;
 
   case ShadowMapLightType_Directional:
-    dyli_free((void *)&group->caster.directional.sun.entries,
-              &group->caster.directional.sun.capacity,
-              &group->caster.directional.sun.count);
-
-    dyli_free((void *)&group->caster.directional.spot.entries,
-              &group->caster.directional.spot.capacity,
-              &group->caster.directional.spot.count);
+    DYLI_FREE(&group->caster.directional.sun);
+    DYLI_FREE(&group->caster.directional.spot);
     break;
 
   default:
@@ -380,11 +367,11 @@ shadow_map_update_light_resolution(ShadowMapLight *light,
   pass->color.texture = light->texture.color;
   pass->depth.texture = light->texture.depth;
 
-  pass->color.views[0] = light->view.color;
-  pass->depth.views[0] = light->view.depth;
+  pass->color.views.entries[0] = light->view.color;
+  pass->depth.views.entries[0] = light->view.depth;
 
-  pass->color.attachment.view = pass->color.views[0];
-  pass->depth.attachment.view = pass->depth.views[0];
+  pass->color.attachment.view = pass->color.views.entries[0];
+  pass->depth.attachment.view = pass->depth.views.entries[0];
 
   return ShadowMapStatus_Success;
 }

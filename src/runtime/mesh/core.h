@@ -39,11 +39,7 @@ typedef enum {
   MeshStatus_UndefError,
 } MeshStatus;
 
-typedef struct {
-  struct Mesh **entries;
-  size_t capacity;
-  size_t count;
-} MeshRefList;
+typedef DYNAMIC_LIST(struct Mesh *) MeshRefList;
 
 // Builder Pattern | Descriptor Pattern
 typedef struct {

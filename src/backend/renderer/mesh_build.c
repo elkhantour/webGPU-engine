@@ -93,8 +93,7 @@ void build_mesh_texture(Scene *scene, Mesh *mesh, ShadowMap *shadow_map,
     mesh_shader_texture_update_probes(
         mesh, scene->probes.reflection_plane.pass.color.attachment.view,
         scene->probes.reflection_probe.pass.color.attachment.view, ubo);
-  }
-
+  } 
   if (RendererMeshFlag_Lit & flags) {
 
     mesh_shader_texture_update_lights(mesh, MeshShader_Texture, ubo);

@@ -1,8 +1,8 @@
 #include "layer.h"
 
-#include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "backend/logger.h"
 #include "runtime/mesh/ref_list.h"
@@ -109,20 +109,14 @@ static int scene_layer_set_expand(SceneLayerSet *);
    Create a new layer set with certain capacity
  */
 DynamicListStatus scene_layer_set_create(SceneLayerSet *set, size_t capacity) {
-
-  return dyli_create((void *)&set->entries, &set->capacity, &set->count,
-                     sizeof(SceneLayer), SCENE_LAYER_SET_CAPACITY,
+  return DYLI_CREATE(set, SCENE_LAYER_SET_CAPACITY, sizeof(SceneLayer),
                      "Scene layer set");
 }
 
 /**
    Expand layer set
  */
-int scene_layer_set_expand(SceneLayerSet *set) {
-
-  return dyli_expand((void *)&set->entries, &set->capacity, &set->count,
-                     sizeof(SceneLayer), 2, "Scene layer set");
-}
+int scene_layer_set_expand(SceneLayerSet *set) { return DYLI_EXPAND(set, 2); }
 
 /**
    create a new layer with a given name.
@@ -131,9 +125,7 @@ int scene_layer_set_expand(SceneLayerSet *set) {
 SceneLayer *scene_layer_set_create_layer(SceneLayerSet *set, const char *name) {
 
   if (set->count >= set->capacity * 0.75 &&
-      dyli_expand((void *)&set->entries, &set->capacity, &set->count,
-                  sizeof(SceneLayer), 2,
-                  "Scene Layer Set") != DynamicListStatus_Success) {
+      DYLI_EXPAND(set, 2) != DynamicListStatus_Success) {
     return NULL;
   }
 
@@ -222,7 +214,7 @@ void scene_layer_set_free(SceneLayerSet *set) {
     scene_layer_free(&set->entries[l]);
 
   // free set
-  dyli_free((void *)&set->entries, &set->capacity, &set->count);
+  DYLI_FREE(set);
 }
 
 /**
@@ -240,7 +232,8 @@ Mesh *scene_layer_set_insert_mesh(SceneLayerSet *set, const char *name,
 
   // if layer creationg fail, finally return NULL object
   if (layer == NULL) {
-    logger_add(LoggerFlag_Error, "Couldn't insert new mesh in scene layer: %s\n", name);
+    logger_add(LoggerFlag_Error,
+               "Couldn't insert new mesh in scene layer: %s\n", name);
     return NULL;
   }
 
@@ -262,7 +255,8 @@ void scene_layer_set_print_layer(SceneLayerSet *set, const char *name) {
   SceneLayer *layer = scene_layer_set_find(set, name);
 
   if (layer == NULL) {
-    logger_add(LoggerFlag_Warning, "Couldn't find any layer with name: %s", name);
+    logger_add(LoggerFlag_Warning, "Couldn't find any layer with name: %s",
+               name);
     return;
   }
 

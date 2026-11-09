@@ -22,11 +22,7 @@ typedef struct {
   float position;
 } TextureGradientStop;
 
-typedef struct {
-  size_t count;
-  size_t capacity;
-  TextureGradientStop *entries;
-} TextureGradient;
+typedef DYNAMIC_LIST(TextureGradientStop) TextureGradient;
 
 typedef struct {
   const Texture *source;

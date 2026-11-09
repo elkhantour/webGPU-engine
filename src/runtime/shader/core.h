@@ -11,6 +11,7 @@
 #include "runtime/pipeline/pipeline.h"
 #include "runtime/pipeline/render.h"
 #include "utils/defines.h"
+#include "utils/dyli.h"
 #include "utils/name.h"
 #include "webgpu/webgpu.h"
 
@@ -205,43 +206,10 @@ typedef struct {
 } ShaderBindGroupSamplerEntryDescriptor;
 
 // uniform / texture / sampler array
-typedef struct {
-  ShaderBindGroupUniformEntry *entries;
-  size_t count;
-  size_t capacity;
-} ShaderBindGroupUniforms;
+typedef DYNAMIC_LIST(ShaderBindGroupUniformEntry) ShaderBindGroupUniforms;
+typedef DYNAMIC_LIST(ShaderBindGroupTextureEntry) ShaderBindGroupTextures;
+typedef DYNAMIC_LIST(ShaderBindGroupSamplerEntry) ShaderBindGroupSamplers;
 
-typedef struct {
-  ShaderBindGroupTextureEntry *entries;
-  size_t capacity;
-  size_t count;
-} ShaderBindGroupTextures;
-
-typedef struct {
-  ShaderBindGroupSamplerEntry *entries;
-  size_t capacity;
-  size_t count;
-} ShaderBindGroupSamplers;
-
-// dynamic lists
-// uniform / texture / samplers pointers array
-typedef struct {
-  ShaderBindGroupUniformEntry **entries;
-  size_t count;
-  size_t capacity;
-} ShaderBindGroupUniformsDynamics;
-
-typedef struct {
-  ShaderBindGroupTextureEntry **entries;
-  size_t capacity;
-  size_t count;
-} ShaderBindGroupTexturesDynamics;
-
-typedef struct {
-  ShaderBindGroupSamplerEntry **entries;
-  size_t capacity;
-  size_t count;
-} ShaderBindGroupSamplersDynamics;
 
 // Bind group main
 typedef struct {
@@ -292,7 +260,6 @@ typedef struct {
   ShaderBindGroupSamplerEntryDescriptor *entries;
   WGPUShaderStageFlags visibility;
 } ShaderCreateSamplerDescriptor;
-
 
 typedef struct {
   name_t name;

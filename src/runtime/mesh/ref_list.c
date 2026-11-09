@@ -12,27 +12,19 @@
 DynamicListStatus mesh_ref_list_create(MeshRefList *list,
                                        const size_t capacity) {
 
-  return dyli_create((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(Mesh *), capacity, "Mesh reference list");
+  return DYLI_CREATE(list, capacity, sizeof(Mesh *), "Mesh reference list");
 }
 
 Mesh *mesh_ref_list_insert(MeshRefList *list, Mesh *mesh) {
 
-  if (dyli_insert((void *)&list->entries, &list->capacity, &list->count,
-                  sizeof(Mesh *), (void *)&mesh, 1,
-                  "Mesh Reference list") != DynamicListStatus_Success)
+  if (DYLI_INSERT(list, (void *)&mesh, 1) != DynamicListStatus_Success)
     return NULL;
 
   return mesh;
 }
 
-void mesh_ref_list_empty(MeshRefList *list) {
-  dyli_empty((void *)list->entries, &list->count, sizeof(Mesh *));
-}
-
-void mesh_ref_list_free(MeshRefList *list) {
-  dyli_free((void *)&list->entries, &list->capacity, &list->count);
-}
+void mesh_ref_list_empty(MeshRefList *list) { DYLI_EMPTY(list); }
+void mesh_ref_list_free(MeshRefList *list) { DYLI_FREE(list); }
 
 /**
    Remove mesh from the selection.
@@ -40,14 +32,12 @@ void mesh_ref_list_free(MeshRefList *list) {
    TODO: Maybe for bigger selection, need a more efficient/quick way.
  */
 DynamicListStatus mesh_ref_list_remove(MeshRefList *list, Mesh *mesh) {
-  return dyli_remove((void *)list->entries, &list->count, sizeof(Mesh *),
-                     (void *)&mesh, "Mesh reference list");
+  return DYLI_REMOVE(list, (void *)&mesh);
 }
 
 DynamicListStatus mesh_ref_list_remove_at_index(MeshRefList *list,
                                                 size_t index) {
-  return dyli_remove_at_index((void *)list->entries, &list->count,
-                              sizeof(Mesh *), index, "Mesh reference list");
+  return DYLI_REMOVE_AT(list, index);
 }
 
 /**
@@ -169,9 +159,7 @@ void mesh_ref_list_average_position(MeshRefList *list, vec3 *dest) {
 }
 
 Mesh *mesh_ref_list_new_entry(MeshRefList *list) {
-  return (Mesh *)dyli_new_entry((void *)&list->entries, &list->capacity,
-                                &list->count, sizeof(Mesh *),
-                                "Mesh reference list");
+  return (Mesh *)DYLI_NEW_ENTRY(list);
 }
 
 Mesh *mesh_ref_list_find_by_name(const MeshRefList *list, const char *name) {
@@ -184,15 +172,14 @@ Mesh *mesh_ref_list_find_by_name(const MeshRefList *list, const char *name) {
 }
 
 StaticListStatus mesh_ref_list_array_create(MeshRefListArray *list_array) {
-
-  return stli_create(&list_array->capacity, &list_array->count,
-                     MESH_REF_LIST_CAPACITY, "Mesh reference list array");
+  return STLI_CREATE(list_array, sizeof(MeshRefList),
+                     "Mesh reference list array");
 }
 
 StaticListStatus mesh_ref_list_array_copy(const MeshRefListArray *src,
                                           MeshRefListArray *dest) {
 
-  memcpy(dest->lists, src->lists, src->count * sizeof(MeshRefList *));
+  memcpy(dest->entries, src->entries, src->count * sizeof(MeshRefList *));
 
   dest->count = src->count;
   dest->capacity = src->capacity;
@@ -210,7 +197,5 @@ StaticListStatus mesh_ref_list_array_destroy(MeshRefListArray *list) {
 
 StaticListStatus mesh_ref_list_array_insert(MeshRefListArray *array,
                                             MeshRefList *list) {
-
-  return stli_insert((void *)array->lists, array->capacity, &array->count,
-                     sizeof(MeshRefList *), &list, "Mesh reference list array");
+  return STLI_INSERT(list, &list);
 }

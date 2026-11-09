@@ -10,7 +10,12 @@
    count.
  */
 DynamicListStatus dyli_create(void **entries, size_t *capacity, size_t *count,
-                              size_t type_size, size_t num, const char *label) {
+                              size_t *out_type_size, const char **out_label,
+                              size_t type_size, size_t num,
+                              const char *label) {
+
+  *out_type_size = type_size;
+  *out_label = label;
 
   *entries = calloc(num, type_size);
   *capacity = num;
@@ -100,8 +105,7 @@ DynamicListStatus dyli_insert_at(void **entries, size_t *capacity,
     return DynamicListStatus_OutOfBound;
   }
 
-  float usage =
-      (*capacity > 0) ? ((float)(*count) / (float)(*capacity)) : 1.0f;
+  float usage = (*capacity > 0) ? ((float)(*count) / (float)(*capacity)) : 1.0f;
   if (usage >= expand_threshold) {
     if (dyli_expand(entries, capacity, count, type_size, 2, label) !=
         DynamicListStatus_Success) {
@@ -214,8 +218,7 @@ DynamicListStatus dyli_append(const void *src_entries, const size_t src_count,
 
   while (*dest_count + src_count >= *dest_capacity) {
 
-    size_t new_capacity =
-        (*dest_capacity > 0) ? 2 * *dest_capacity : src_count;
+    size_t new_capacity = (*dest_capacity > 0) ? 2 * *dest_capacity : src_count;
 
     void *temp_entries = realloc(*dest_entries, new_capacity * type_size);
 
@@ -244,8 +247,7 @@ DynamicListStatus dyli_replace(const void *src_entries, const size_t src_count,
 
   while (src_count > *dest_capacity) {
 
-    size_t new_capacity =
-        (*dest_capacity > 0) ? 2 * *dest_capacity : src_count;
+    size_t new_capacity = (*dest_capacity > 0) ? 2 * *dest_capacity : src_count;
 
     void *temp_entries = realloc(*dest_entries, new_capacity * type_size);
 
@@ -288,7 +290,6 @@ DynamicListStatus dyli_clone(const void *src_entries, const size_t src_count,
 
   return DynamicListStatus_Success;
 }
-
 
 DynamicListStatus dyli_find_index(const void *entries, size_t count,
                                   size_t type_size, const void *target,

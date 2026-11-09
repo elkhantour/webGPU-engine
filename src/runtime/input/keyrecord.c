@@ -1,16 +1,16 @@
 #include "keyrecord.h"
 
-#include <stddef.h>
 #include <emscripten/html5.h>
+#include <stddef.h>
 #include <stdlib.h>
 
-#include "utils/dyli.h"
 #include "backend/logger.h"
-#include "emscripten/em_types.h"
-#include "string.h"
 #include "backend/registry.h"
+#include "emscripten/em_types.h"
 #include "runtime/html_event/add.h"
 #include "runtime/html_event/core.h"
+#include "string.h"
+#include "utils/dyli.h"
 
 static void keyrec_update(KeyRecord *, const keyrec_t, bool);
 static bool keyrec_match(KeyRecord *, const keyrec_t *, const size_t);
@@ -23,9 +23,9 @@ KeyRecordStatus keyrec_sequence_listener_create(KeyRecordSequenceList *listener,
                                                 size_t capacity) {
 
   // init listener dynamic list
-  DynamicListStatus list = dyli_create(
-      (void *)&listener->entries, &listener->capacity, &listener->count,
-      sizeof(KeyRecordSequence), capacity, "Key Record Sequence List");
+  DynamicListStatus list =
+      DYLI_CREATE(listener, capacity, sizeof(KeyRecordSequence),
+                  "Key Record Sequence List");
 
   if (list != DynamicListStatus_Success)
     return KeyRecordStatus_CreateFail;
@@ -46,7 +46,8 @@ KeyRecordStatus keyrec_add_sequence(KeyRecordSequenceList *listener,
   keyrec_t *temp = (keyrec_t *)malloc(sizeof(keyrec_t) * seq->count);
 
   if (temp == NULL) {
-    logger_add(LoggerFlag_Warning, "Could not allocate memory for Key Record sequence.");
+    logger_add(LoggerFlag_Warning,
+               "Could not allocate memory for Key Record sequence.");
     return KeyRecordStatus_AllocFail;
   }
 
@@ -54,12 +55,11 @@ KeyRecordStatus keyrec_add_sequence(KeyRecordSequenceList *listener,
   seq->sequence = temp;
 
   // insert in sequence list
-  DynamicListStatus insert = dyli_insert(
-      (void *)&listener->entries, &listener->capacity, &listener->count,
-      sizeof(KeyRecordSequence), (void *)seq, 1, "Key Record Sequence List");
+  DynamicListStatus insert = DYLI_INSERT(listener, (void *)seq, 1);
 
   if (insert != DynamicListStatus_Success) {
-    logger_add(LoggerFlag_Print, "Could not add new sequence to the key record");
+    logger_add(LoggerFlag_Print,
+               "Could not add new sequence to the key record");
     return KeyRecordStatus_InsertFail;
   }
 
@@ -77,13 +77,12 @@ KeyRecordStatus keyrec_destroy_sequence(KeyRecordSequenceList *list,
   seq->owner = REG_OWNER_UNDEFINED;
 
   // shift list entries
-  DynamicListStatus remove =
-      dyli_remove((void *)list->entries, &list->count,
-                  sizeof(KeyRecordSequence), seq, "Key Record Sequence List");
+  DynamicListStatus remove = DYLI_REMOVE(list, seq);
 
   if (remove != DynamicListStatus_Success) {
-    logger_add(LoggerFlag_Warning, "Could not properly destroy and remove the sequence from "
-                    "the key record list.");
+    logger_add(LoggerFlag_Warning,
+               "Could not properly destroy and remove the sequence from "
+               "the key record list.");
     return KeyRecordStatus_RemoveFail;
   }
 

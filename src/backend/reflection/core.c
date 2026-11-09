@@ -153,25 +153,25 @@ void renderer_probe_reflection_update_resolution(
 
   // === clean up ===
   {
-    rem_destroy_view(&pass->color.views[0]);
+    rem_destroy_view(&pass->color.views.entries[0]);
     rem_destroy_texture(&pass->color.texture);
 
-    rem_destroy_view(&pass->depth.views[0]);
+    rem_destroy_view(&pass->depth.views.entries[0]);
     rem_destroy_texture(&pass->depth.texture);
   }
 
   probe_reflection_list_create_texture(&(ProbeReflectionTextureDescriptor){
       .color = &pass->color.texture,
-      .color_view = &pass->color.views[0],
+      .color_view = &pass->color.views.entries[0],
       .depth = &pass->depth.texture,
-      .depth_view = &pass->depth.views[0],
+      .depth_view = &pass->depth.views.entries[0],
       .view_dimension = view_dimension,
       .layer_count = layer_count,
       .resolution = resolution,
   });
 
-  pass->color.attachment.view = pass->color.views[0];
-  pass->depth.attachment.view = pass->depth.views[0];
+  pass->color.attachment.view = pass->color.views.entries[0];
+  pass->depth.attachment.view = pass->depth.views.entries[0];
 }
 
 

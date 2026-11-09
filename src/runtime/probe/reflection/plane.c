@@ -29,9 +29,7 @@
 DynamicListStatus
 probe_reflection_plane_list_create(ProbeReflectionPlaneList *list,
                                    const size_t capacity) {
-
-  return dyli_create((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(ProbeReflectionPlane), capacity,
+  return DYLI_CREATE(list, capacity, sizeof(ProbeReflectionPlane),
                      "Plane Reflection list");
 }
 
@@ -43,9 +41,7 @@ probe_reflection_plane_list_insert(ProbeReflectionPlaneList *list,
   if (list->count == PROBE_REFLECTION_PLANE_LIST_LAYER_COUNT)
     return DynamicListStatus_UndefError;
 
-  return dyli_insert((void *)&list->entries, &list->capacity, &list->count,
-                     sizeof(ProbeReflectionPlane), (void *)entry, 1,
-                     "Probe Reflection Plane list");
+  return DYLI_INSERT(list, (void *)entry, 1);
 }
 
 ProbeReflectionPlane *
@@ -80,14 +76,12 @@ probe_reflection_plane_list_new_entry(ProbeReflectionPlaneList *list) {
 DynamicListStatus
 probe_reflection_plane_list_remove(ProbeReflectionPlaneList *list,
                                    ProbeReflectionPlane *entry) {
-  return dyli_remove((void *)list->entries, &list->count,
-                     sizeof(ProbeReflectionPlane), (void *)entry,
-                     "Probe Reflection Plane list");
+  return DYLI_REMOVE(list, (void *)entry);
 }
 
 DynamicListStatus
 probe_reflection_plane_list_destroy(ProbeReflectionPlaneList *list) {
-  return dyli_free((void *)list->entries, &list->capacity, &list->count);
+  return DYLI_FREE(list);
 }
 
 void probe_reflection_plane_create(ProbeReflectionPlane *probe,

@@ -8,6 +8,7 @@
 #include <emscripten/html5.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "utils/dyli.h"
 
 #include "backend/clock.h"
 #include "backend/registry.h"
@@ -28,11 +29,7 @@ typedef enum {
   CameraMode_Edit
 } CameraMode;
 
-typedef struct {
-  Camera **entries;
-  size_t count;
-  size_t capacity;
-} CameraList;
+typedef DYNAMIC_LIST(Camera *) CameraList;
 
 typedef struct {
   float move;
@@ -74,7 +71,6 @@ struct Camera {
 
   CameraMode mode;
 };
-
 
 void camera_create(Camera *, const CameraCreateDescriptor *);
 void camera_reset(Camera *);

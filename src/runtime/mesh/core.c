@@ -82,9 +82,7 @@ void mesh_set_parent(Mesh *child, Mesh *parent) { child->parent = parent; }
 Mesh *mesh_children_list_check_init(Mesh *parent) {
 
   if (parent->children.entries == NULL)
-    dyli_create((void *)&parent->children.entries, &parent->children.capacity,
-                &parent->children.count, sizeof(Mesh *), 16,
-                "Mesh children list");
+      DYLI_CREATE(&parent->children, 16, sizeof(Mesh *), "Mesh children list"); // TODO Replace 16 by constant
 
   return *parent->children.entries;
 }
@@ -94,9 +92,7 @@ Mesh *mesh_child_new(Mesh *parent) {
   // init list
   mesh_children_list_check_init(parent);
 
-  Mesh *child = dyli_new_entry(
-      (void *)&parent->children.entries, &parent->children.capacity,
-      &parent->children.count, sizeof(Mesh *), "Mesh child list");
+  Mesh *child = (Mesh *)DYLI_NEW_ENTRY(&parent->children);
 
   if (child == NULL) {
     logger_add(LoggerFlag_Warning,
@@ -116,10 +112,7 @@ DynamicListStatus mesh_child_add(Mesh *parent, Mesh *child) {
 
   mesh_children_list_check_init(parent);
 
-  DynamicListStatus insert =
-      dyli_insert((void *)&parent->children.entries, &parent->children.capacity,
-                  &parent->children.count, sizeof(Mesh *), (void *)&child, 1,
-                  "Mesh children list");
+  DynamicListStatus insert = DYLI_INSERT(&parent->children, (void *)&child, 1);
 
   if (insert == DynamicListStatus_Success) {
     // assign parent pointer to child

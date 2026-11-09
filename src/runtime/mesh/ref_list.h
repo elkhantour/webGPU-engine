@@ -10,11 +10,7 @@
 #define MESH_REF_LIST_ARRAY_CAPACITY 6
 #define MESH_REF_LIST_UNFOUND_ENTRY SIZE_MAX
 
-typedef struct {
-  MeshRefList *lists[MESH_REF_LIST_CAPACITY];
-  size_t capacity;
-  size_t count;
-} MeshRefListArray;
+typedef STATIC_LIST(MeshRefList*, MESH_REF_LIST_CAPACITY) MeshRefListArray;
 
 EXTERN_C_BEGIN
 

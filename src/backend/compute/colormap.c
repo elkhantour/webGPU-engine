@@ -77,6 +77,9 @@ compute_pass_colormap_update_source_texture(ComputePass *pass,
       pass->bindgroups[i] = NULL;
     }
 
+  // TODO:
+  // wgpuBindGroupLayoutRelease();
+  
   // rebuild bindgroups
   compute_pass_colormap_cache_resources(pass);
 
@@ -137,7 +140,7 @@ void compute_pass_colormap_cache_resources(ComputePass *pass) {
 ColormapStatus compute_pass_colormap_set_colors(ComputePass *pass,
                                                 const ColormapUniform *data) {
 
-  rem_write_buffer(pass->buffers[KAWASE_BUFFER_UNIFORM], 0, (void *)data,
+  rem_write_buffer(pass->buffers[COLORMAP_BUFFER_UNIFORM], 0, (void *)data,
                    sizeof(ColormapUniform), REMWriteFlag_None);
   return ColormapStatus_Success;
 }

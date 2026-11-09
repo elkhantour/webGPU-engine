@@ -14,6 +14,22 @@ typedef enum {
   FreeListStatus_UndefError
 } FreeListStatus;
 
+/* ---------- declaration ----------
+   FREE_LIST_TYPE(Type) expands to an anonymous struct type. You add the name
+   yourself, so it works for typedefs, struct members and variables:
+
+     typedef FREE_LIST_TYPE(Entity) EntityList;          // named type
+     FRLI_VAR(EntityList, entities);                     // zero-initialized
+     FRLI_CREATE(&entities, 64, sizeof(Entity), "Entities");
+     void process(EntityList *list);                     // by reference
+
+     typedef struct {
+       FREE_LIST_TYPE(Entity) entities;                  // struct member
+     } World;
+
+   Nothing is initialized by the type itself: zero the parent (calloc / = {0})
+   and call FRLI_CREATE.
+*/
 #define FREE_LIST(Type)                                                        \
   struct {                                                                     \
     Type *entries;                                                             \
@@ -24,11 +40,14 @@ typedef enum {
     const char *label;                                                         \
   }
 
+#define FRLI_VAR(Name, var) Name var = {0}
+
 EXTERN_C_BEGIN
 
-//             entries, used,       capacity, count,   type_size, num, label
-FreeListStatus frli_create(void **, uint8_t **, size_t *, size_t *, size_t,
-                           size_t, const char *);
+//   entries, used, capacity, count, &list.type_size, &list.label,
+//   type_size, num, label   (stores type_size and label into the list)
+FreeListStatus frli_create(void **, uint8_t **, size_t *, size_t *, size_t *,
+                           const char **, size_t, size_t, const char *);
 
 FreeListStatus frli_empty(void *, uint8_t *, size_t, size_t *, size_t);
 
@@ -56,41 +75,45 @@ FreeListStatus frli_clone(const void *, size_t, void **, uint8_t **, size_t *,
 EXTERN_C_END
 
 /* ---------- helpers: the only place that knows the argument order ----------
- */
+   All macros take a POINTER to the list (use &list for a local variable).
+   `l` is evaluated several times: no side effects in the argument.
+*/
 
-#define FRLI__TSIZE(l) sizeof(*(l).entries)
-#define FRLI__LABEL(l) #l
+#define FRLI__TSIZE(l) ((l)->type_size)
+#define FRLI__LABEL(l) ((l)->label)
 
 /* pointer forms, for functions that may reallocate (entries, used, cap, count)
  */
 #define FRLI__PTRS2(l)                                                         \
-  (void **)&(l).entries, &(l).used, &(l).capacity, &(l).count
+  (void **)&(l)->entries, &(l)->used, &(l)->capacity, &(l)->count
 
 /* mixed form used by new_entry/append/replace: void** entries, uint8_t* used,
    size_t* capacity, size_t* count */
 #define FRLI__PTRS_MIXED(l)                                                    \
-  (void **)&(l).entries, (l).used, &(l).capacity, &(l).count
+  (void **)&(l)->entries, (l)->used, &(l)->capacity, &(l)->count
 
 /* by-value form used by remove/empty: entries, used, capacity (value), count*
  */
-#define FRLI__VALS(l) (l).entries, (l).used, (l).capacity, &(l).count
+#define FRLI__VALS(l) (l)->entries, (l)->used, (l)->capacity, &(l)->count
 
-/* ---------- wrappers: pass only the list ---------- */
+/* ---------- wrappers: pass only the list pointer ---------- */
 
-/* frli_create(entries**, used**, cap*, count*, type_size, num, label) */
-#define FRLI_CREATE(l, initial_cap)                                            \
-  frli_create(FRLI__PTRS2(l), FRLI__TSIZE(l), (initial_cap), FRLI__LABEL(l))
+/* frli_create stores label + type_size in the list and allocates. Call first.
+   tsize is the real element size you pass, e.g. sizeof(Foo) or sizeof(Foo *).
+ */
+#define FRLI_CREATE(l, initial_cap, tsize, label_str)                          \
+  frli_create(FRLI__PTRS2(l), &(l)->type_size, &(l)->label, (tsize),           \
+              (initial_cap), (label_str))
 
 #define FRLI_FREE(l)                                                           \
-  frli_free((void **)&(l).entries, &(l).used, &(l).capacity, &(l).count)
+  frli_free((void **)&(l)->entries, &(l)->used, &(l)->capacity, &(l)->count)
 
-/* frli_empty(entries, used, cap, count*, type_size) */
 #define FRLI_EMPTY(l) frli_empty(FRLI__VALS(l), FRLI__TSIZE(l))
 
-/* returns typed pointer to the new slot; out_index is an lvalue size_t */
+/* returns typed pointer to the new slot; out_index is a size_t* (or NULL) */
 #define FRLI_NEW_ENTRY(l, out_index)                                           \
-  ((__typeof__((l).entries))frli_new_entry(                                    \
-      FRLI__PTRS_MIXED(l), FRLI__TSIZE(l), &(out_index), FRLI__LABEL(l)))
+  ((__typeof__((l)->entries))frli_new_entry(                                   \
+      FRLI__PTRS_MIXED(l), FRLI__TSIZE(l), (out_index), FRLI__LABEL(l)))
 
 /* remove by pointer to the element */
 #define FRLI_REMOVE(l, item_ptr)                                               \
@@ -108,10 +131,11 @@ EXTERN_C_END
   frli_replace((src_ptr), (n), FRLI__PTRS_MIXED(l), FRLI__TSIZE(l),            \
                FRLI__LABEL(l))
 
-/* clone src -> dst (dst gets entries**, used**) */
+/* clone src -> dst (both pointers; dst gets entries**, used**) */
 #define FRLI_CLONE(dst, src)                                                   \
-  frli_clone((src).entries, (src).count, (void **)&(dst).entries, &(dst).used, \
-             &(dst).capacity, &(dst).count, FRLI__TSIZE(dst),                  \
-             FRLI__LABEL(dst))
+  (((dst)->type_size = (src)->type_size),                                      \
+   frli_clone((src)->entries, (src)->count, (void **)&(dst)->entries,          \
+              &(dst)->used, &(dst)->capacity, &(dst)->count, FRLI__TSIZE(src), \
+              FRLI__LABEL(dst)))
 
 #endif

@@ -79,13 +79,10 @@ void loader_gltf_attempt_release(LoaderGLTFContext *ctx) {
   for (int i = 0; i < ctx->textures.count; i++)
     texture_slot_free(&ctx->textures.entries[i]);
 
-  dyli_free((void *)&ctx->textures.entries, &ctx->textures.capacity,
-            &ctx->textures.count);
+  DYLI_FREE(&ctx->textures);
 
   cgltf_free(ctx->data);
   free(ctx);
-
-
 }
 
 static void ctx_init(LoaderGLTFContext *ctx, const char *root_path,
@@ -96,9 +93,9 @@ static void ctx_init(LoaderGLTFContext *ctx, const char *root_path,
 
   file_dir(root_path, ctx->root_dir, sizeof(ctx->root_dir));
 
-  dyli_create((void *)&ctx->textures.entries, &ctx->textures.capacity,
-              &ctx->textures.count, sizeof(LoaderGLTFTexture), texture_count,
+  DYLI_CREATE(&ctx->textures, texture_count, sizeof(LoaderGLTFTexture),
               "Loader Gltf Texture List");
+
   ctx->textures.count = texture_count;
 }
 

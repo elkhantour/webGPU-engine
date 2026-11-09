@@ -6,53 +6,42 @@
 
 #define GUI_TREE_CAPACITY 128
 
-typedef struct {
-  reg_id_t *entries;
-  size_t count;
-  size_t capacity;
-} GUITree;
+typedef DYNAMIC_LIST(reg_id_t) GUITree;
 
 EXTERN_C_BEGIN
 
-static inline DynamicListStatus gui_tree_create(GUITree *tree, size_t capacity) {
-  return dyli_create((void **)&tree->entries, &tree->capacity, &tree->count,
-                     sizeof(reg_id_t), capacity, "Scene editor UI tree");
+static inline DynamicListStatus gui_tree_create(GUITree *tree,
+                                                size_t capacity) {
+  return DYLI_CREATE(tree, capacity, sizeof(reg_id_t), "Scene editor UI tree");
 }
 
 static inline reg_id_t *gui_tree_insert(GUITree *tree, reg_id_t entry) {
-  if (dyli_insert((void **)&tree->entries, &tree->capacity, &tree->count,
-                  sizeof(reg_id_t), (void *)&entry, 1,
-                  "Scene editor UI tree") != DynamicListStatus_Success)
+  if (DYLI_INSERT(tree, &entry, 1) != DynamicListStatus_Success)
     return NULL;
 
   return tree->entries + (tree->count - 1);
 }
 
 static inline reg_id_t *gui_tree_new_entry(GUITree *tree) {
-  return (reg_id_t *)dyli_new_entry((void **)&tree->entries, &tree->capacity,
-                                    &tree->count, sizeof(reg_id_t),
-                                    "Scene editor UI tree");
+  return DYLI_NEW_ENTRY(tree);
 }
 
 static inline DynamicListStatus gui_tree_empty(GUITree *tree) {
-  return dyli_empty((void *)tree->entries, &tree->count, sizeof(reg_id_t));
+  return DYLI_EMPTY(tree);
 }
 
 static inline DynamicListStatus gui_tree_free(GUITree *tree) {
-  return dyli_free((void **)&tree->entries, &tree->capacity, &tree->count);
+  return DYLI_FREE(tree);
 }
 
 static inline DynamicListStatus gui_tree_append(const GUITree *src,
-                                               GUITree *dest) {
-  return dyli_append((void *)src->entries, src->count, (void **)dest->entries,
-                     &dest->capacity, &dest->count, sizeof(reg_id_t),
-                     "Scene editor UI tree");
+                                                GUITree *dest) {
+  return DYLI_APPEND(dest, src->entries, src->count);
 }
 
 static inline DynamicListStatus gui_tree_remove_at_index(GUITree *tree,
-                                                        size_t index) {
-  return dyli_remove_at_index((void *)tree->entries, &tree->count,
-                              sizeof(reg_id_t), index, "Scene editor UI tree");
+                                                         size_t index) {
+  return DYLI_REMOVE_AT(tree, index);
 }
 
 EXTERN_C_END

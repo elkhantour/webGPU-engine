@@ -134,10 +134,10 @@ void shadow_map_draw(ShadowMap *sm, const ShadowMapDrawDescriptor *desc) {
     RenderPass *render_pass = &light_group->render_pass;
 
     WGPUTextureView layer_view_depth =
-        light_group->view.layers.depth[desc->layer];
+        light_group->view.layers.depth.entries[desc->layer];
 
     WGPUTextureView layer_view_color =
-        light_group->view.layers.color[desc->layer];
+        light_group->view.layers.color.entries[desc->layer];
 
     WGPUTextureView cached_view_color = render_pass->color.attachment.view;
     WGPUTextureView cached_view_depth = render_pass->depth.attachment.view;
