@@ -12,6 +12,14 @@ Not available yet since the project is still in development. The setup instructi
 
 ## Log
 
+**22 november 2026**
+
+Successfully loaded Sponza scene, fixed normals texture format issues.
+
+![Textured Sponza model](docs/images/sponza.jpg)
+
+---
+
 **12 december 2025**
 
 Added blit and post-processing effects: bloom, gamma correction, exposure, and dynamic multisample/resolution update.

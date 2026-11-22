@@ -175,3 +175,48 @@ FreeListStatus frli_clone(const void *src_entries, size_t src_count,
   *dest_count = src_count;
   return FreeListStatus_Success;
 }
+
+
+static FreeListStatus frli__write(void *entries, uint8_t *used, size_t capacity,
+                                  size_t *count, size_t type_size, size_t index,
+                                  const void *src, int allow_claim) {
+  if (!entries || !used || !count || !src)
+    return FreeListStatus_NotInit;
+  if (index >= capacity)
+    return FreeListStatus_OutOfBound;
+
+  if (!used[index]) {
+    if (!allow_claim)
+      return FreeListStatus_UnfoundEntry;
+    used[index] = 1;
+    (*count)++;
+  }
+
+  void *dst = (uint8_t *)entries + index * type_size;
+  if (dst != src) // memcpy on identical pointers is UB; src may be the slot itself
+    memcpy(dst, src, type_size);
+
+  return FreeListStatus_Success;
+}
+
+FreeListStatus frli_set_at_index(void *entries, uint8_t *used, size_t capacity,
+                                 size_t *count, size_t type_size, size_t index,
+                                 const void *src, const char *label) {
+  (void)label;
+  return frli__write(entries, used, capacity, count, type_size, index, src, 1);
+}
+
+FreeListStatus frli_update_at_index(void *entries, uint8_t *used,
+                                    size_t capacity, size_t *count,
+                                    size_t type_size, size_t index,
+                                    const void *src, const char *label) {
+  (void)label;
+  return frli__write(entries, used, capacity, count, type_size, index, src, 0);
+}
+
+void *frli_get_at_index(void *entries, const uint8_t *used, size_t capacity,
+                        size_t type_size, size_t index) {
+  if (!entries || !used || index >= capacity || !used[index])
+    return NULL;
+  return (uint8_t *)entries + index * type_size;
+}

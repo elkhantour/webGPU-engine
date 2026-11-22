@@ -72,6 +72,19 @@ FreeListStatus frli_replace(const void *, size_t, void **, uint8_t *, size_t *,
 FreeListStatus frli_clone(const void *, size_t, void **, uint8_t **, size_t *,
                           size_t *, size_t, const char *);
 
+//  entries, used, capacity, count, type_size, index, src, label
+//  Upsert: copies src into slot `index`. If the slot was free, it is marked
+//  used and count is incremented.
+FreeListStatus frli_set_at_index(void *, uint8_t *, size_t, size_t *, size_t,
+                                 size_t, const void *, const char *);
+
+//  Same, but the slot must already be in use (never claims a free slot).
+FreeListStatus frli_update_at_index(void *, uint8_t *, size_t, size_t *, size_t,
+                                    size_t, const void *, const char *);
+
+//  Returns a pointer to the slot, or NULL if out of bounds or free.
+void *frli_get_at_index(void *, const uint8_t *, size_t, size_t, size_t);
+
 EXTERN_C_END
 
 /* ---------- helpers: the only place that knows the argument order ----------
@@ -137,5 +150,17 @@ EXTERN_C_END
    frli_clone((src)->entries, (src)->count, (void **)&(dst)->entries,          \
               &(dst)->used, &(dst)->capacity, &(dst)->count, FRLI__TSIZE(src), \
               FRLI__LABEL(dst)))
+
+#define FRLI_SET_AT(l, index, src_ptr)                                         \
+  frli_set_at_index(FRLI__VALS(l), FRLI__TSIZE(l), (index), (src_ptr),         \
+                    FRLI__LABEL(l))
+
+#define FRLI_UPDATE_AT(l, index, src_ptr)                                      \
+  frli_update_at_index(FRLI__VALS(l), FRLI__TSIZE(l), (index), (src_ptr),      \
+                       FRLI__LABEL(l))
+
+#define FRLI_GET_AT(l, index)                                                  \
+  ((__typeof__((l)->entries))frli_get_at_index(                                \
+      (l)->entries, (l)->used, (l)->capacity, FRLI__TSIZE(l), (index)))
 
 #endif

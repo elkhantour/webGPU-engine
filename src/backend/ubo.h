@@ -11,6 +11,7 @@
 #include "backend/registry.h"
 #include "utils/defines.h"
 #include "utils/stli.h"
+#include "utils/frli.h"
 
 /**
 
@@ -102,12 +103,7 @@ typedef struct {
 typedef STATIC_LIST(ubo_id_t, UBO_UPDATE_QUEUE_CAPACITY) UBOBufferUpdateQueue;
 
 typedef struct {
-  uint8_t *entries;
-  size_t capacity;
-  size_t count;
-  size_t type_size;
-  const char *label;
-
+  FREE_LIST(uint8_t) data;
   UBOBufferUpdateQueue update_queue;
   WGPUBuffer handle;
 
@@ -136,7 +132,7 @@ void *ubo_entry(UBOManager *, const UBOType, ubo_id_t);
 UBOStatus ubo_insert_entry(UBOManager *, const UBOType, UBOSlot *);
 UBOStatus ubo_update_entry(UBOManager *, const UBOType, const UBOSlot *);
 UBOStatus ubo_upload_entry(UBOManager *, const UBOType, const UBOSlot *);
-StaticListStatus ubo_remove_entry(UBOManager *, const UBOType, ubo_id_t);
+FreeListStatus ubo_remove_entry(UBOManager *, const UBOType, ubo_id_t);
 UBOSlot ubo_new_entry(UBOManager *, const UBOType);
 
 /* ==== SLOT ====*/
@@ -180,6 +176,9 @@ static inline ubo_id_t ubo_slot_id(const UBOSlot *slot) { return slot->id; }
 StaticListStatus ubo_update_queue_insert(UBOManager *, const UBOType,
                                          const ubo_id_t);
 StaticListStatus ubo_update_queue_shift(UBOManager *, const UBOType);
+
+void ubo_draw_callback(void *);
+
 
 EXTERN_C_END
 

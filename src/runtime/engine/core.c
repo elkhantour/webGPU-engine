@@ -17,7 +17,6 @@
 #include "runtime/scene/mesh_query.h"
 #include "runtime/systems/scene_system.h"
 #include "runtime/systems/selection_system.h"
-#include "runtime/systems/ubo_system.h"
 #include <stdint.h>
 
 static inline void engine_init_reflection_pass(ProbeList *, Renderer *,
@@ -90,7 +89,7 @@ EngineStatus engine_init(Engine *engine) {
 
     // clang-format off
     renderer_add_draw_callback(renderer,
-                               ubo_system_draw_callback,
+                               ubo_draw_callback,
 			       (void *)ubo,
                                RendererDrawMode_All);
 

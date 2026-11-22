@@ -152,7 +152,7 @@ Camera *scene_init_main_camera(Scene *scene) {
   camera->ubo_slot = ubo_new_entry(scene->ubo, UBOType_Camera);
 
   // init main camera position
-  camera_lookat(camera, (vec3){20.0f, 20.0f, 20.0f}, (vec3){0.0f, 0.0f, 0.0f});
+  camera_lookat(camera, (vec3){40.0f, 40.0f, 50.0f}, (vec3){0.0f, 0.0f, 0.0f});
 
   ubo_upload_entry(scene->ubo, UBOType_Camera, &camera->ubo_slot);
 
