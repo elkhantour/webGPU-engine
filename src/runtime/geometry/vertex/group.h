@@ -7,7 +7,9 @@
 #include "index.h"
 #include "utils/dyli.h"
 
-#define VERTEX_GROUP_CAPACITY_DEFAULT 53
+enum {
+  VERTEX_GROUP_CAPACITY_DEFAULT = 53,
+};
 
 typedef enum {
   VertexGroupStatus_Success,

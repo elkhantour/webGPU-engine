@@ -13,7 +13,10 @@ typedef enum {
   ThemeStatus_UndefError,
 } ThemeStatus;
 
-#define THEME_COLOR_COUNT 145
+enum {
+  THEME_COLOR_COUNT = 145,
+};
+
 typedef enum {
   ThemeColor_Surface_Highest,
   ThemeColor_Surface_Higher,
@@ -162,7 +165,10 @@ typedef enum {
   ThemeColor_Border_On_Light,
 } ThemeColor;
 
-#define THEME_SIZE_COUNT 21
+enum {
+  THEME_SIZE_COUNT = 21,
+};
+
 typedef enum {
   ThemeSize_RightPanel_Width,
   ThemeSize_RightPanelTab_Width,
@@ -187,7 +193,10 @@ typedef enum {
   ThemeSize_Space_Large,
 } ThemeSize;
 
-#define THEME_ICON_COUNT 33
+enum {
+  THEME_ICON_COUNT = 33,
+};
+
 typedef enum {
   ThemeIcon_Null,
   ThemeIcon_RenderMode_Boundbox,

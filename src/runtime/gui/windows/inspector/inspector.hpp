@@ -54,7 +54,7 @@ template <typename T> struct InspectorTreeVec4Attribute {
   void *user_data;
 };
 
-#define INSPECTOR_TREE_CAPACITY 12
+constexpr uint8_t INSPECTOR_TREE_CAPACITY = 12;
 
 template <typename T> struct InspectorTreeList {
 

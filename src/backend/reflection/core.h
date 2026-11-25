@@ -2,13 +2,15 @@
 #define _RENDERER_PROBE_CORE_H_
 
 #include "backend/compute/core.h"
-#include "backend/renderer/core.h"
 #include "backend/render_pass/core.h"
+#include "backend/renderer/core.h"
 #include "runtime/texture/core.h"
 #include "utils/defines.h"
 #include "webgpu/webgpu.h"
 
-#define PROBE_REFLECTION_MIPMAP_COUNT 1
+enum {
+  PROBE_REFLECTION_MIPMAP_COUNT = 1,
+};
 
 typedef struct {
   const size_t layer_count;

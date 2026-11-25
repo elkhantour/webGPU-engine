@@ -50,7 +50,12 @@ typedef enum {
     _(WGPUShaderModule,        RegEntryType_WGPUObject,             shader_module,               128        ) \
     _(WGPUSampler,             RegEntryType_WGPUObject,             sampler,                     128        )
 
-#define REM_WGPU_ITEM_COUNT 5
+enum{
+ REM_WGPU_ITEM_COUNT= 5,
+ // Upper bound on slots per chunk. Pools with a smaller initial capacity use a
+// chunk sized to that capacity, so singletons don't allocate 256 slots.
+ REM_MAX_CHUNK_SLOTS= 256,
+};
 
 // Engine objects: one chunked Pool each. The capacity column is the INITIAL
 // capacity (preallocated at init); pools keep growing past it if needed.
@@ -75,16 +80,11 @@ typedef enum {
 
 // clang-format on
 
-// Upper bound on slots per chunk. Pools with a smaller initial capacity use a
-// chunk sized to that capacity, so singletons don't allocate 256 slots.
-#define REM_MAX_CHUNK_SLOTS 256
-
 // === Generates Type Enums ===
 #define _(Type, RegistryType, Label, PoolCapacity) REMType_##Type,
-typedef enum { REM_WGPU_LIST(_) REM_ENGINE_LIST(_) REMType_Count } REMType;
+typedef enum { REM_WGPU_LIST(_) REM_ENGINE_LIST(_) REMType_COUNT } REMType;
 #undef _
 
-#define REM_TYPE_COUNT REMType_Count
 
 // WGPU types come first in the enum, engine types follow.
 _Static_assert(REMType_Mesh == REM_WGPU_ITEM_COUNT,
@@ -108,7 +108,7 @@ typedef struct ResourceManager {
   // Indexed by REMType.
   // 1. WGPU types hold their handle: (views: a REMViewRecord)
   // 2. Engine types hold the objects themselves
-  Pool pools[REM_TYPE_COUNT];
+  Pool pools[REMType_COUNT];
 
 } ResourceManager;
 

@@ -6,14 +6,15 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-#include "backend/render_pass/render_pass.h"
 #include "backend/ao_bake/core.h"
 #include "backend/clock.h"
 #include "backend/compute/core.h"
 #include "backend/profiler.h"
 #include "backend/registry.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/renderer/mesh_config.h"
 #include "backend/shaders/core.h"
+#include "backend/shadow_map/core.h"
 #include "backend/stat.h"
 #include "runtime/mesh/core.h"
 #include "runtime/pipeline/pipeline.h"
@@ -23,12 +24,13 @@
 #include "runtime/texture/texture.h"
 #include "utils/hsht.h"
 #include "webgpu/webgpu.h"
-#include "backend/shadow_map/core.h"
 
-#define RENDERER_MAX_HOOK 6
-#define RENDERER_DPI_AUTO 0
-#define RENDERER_WIDTH_AUTO 0
-#define RENDERER_HEIGHT_AUTO 0
+enum {
+  RENDERER_MAX_HOOK = 6,
+  RENDERER_DPI_AUTO = 0,
+  RENDERER_WIDTH_AUTO = 0,
+  RENDERER_HEIGHT_AUTO = 0,
+};
 
 /*
   Renderer has a list of mesh and sublist of mesh pointers that are called
@@ -129,9 +131,9 @@ struct Renderer {
   ShadowMap shadow_map;
   RendererDrawMode draw_mode;
 
-  RendererDrawCallbackList callbacks[RENDERER_DRAW_MODE_COUNT];
+  RendererDrawCallbackList callbacks[RendererDrawMode_COUNT];
 
-  RenderPassList mesh_pass[RENDERER_DRAW_MODE_COUNT];
+  RenderPassList mesh_pass[RendererDrawMode_COUNT];
   RenderPassList plane_reflection_pass;
   RenderPassList probe_reflection_pass;
 
@@ -216,7 +218,7 @@ renderer_set_multisample(Renderer *rd,
                                value, renderer_dpi(rd));
 
   // update passes relative draw callbacks for each modes
-  for (uint8_t i = 0; i < RENDERER_DRAW_MODE_COUNT; i++)
+  for (uint8_t i = 0; i < RendererDrawMode_COUNT; i++)
     render_pass_list_update_child_passes_callback(&rd->mesh_pass[i]);
 }
 

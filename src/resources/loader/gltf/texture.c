@@ -55,7 +55,9 @@ static cgltf_texture_view material_get_occlusion(cgltf_material material) {
   return material.occlusion_texture;
 }
 
-static const uint8_t TEXTURE_COUNT = 5;
+enum {
+  TEXTURE_COUNT = 5,
+};
 
 static const struct TextureRoute {
   const char *label;

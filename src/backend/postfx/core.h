@@ -28,11 +28,11 @@ typedef enum {
   PostFxStatus_UndefError,
 } PostFxStatus;
 
-#define POST_FX_TYPE_COUNT 3
 typedef enum {
   PostFxType_Blit = 1 << 0,
   PostFxType_Bloom = 1 << 1,
   PostFxType_Composite = 1 << 2,
+  PostFxType_COUNT = 3,
 } PostFxType;
 
 typedef enum {
@@ -77,11 +77,12 @@ typedef PostFxStatus (*post_fx_uniform_update)(PostFx *,
                                                const PostFxEffectUniform);
 typedef void (*post_fx_draw_callback)(PostFx *, WGPUCommandEncoder);
 
-static const int POST_FX_BUFFER_CAPACITY = 6;
-static const int POST_FX_VIEW_CAPACITY = 6;
-static const int POST_FX_COMPUTE_CAPACITY = 3;
-
-static const int POST_FX_BLOOM_KAWASE = 0;
+enum {
+  POST_FX_BUFFER_CAPACITY = 6,
+  POST_FX_VIEW_CAPACITY = 6,
+  POST_FX_COMPUTE_CAPACITY = 3,
+  POST_FX_BLOOM_KAWASE = 0,
+};
 
 union PostFxEffectUniform {
   CompositeUniform composite;
@@ -117,12 +118,12 @@ struct PostFx {
 
   PostFxType state;
   WGPUSampler sampler; // common sampler used in each effect
-  PostFxEffect effects[POST_FX_TYPE_COUNT];
+  PostFxEffect effects[PostFxType_COUNT];
   WGPUTextureView scene_view; // view from which the effect will be applied on
   TextureResolution width, height;
   Profiler *profiler;
 
-  STATIC_LIST(post_fx_draw_callback, POST_FX_TYPE_COUNT) callbacks;
+  STATIC_LIST(post_fx_draw_callback, PostFxType_COUNT) callbacks;
 };
 
 typedef struct {

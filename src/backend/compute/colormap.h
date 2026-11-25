@@ -14,9 +14,11 @@ typedef enum {
   ColormapStatus_UndefError,
 } ColormapStatus;
 
-static const int COLORMAP_WORKGROUP = 8;
-static const int COLORMAP_BUFFER_UNIFORM = 0;
-static const int COLORMAP_MAX_COLORS = 32;
+enum {
+  COLORMAP_WORKGROUP = 8,
+  COLORMAP_BUFFER_UNIFORM = 0,
+  COLORMAP_MAX_COLORS = 32,
+};
 
 typedef struct {
   vec4 colors[COLORMAP_MAX_COLORS];

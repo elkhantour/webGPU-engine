@@ -15,7 +15,9 @@ typedef enum {
   HTMLEventStatus_UndefError,
 } HTMLEventStatus;
 
-#define HTML_EVENT_DEFAULT_CAPACITY 64
+enum {
+  HTML_EVENT_DEFAULT_CAPACITY = 64,
+};
 
 typedef const char *html_event_target;
 typedef void *html_event_data;
@@ -51,7 +53,7 @@ typedef struct {
 } HTMLEventMouse;
 
 typedef DYNAMIC_LIST(HTMLEventMouse) HTMLEventMouseList;
-				  
+
 // wheel events
 typedef struct {
   em_wheel_callback_func callback;
@@ -60,7 +62,6 @@ typedef struct {
   size_t size;
   reg_id_t owner;
 } HTMLEventWheel;
-
 
 typedef DYNAMIC_LIST(HTMLEventWheel) HTMLEventWheelList;
 

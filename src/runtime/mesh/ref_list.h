@@ -6,11 +6,14 @@
 #include "core.h"
 #include "utils/dyli.h"
 
-#define MESH_REF_LIST_CAPACITY 24
-#define MESH_REF_LIST_ARRAY_CAPACITY 6
 #define MESH_REF_LIST_UNFOUND_ENTRY SIZE_MAX
 
-typedef STATIC_LIST(MeshRefList*, MESH_REF_LIST_CAPACITY) MeshRefListArray;
+enum {
+  MESH_REF_LIST_CAPACITY = 24,
+  MESH_REF_LIST_ARRAY_CAPACITY = 6,
+};
+
+typedef STATIC_LIST(MeshRefList *, MESH_REF_LIST_CAPACITY) MeshRefListArray;
 
 EXTERN_C_BEGIN
 

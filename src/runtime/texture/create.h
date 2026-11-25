@@ -10,7 +10,9 @@
 #include "utils/defines.h"
 #include "webgpu/webgpu.h"
 
-#define TEXTURE_CUBE_LAYER 6
+enum {
+  TEXTURE_CUBE_LAYER = 6,
+};
 
 typedef struct {
   const int width;

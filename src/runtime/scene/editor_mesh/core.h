@@ -11,6 +11,7 @@
 #include "utils/name.h"
 
 #define SCENE_EDITOR_MESH_TARGET_UNDEFINED UINT32_MAX
+#define SEM_LIST_ORIGIN_INDEX 0
 
 typedef struct SceneEditorMesh SceneEditorMesh;
 typedef struct SceneEditorMeshList SceneEditorMeshList;
@@ -58,8 +59,6 @@ struct SceneEditorMesh {
   sem_transform_highlight_callback select_callback;
   sem_transform_highlight_callback deselect_callback;
 };
-
-static const int SEM_LIST_ORIGIN_INDEX = 0;
 
 /*
 

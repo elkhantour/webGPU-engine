@@ -75,7 +75,7 @@ PostFxStatus post_fx_init(PostFx *fx, const PostFxDescriptor *desc) {
               "Post FX Callback List");
 
   // define effect callbacks
-  for (size_t i = 0; i < POST_FX_TYPE_COUNT; i++) {
+  for (size_t i = 0; i < PostFxType_COUNT; i++) {
     PostFxEffect *effect = post_fx_effect(fx, 1 << i);
 
     // clang-format off
@@ -95,7 +95,7 @@ PostFxStatus post_fx_destroy(PostFx *fx) {
   if (fx->sampler)
     rem_destroy_sampler(&fx->sampler);
 
-  for (size_t i = 0; i < POST_FX_TYPE_COUNT; i++)
+  for (size_t i = 0; i < PostFxType_COUNT; i++)
     post_fx_effect_destroy(post_fx_effect(fx, 1 << i));
 
   return PostFxStatus_Success;
@@ -130,7 +130,7 @@ PostFxStatus post_fx_validate_create(PostFx *fx, const PostFxType type) {
 PostFxStatus post_fx_update_scene_view(PostFx *fx, const WGPUTextureView view) {
   fx->scene_view = view;
 
-  for (uint8_t i = 0; i < POST_FX_TYPE_COUNT; i++) {
+  for (uint8_t i = 0; i < PostFxType_COUNT; i++) {
     PostFxEffect *effect = post_fx_effect(fx, 1 << i);
 
     effect->views[PostFxViewIndex_Scene] = fx->scene_view;
@@ -150,7 +150,7 @@ PostFxStatus post_fx_update_effect_view(PostFx *fx, const PostFxType type,
                                         const PostFxViewIndex index,
                                         const WGPUTextureView view) {
 
-  if (__builtin_ctz(type) > POST_FX_TYPE_COUNT) {
+  if (__builtin_ctz(type) > PostFxType_COUNT) {
     logger_add(LoggerFlag_Error,
                "Attempting to update view of an unknown post fx type (%d)",
                type);

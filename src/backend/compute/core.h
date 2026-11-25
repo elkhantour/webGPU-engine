@@ -6,9 +6,11 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-static const uint8_t COMPUTE_PASS_BUFFER_CAPACITY = 6;
-static const uint8_t COMPUTE_PASS_BINDGROUP_CAPACITY = 128;
-static const uint8_t COMPUTE_PASS_VIEW_CAPACITY = 128;
+enum {
+  COMPUTE_PASS_BUFFER_CAPACITY = 6,
+  COMPUTE_PASS_BINDGROUP_CAPACITY = 128,
+  COMPUTE_PASS_VIEW_CAPACITY = 128,
+};
 
 typedef enum {
   ComputePassStatus_Success,
@@ -43,9 +45,10 @@ ComputePassStatus compute_pass_create(ComputePass *,
 
 ComputePassStatus compute_pass_destroy(ComputePass *);
 
-static inline void compute_pass_dispatch(
-    WGPUComputePassEncoder pass, const uint32_t workgroup,
-    const TextureResolution width, const TextureResolution height) {
+static inline void compute_pass_dispatch(WGPUComputePassEncoder pass,
+                                         const uint32_t workgroup,
+                                         const TextureResolution width,
+                                         const TextureResolution height) {
 
   uint32_t dispatch_x = (width + workgroup - 1) / workgroup;
   uint32_t dispatch_y = (height + workgroup - 1) / workgroup;

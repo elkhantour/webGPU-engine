@@ -8,8 +8,10 @@
 
 /* ---------- shared statics ---------- */
 
-#define KTX_VK_FORMAT_RGBA8_UNORM 37
-#define KTX_VK_FORMAT_RGBA8_SRGB 43
+enum {
+  KTX_VK_FORMAT_RGBA8_UNORM = 37,
+  KTX_VK_FORMAT_RGBA8_SRGB = 43,
+};
 
 /** Create the ktxTexture2 from a file path or a memory blob. */
 static LoaderKTXStatus ktx_open(const char *path, const unsigned char *mem,

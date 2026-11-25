@@ -4,7 +4,9 @@
 #include "backend/registry.h"
 #include "utils/dyli.h"
 
-#define GUI_TREE_CAPACITY 128
+enum {
+  GUI_TREE_CAPACITY = 128,
+};
 
 typedef DYNAMIC_LIST(reg_id_t) GUITree;
 

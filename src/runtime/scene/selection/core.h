@@ -11,9 +11,11 @@
 #include "runtime/mesh/core.h"
 #include "runtime/scene/selection/filter.h"
 
-#define SCENE_SELECTION_LIST_CAPACITY 6
+enum {
+  SCENE_SELECTION_LIST_CAPACITY = 6,
+  SCENE_SELECTION_TYPE_COUNT = 3,
+};
 
-#define SCENE_SELECTION_TYPE_COUNT 3
 typedef enum {
   SceneSelectionType_Mesh,
   SceneSelectionType_MeshShadow, // update shadow map on move

@@ -8,7 +8,7 @@
 
 namespace UI {
 
-static const int BUTTON_GROUP_DEFAULT_SELECTED_NONE = -1;
+constexpr int BUTTON_GROUP_DEFAULT_SELECTED_NONE = -1;
 
 typedef enum {
   ButtonGroupDirection_Vertical,

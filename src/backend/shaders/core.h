@@ -7,7 +7,7 @@
 #include "runtime/pipeline/pipeline.h"
 
 // Standards pipelines
-#define RENDER_PIPELINE_UNDEFINED FLT_MAX
+#define RENDER_PIPELINE_UNDEFINED UINT32_MAX
 
 // clang-format off
 #define STD_RENDER_PIPELINES(_)                                                \

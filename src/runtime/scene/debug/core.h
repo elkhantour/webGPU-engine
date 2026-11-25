@@ -5,15 +5,17 @@
 
 #include "backend/ubo.h"
 #include "runtime/camera/camera.h"
-#include "runtime/mesh/mesh.h"
-#include "runtime/viewport/viewport.h"
 #include "runtime/camera/core.h"
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/list.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/viewport/core.h"
+#include "runtime/viewport/viewport.h"
 
-#define SCENE_DEBUG_MESH_LIST_COUNT 2
-#define SCENE_DEBUG_UNDEFINED 0
+enum {
+  SCENE_DEBUG_MESH_LIST_COUNT = 2,
+  SCENE_DEBUG_UNDEFINED = 0,
+};
 
 typedef enum {
   SceneDebugObject_Ray,

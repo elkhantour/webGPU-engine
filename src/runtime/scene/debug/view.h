@@ -5,13 +5,10 @@
 
 #include "core.h"
 
-#define VIEW_MARGIN 10
-
 EXTERN_C_BEGIN
 
 void scene_debug_view_create(SceneDebug *, const WGPUTextureView);
 
 EXTERN_C_END
-
 
 #endif

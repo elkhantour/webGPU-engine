@@ -21,7 +21,9 @@
 #include "webgpu/webgpu.h"
 #include "write.h"
 
-#define FORCED_CHANNELS TextureChannel_RGBA
+enum {
+  FORCED_CHANNELS = TextureChannel_RGBA,
+};
 
 /** Single-mip view over a stbi-allocated RGBA8 buffer. */
 static void texture_set_single_mip(TextureMip *out, unsigned char *data, int w,

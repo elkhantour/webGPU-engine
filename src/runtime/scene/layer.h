@@ -3,14 +3,18 @@
 
 #include <stddef.h>
 
+#include "runtime/mesh/core.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/mesh/core.h"
 #include "utils/dyli.h"
-#include "runtime/mesh/core.h"
 
 #define SCENE_LAYER_CAPACITY 16
 #define SCENE_LAYER_SET_CAPACITY 128
 #define SCENE_STD_LAYER_COUNT 4
+
+#define SCENE_LAYER_DEFAULT "Default"
+#define SCENE_LAYER_GIZMO "Gizmo"
+#define SCENE_LAYER_GIZMO_SELECTABLE "Gizmo Selectable"
+#define SCENE_LAYER_UNSELECTABLE "Unselectable"
 
 typedef enum {
   SceneLayerStatus_Success,
@@ -18,11 +22,6 @@ typedef enum {
   SceneLayerStatus_SetUnfound,
   SceneLayerStatus_UnderError,
 } SceneLayerStatus;
-
-static const char *const SCENE_LAYER_DEFAULT = "Default";
-static const char *const SCENE_LAYER_GIZMO = "Gizmo";
-static const char *const SCENE_LAYER_GIZMO_SELECTABLE = "Gizmo Selectable";
-static const char *const SCENE_LAYER_UNSELECTABLE = "Unselectable";
 
 typedef struct {
   char *name;

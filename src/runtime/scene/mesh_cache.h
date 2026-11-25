@@ -21,9 +21,11 @@ typedef enum {
 } SceneMeshCacheType;
 
 // #define (not static const) so they are valid array sizes in C as well as C++
-#define SCENE_MESH_CACHE_FLAG_COUNT RENDERER_FLAG_COUNT
-#define SCENE_MESH_CACHE_LAYER_COUNT RENDERER_LAYER_COUNT
-#define SCENE_MESH_CACHE_PIPELINE_COUNT RenderPipelineType_COUNT
+enum {
+  SCENE_MESH_CACHE_FLAG_COUNT = RendererMeshFlag_COUNT,
+  SCENE_MESH_CACHE_LAYER_COUNT = RendererMeshFlag_COUNT,
+  SCENE_MESH_CACHE_PIPELINE_COUNT = RenderPipelineType_COUNT,
+};
 
 typedef struct {
   size_t default_capacity;

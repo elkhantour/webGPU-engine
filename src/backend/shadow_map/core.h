@@ -17,9 +17,12 @@
 
 #define SHADOW_DEPTH_FORMAT WGPUTextureFormat_Depth32Float
 #define SHADOW_COLOR_FORMAT TEXTURE_FORMAT_ONSCREEN
-#define SHADOW_MAP_SIZE 512
-#define SHADOW_MAP_LAYER_CAPACITY 8
-static const size_t SHADOW_MAP_LIGHT_UNFOUND = SIZE_MAX;
+#define SHADOW_MAP_LIGHT_UNFOUND SIZE_MAX
+
+enum {
+  SHADOW_MAP_SIZE = 512,
+  SHADOW_MAP_LAYER_CAPACITY = 8,
+};
 
 typedef struct {
   SceneDebug *scene_debug;

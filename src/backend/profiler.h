@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <time.h>
 
-#define PROFILER_LATENCY_TYPE_COUNT 8
 typedef enum {
   ProfilerLatencyType_ShadowPass,
   ProfilerLatencyType_ReflectionPass,
@@ -15,6 +14,7 @@ typedef enum {
   ProfilerLatencyType_KawasePass,
   ProfilerLatencyType_BloomPass,
   ProfilerLatencyType_CompositePass,
+  ProfilerLatencyType_COUNT,
 } ProfilerLatencyType;
 
 typedef struct {
@@ -23,7 +23,7 @@ typedef struct {
 } ProfilerLatency;
 
 typedef struct {
-  ProfilerLatency latencies[PROFILER_LATENCY_TYPE_COUNT];
+  ProfilerLatency latencies[ProfilerLatencyType_COUNT];
 } Profiler;
 
 EXTERN_C_BEGIN
@@ -48,7 +48,7 @@ static inline void profiler_latency_clear(Profiler *profiler,
 }
 
 static inline void profiler_latency_clear_all(Profiler *profiler) {
-  for (uint8_t i = 0; i < PROFILER_LATENCY_TYPE_COUNT; i++)
+  for (uint8_t i = 0; i < ProfilerLatencyType_COUNT; i++)
     profiler->latencies[i] = (ProfilerLatency){0};
 }
 

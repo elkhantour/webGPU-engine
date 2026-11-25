@@ -45,7 +45,9 @@ typedef struct {
   UBOSlot ubo_slot;
 } LightList;
 
-#define LIGHT_LIST_ENTRIES_CAPACITY 16
+enum {
+  LIGHT_LIST_ENTRIES_CAPACITY = 16,
+};
 
 typedef struct {
   AmbientLightUniform ambient_light[LIGHT_LIST_ENTRIES_CAPACITY];

@@ -22,10 +22,12 @@
 #include "utils/vector/vec3_list.h"
 #include "utils/vector/vector.h"
 
-#define GIZMO_SIZE 15.0f
-#define GIZMO_POSITION_CAPACITY 128
-#define GIZMO_AXIS_COUNT 3
-#define GIZMO_MODE_COUNT 3
+enum {
+  GIZMO_SIZE = 15,
+  GIZMO_POSITION_CAPACITY = 128,
+  GIZMO_AXIS_COUNT = 3,
+  GIZMO_MODE_COUNT = 3,
+};
 
 /**
   Gizmo Transform

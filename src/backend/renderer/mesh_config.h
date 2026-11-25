@@ -53,15 +53,16 @@ typedef enum {
   RendererMeshFlag_Selection = 1 << 5,
   // hidden
   RendererMeshFlag_Hidden = 1 << 6,
+  RendererMeshFlag_COUNT = 8,
 } RendererMeshFlag;
-#define RENDERER_FLAG_COUNT 8
 
 typedef enum {
   RendererLayer_Default,
   RendererLayer_Outline,
   RendererLayer_Gizmo,
+  RendererLayer_COUNT,
 } RendererLayer;
-#define RENDERER_LAYER_COUNT 3
+
 
 typedef enum {
   RendererDrawMode_None = 0,
@@ -70,8 +71,8 @@ typedef enum {
   RendererDrawMode_Solid = 1 << 2,
   RendererDrawMode_Texture = 1 << 3,
   RendererDrawMode_All = ~0,
+  RendererDrawMode_COUNT = 4,
 } RendererDrawMode;
-#define RENDERER_DRAW_MODE_COUNT 4
 
 typedef struct {
   const char *label;

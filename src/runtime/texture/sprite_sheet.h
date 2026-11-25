@@ -5,8 +5,10 @@
 #include <cglm/cglm.h>
 #include <webgpu/webgpu.h>
 
-#define TEXTURE_SPRITE_SHEET_MAX_COL 64
-#define TEXTURE_SPRITE_SHEET_MAX_ROW 64
+enum {
+  TEXTURE_SPRITE_SHEET_MAX_COL = 64,
+  TEXTURE_SPRITE_SHEET_MAX_ROW = 64,
+};
 
 typedef struct {
   char *label;

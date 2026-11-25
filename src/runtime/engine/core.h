@@ -24,8 +24,9 @@
 
    we would simply call engine_add_mesh();
  */
-
-#define ENGINE_SCENE_CAPACITY 3
+enum {
+  ENGINE_SCENE_CAPACITY = 3,
+};
 
 typedef enum {
   EngineStatus_Success,
@@ -62,7 +63,6 @@ static inline Scene *engine_get_active_scene(Engine *engine) {
 static inline Renderer *engine_get_renderer(Engine *engine) {
   return engine->renderer;
 }
-
 
 static inline JobSystem *engine_get_job_system(Engine *engine) {
   return engine->job_system;

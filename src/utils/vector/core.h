@@ -7,7 +7,9 @@
 
 typedef uint8_t VectorLength_t;
 
-#define AXIS_COUNT 6
+enum {
+  AXIS_COUNT = 6,
+};
 
 typedef enum {
   Axis_X,

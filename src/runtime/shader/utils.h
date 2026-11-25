@@ -10,8 +10,10 @@
 #include "runtime/texture/core.h"
 #include "webgpu/webgpu.h"
 
-#define SHADER_BIND_VALID 0
-#define SHADER_BIND_UNVALID 1
+enum {
+  SHADER_BIND_VALID = 0,
+  SHADER_BIND_UNVALID = 1,
+};
 
 uint16_t shader_bind_group_entries_count(const ShaderBindGroup *);
 
@@ -34,6 +36,5 @@ static inline size_t shader_device_max_uniform_size() {
   wgpuDeviceGetLimits(context_device(), &limits);
   return limits.limits.maxUniformBufferBindingSize;
 }
-
 
 #endif

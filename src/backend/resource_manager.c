@@ -101,7 +101,7 @@ static int rem_untrack(const REMType type, const void *handle) {
 REM_ENGINE_LIST(_)
 #undef _
 
-static void (*const rem_destroy_thunks[REMType_Count])(void *) = {
+static void (*const rem_destroy_thunks[REMType_COUNT])(void *) = {
 #define _(Type, RegistryType, Label, Capacity)                                 \
   [REMType_##Type] = rem_destroy_thunk_##Label,
     REM_ENGINE_LIST(_)
@@ -118,7 +118,7 @@ REMStatus resource_manager_init() {
   memset(&g_rem, 0, sizeof g_rem);
 
   // === init one pool per type (WGPU tracking pools + engine pools) ===
-  for (REMType i = 0; i < REMType_Count; i++) {
+  for (REMType i = 0; i < REMType_COUNT; i++) {
 
     const size_t capacity = rem_config[i].capacity;
 
@@ -167,7 +167,7 @@ REMStatus resource_manager_init() {
 void resource_manager_shutdown(void) {
 
   // reverse order: objects created last usually depend on earlier ones
-  for (int t = REMType_Count - 1; t >= REM_WGPU_ITEM_COUNT; t--) {
+  for (int t = REMType_COUNT - 1; t >= REM_WGPU_ITEM_COUNT; t--) {
 
     Pool *pool = rem_pool((REMType)t);
     const uint32_t live = pool_live_count(pool);
@@ -204,7 +204,7 @@ void resource_manager_shutdown(void) {
 }
 
 uint32_t rem_live_count(const REMType type) {
-  if (type >= REMType_Count)
+  if (type >= REMType_COUNT)
     return 0;
   return pool_live_count(rem_pool(type));
 }

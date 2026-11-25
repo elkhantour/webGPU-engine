@@ -13,9 +13,9 @@
 #include "backend/clock.h"
 #include "backend/postfx/core.h"
 #include "backend/registry.h"
-#include "backend/stat.h"
 #include "backend/shaders/include/bloom.h"
 #include "backend/shaders/include/composite.h"
+#include "backend/stat.h"
 #include "backend/ubo.h"
 #include "debug/core.h"
 #include "environment/core.h"
@@ -34,10 +34,12 @@
 #include "utils/vector/core.h"
 #include "utils/vector/vec3_list.h"
 
-#define SCENE_MESH_LIST_DEFAULT_CAPACITY 1024
-#define SCENE_EDITOR_OBJECT_LIST_CAPACITY_DEFAULT 128
-#define SCENE_MESH_MAX_MESH_CAPACITY 64
-#define SCENE_CAMERA_LIST_CAPACITY 16
+enum {
+  SCENE_MESH_LIST_DEFAULT_CAPACITY = 1024,
+  SCENE_EDITOR_OBJECT_LIST_CAPACITY_DEFAULT = 128,
+  SCENE_MESH_MAX_MESH_CAPACITY = 64,
+  SCENE_CAMERA_LIST_CAPACITY = 16,
+};
 
 typedef uint8_t shader_bind_t;
 

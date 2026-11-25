@@ -14,6 +14,7 @@
 #include "backend/render_pass/core.h"
 #include "backend/render_pass/draw.h"
 #include "backend/render_pass/texture.h"
+#include "backend/renderer/mesh_config.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
 #include "backend/shadow_map/core.h"
@@ -33,7 +34,7 @@
 static void renderer_render(void *);
 
 typedef RenderPassLayoutListDescriptor
-    renderer_draw_lists[RENDERER_DRAW_MODE_COUNT][RENDERER_LAYER_COUNT];
+    renderer_draw_lists[RendererDrawMode_COUNT][RendererLayer_COUNT];
 
 static inline void renderer_pass_layout_from_batch(Renderer *,
                                                    renderer_draw_lists);
@@ -105,7 +106,7 @@ void renderer_add_draw_callback(Renderer *renderer,
                                 const int modes) {
 
   // add hook to corressponding mode
-  for (uint8_t i = 0; i < RENDERER_DRAW_MODE_COUNT; i++) {
+  for (uint8_t i = 0; i < RendererDrawMode_COUNT; i++) {
     if (modes & (1 << i)) {
 
       // do not add if max hook reached
@@ -179,7 +180,7 @@ void renderer_update_pass_texture(
   int real_height = (int)(height * dpi);
 
   // Update textures
-  for (uint8_t mode = 0; mode < RENDERER_DRAW_MODE_COUNT; mode++) {
+  for (uint8_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
 
     RenderPassList *pass_list = &rd->mesh_pass[mode];
 
@@ -200,7 +201,7 @@ void renderer_update_pass_texture(
           RenderPassTextureFlag_ReleasePrevious);
 
       // replace each passes color views with resized one
-      for (int j = 0; j < RENDERER_LAYER_COUNT; j++) {
+      for (int j = 0; j < RendererLayer_COUNT; j++) {
         RenderPass *pass = &pass_list->layers[j];
         WGPUTextureView previous_resolve = pass->color.resolve_view;
         RenderPipelineMultisampleCount previous_multisample = pass->multisample;
@@ -250,7 +251,7 @@ void renderer_update_pass_texture(
           pass->color.attachment.resolveTarget = NULL;
         }
 
-        if (j == RENDERER_LAYER_COUNT - 1) {
+        if (j == RendererLayer_COUNT - 1) {
 
           post_fx_update_scene_view(&pass->post_fx, pass->color.resolve_view);
           if (RendererDrawMode_Texture & (1 << mode))
@@ -278,7 +279,7 @@ void renderer_update_pass_texture(
           NULL, &shared_depth_view, RenderPassTextureFlag_ReleasePrevious);
 
       // replace each passes color views with resized one
-      for (int j = 0; j < RENDERER_LAYER_COUNT - 1; j++)
+      for (int j = 0; j < RendererLayer_COUNT - 1; j++)
         pass_list->layers[j].depth.attachment.view = shared_depth_view;
 
       // create individual depth texture for gizmo pass
@@ -316,9 +317,9 @@ void renderer_pass_layout_from_batch(Renderer *renderer,
       // clang-format on
   };
 
-  for (uint8_t mode = 0; mode < RENDERER_DRAW_MODE_COUNT; mode++) {
+  for (uint8_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
 
-    for (uint8_t layer = 0; layer < RENDERER_LAYER_COUNT; layer++) {
+    for (uint8_t layer = 0; layer < RendererLayer_COUNT; layer++) {
 
       for (size_t k = 0; k < RendererMeshPreset_COUNT; k++) {
 
@@ -358,10 +359,14 @@ void renderer_pass_create(Renderer *renderer, renderer_draw_lists draw_lists) {
   const int render_height = renderer_height(renderer) * ratio;
 
   const RenderPipelineMultisampleCount multisample = renderer->multisample;
-  static const char *PASS_NAME[] = {"Boundbox", "Wireframe", "Solid",
-                                    "Texture"};
+  static const char *PASS_NAME[] = {
+      "Boundbox",
+      "Wireframe",
+      "Solid",
+      "Texture",
+  };
 
-  for (uint8_t mode = 0; mode < RENDERER_DRAW_MODE_COUNT; mode++) {
+  for (uint8_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
 
     render_pass_list_create(&pass_list[mode]);
     WGPUTextureView shared_color_view;
@@ -518,7 +523,7 @@ void renderer_pass_create(Renderer *renderer, renderer_draw_lists draw_lists) {
 
     RenderPassDepthAttachment gizmo_depth_attachment = {
         .attachment = {
-            .view = RENDER_PASS_VIEW_UNDEFINED,
+            .view = (WGPUTextureView)RENDER_PASS_VIEW_UNDEFINED,
             .depthReadOnly = false,
             .depthClearValue = 1.0f,
             .depthLoadOp = WGPULoadOp_Clear,

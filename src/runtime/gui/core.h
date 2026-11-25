@@ -9,9 +9,11 @@
 #include "runtime/gui/tree.h"
 #include "runtime/scene/core.h"
 #include "runtime/texture/sprite_sheet.h"
-#include <webgpu/webgpu.h> 
+#include <webgpu/webgpu.h>
 
-#define _GUI_MAX_SCENE_COUNT 1
+enum {
+  _GUI_MAX_SCENE_COUNT = 1,
+};
 
 typedef enum {
   GuiStatus_Success,

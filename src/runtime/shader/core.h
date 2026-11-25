@@ -15,31 +15,34 @@
 #include "utils/name.h"
 #include "webgpu/webgpu.h"
 
-// commons
-#define SHADER_MAX_BIND_GROUP 4
-#define SHADER_MAX_UNIFORMS 24
-#define SHADER_MAX_OFFSET_CAPACITY 24
-#define SHADER_UNIFORMS_DEFAULT_CAPACITY 24
-#define SHADER_UNIFORM_STRUCT __attribute__((aligned(16)))
+#define SHADER_UNIFORM_STRUCT __attribute__((aligned(16))); // DELETEME?
 
-// texture shader
-// according to PBR.wgsl
-#define SHADER_TEXTURE_BINDGROUP_VIEWS 0
-#define SHADER_TEXTURE_BINDGROUP_TEXTURES 1
-#define SHADER_TEXTURE_BINDING_AO 8
+enum {
+  // commons
+  SHADER_MAX_BIND_GROUP = 4,
+  SHADER_MAX_UNIFORMS = 24,
+  SHADER_MAX_OFFSET_CAPACITY = 24,
+  SHADER_UNIFORMS_DEFAULT_CAPACITY = 24,
 
-#define SHADER_TEXTURE_BINDGROUP_LIGHTS 2
-#define SHADER_TEXTURE_BINDING_POINT_TEXTURE_MAP 5
-#define SHADER_TEXTURE_BINDING_DIR_TEXTURE_MAP 7
+  // texture shader
+  // according to PBR.wgsl
+  SHADER_TEXTURE_BINDGROUP_VIEWS = 0,
+  SHADER_TEXTURE_BINDGROUP_TEXTURES = 1,
+  SHADER_TEXTURE_BINDING_AO = 8,
 
-// wireframe shader
-#define SHADER_WIREFRAME_BINDGROUP_VIEWS 0
+  SHADER_TEXTURE_BINDGROUP_LIGHTS = 2,
+  SHADER_TEXTURE_BINDING_POINT_TEXTURE_MAP = 5,
+  SHADER_TEXTURE_BINDING_DIR_TEXTURE_MAP = 7,
 
-// solid shader
-#define SHADER_SOLID_BINDGROUP_VIEWS 0
+  // wireframe shader
+  SHADER_WIREFRAME_BINDGROUP_VIEWS = 0,
 
-// fixed shader
-#define SHADER_FIXED_BINDGROUP_VIEWS 0
+  // solid shader
+  SHADER_SOLID_BINDGROUP_VIEWS = 0,
+
+  // fixed shader
+  SHADER_FIXED_BINDGROUP_VIEWS = 0,
+};
 
 typedef enum {
   ShaderStatus_Success,
@@ -209,7 +212,6 @@ typedef struct {
 typedef DYNAMIC_LIST(ShaderBindGroupUniformEntry) ShaderBindGroupUniforms;
 typedef DYNAMIC_LIST(ShaderBindGroupTextureEntry) ShaderBindGroupTextures;
 typedef DYNAMIC_LIST(ShaderBindGroupSamplerEntry) ShaderBindGroupSamplers;
-
 
 // Bind group main
 typedef struct {

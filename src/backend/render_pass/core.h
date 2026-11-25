@@ -15,11 +15,13 @@
 #include "runtime/pipeline/render.h"
 #include "utils/stli.h"
 
-#define RENDER_PASS_MAX_DRAW_LIST 32
-#define RENDER_PASS_COUNT 2
-#define RENDER_PASS_VIEW_UNDEFINED 0
-#define RENDER_PASS_VIEW_OVERRIDE_NONE 0
-#define RENDER_PASS_VIEW_CAPACITY 256
+enum {
+  RENDER_PASS_MAX_DRAW_LIST = 32,
+  RENDER_PASS_COUNT = 2,
+  RENDER_PASS_VIEW_UNDEFINED = 0,
+  RENDER_PASS_VIEW_OVERRIDE_NONE = 0,
+  RENDER_PASS_VIEW_CAPACITY = 256,
+};
 
 typedef enum {
   RenderPassType_OnScreen,

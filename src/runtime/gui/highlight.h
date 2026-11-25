@@ -6,7 +6,9 @@
 #include <cglm/cglm.h>
 #include <stddef.h>
 
-static const int GUI_HIGHLIGHT_CAPACITY = 1024;
+enum {
+  GUI_HIGHLIGHT_CAPACITY = 1024,
+};
 
 typedef enum {
   GuiHighlightState_Success,

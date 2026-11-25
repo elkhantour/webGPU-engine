@@ -6,7 +6,6 @@
 #include <cglm/cglm.h>
 #include <stdint.h>
 
-/* enums instead of `static const` so they are valid array sizes in plain C */
 enum {
   FRUSTUM_WORKGROUP = 64,      // must match numthreads in frustum.slang
   FRUSTUM_BATCH_CAPACITY = 64, // max draw batches (meshes) per pass

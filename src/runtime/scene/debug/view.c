@@ -14,6 +14,7 @@
 #include "runtime/mesh/transform.h"
 #include "runtime/mesh/uniform.h"
 #include "runtime/pipeline/render.h"
+#include "runtime/prefab/debug/view.h"
 #include "runtime/primitive/core.h"
 #include "runtime/primitive/plane.h"
 #include "runtime/shader/core.h"

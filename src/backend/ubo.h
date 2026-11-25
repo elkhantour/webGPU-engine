@@ -10,8 +10,8 @@
 
 #include "backend/registry.h"
 #include "utils/defines.h"
-#include "utils/stli.h"
 #include "utils/frli.h"
+#include "utils/stli.h"
 
 /**
 
@@ -65,7 +65,10 @@
 
  */
 
-#define UBO_UPDATE_QUEUE_CAPACITY 128
+enum {
+  UBO_UPDATE_QUEUE_CAPACITY = 128,
+};
+
 #define UBO_INDEX_UNFOUND UINT32_MAX
 
 typedef size_t ubo_id_t;
@@ -87,7 +90,9 @@ typedef enum {
     _(  Environment,       SceneEnvironmentUniform,     1)
 
 // clang-format on
-#define UBO_TYPE_COUNT 7
+enum {
+  UBO_TYPE_COUNT = 7,
+};
 
 typedef enum {
 #define _(Name, Uniform, Capacity) UBOType_##Name,
@@ -178,7 +183,6 @@ StaticListStatus ubo_update_queue_insert(UBOManager *, const UBOType,
 StaticListStatus ubo_update_queue_shift(UBOManager *, const UBOType);
 
 void ubo_draw_callback(void *);
-
 
 EXTERN_C_END
 

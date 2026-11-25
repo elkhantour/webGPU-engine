@@ -9,7 +9,9 @@
 #include "emscripten/html5.h"
 #include "utils/defines.h"
 
-typedef enum InputKey {
+#define INPUT_EVENT_DEFAULT_TARGET = "body";
+
+enum {
   INPUT_KEY_0 = 48,
   INPUT_KEY_1 = 49,
   INPUT_KEY_2 = 50,
@@ -117,12 +119,13 @@ typedef enum InputKey {
   INPUT_KEY_OPENBRACKET = 219,
   INPUT_KEY_BACKSLASH = 220,
   INPUT_KEY_CLOSEBRACKET = 221,
-  INPUT_KEY_SINGLEQUOTE = 222
-} InputKey;
+  INPUT_KEY_SINGLEQUOTE = 222,
+  INPUT_KEY_COUNT = 128,
+};
 
-static const int INPUT_KEY_COUNT = 128;
-static const int INPUT_MAX_MOVEMENT = 20;
-static const char *INPUT_EVENT_DEFAULT_TARGET = "body";
+enum {
+  INPUT_MAX_MOVEMENT = 20,
+};
 
 typedef enum {
   InputMouseButton_Left,

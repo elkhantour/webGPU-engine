@@ -101,8 +101,10 @@ static inline void mesh_draw(MeshDrawPacket *pack,
   // draw indexes from buffer
   wgpuRenderPassEncoderSetVertexBuffer(render_pass, 0, attribute_buffer, 0,
                                        WGPU_WHOLE_SIZE);
+
   wgpuRenderPassEncoderSetIndexBuffer(render_pass, index_buffer,
                                       MESH_INDEX_FORMAT, 0, WGPU_WHOLE_SIZE);
+  
   wgpuRenderPassEncoderSetStencilReference(render_pass, 1);
   wgpuRenderPassEncoderDrawIndexed(render_pass, index_count, 1, 0, 0, 0);
 }

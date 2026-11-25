@@ -1,14 +1,16 @@
 #ifndef _CAMERA_CORE_H_
 #define _CAMERA_CORE_H_
 
-#define CAMERA_MODE_COUNT 4
+enum {
+  CAMERA_MODE_COUNT = 4,
+};
 
+#include "utils/dyli.h"
 #include <cglm/cglm.h>
 #include <cglm/types.h>
 #include <emscripten/html5.h>
 #include <stddef.h>
 #include <stdint.h>
-#include "utils/dyli.h"
 
 #include "backend/clock.h"
 #include "backend/registry.h"

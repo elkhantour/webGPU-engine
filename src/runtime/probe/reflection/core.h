@@ -9,9 +9,12 @@
 #include "utils/dyli.h"
 #include "webgpu/webgpu.h"
 
-#define PROBE_REFLECTION_UBO_SLOT_COUNT 2
 #define PROBE_REFLECTION_NEAR 0.1f
 #define PROBE_REFLECTION_FAR 100.0f
+
+enum {
+  PROBE_REFLECTION_UBO_SLOT_COUNT = 2,
+};
 
 typedef enum {
   ProbeReflectionUBOField_List,
@@ -45,6 +48,5 @@ typedef struct {
   color color;
   vec4 _pad1;
 } __attribute__((aligned(16))) GlassUniform;
-
 
 #endif

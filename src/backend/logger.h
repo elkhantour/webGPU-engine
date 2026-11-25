@@ -8,9 +8,11 @@
 #include <string.h>
 #include <webgpu/webgpu.h>
 
-#define LOGGER_MAX_ENTRY 2048
-#define LOGGER_FLAG_COUNT 11
-#define LOGGER_MESSAGE_COUNT 256
+enum {
+  LOGGER_MAX_ENTRY = 2048,
+  LOGGER_FLAG_COUNT = 11,
+  LOGGER_MESSAGE_COUNT = 256,
+};
 
 #ifdef VERBOSE
 #ifdef VERBOSE_LINE

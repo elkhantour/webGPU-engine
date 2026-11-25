@@ -19,7 +19,9 @@
 #include "utils/dyli.h"
 #include "utils/name.h"
 
-#define PROBE_REFLECTION_PLANE_LIST_LAYER_COUNT 32
+enum {
+  PROBE_REFLECTION_PLANE_LIST_LAYER_COUNT = 32,
+};
 
 typedef struct {
   name_t name;

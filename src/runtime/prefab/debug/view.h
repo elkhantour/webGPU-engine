@@ -11,8 +11,10 @@
    Debug View allows to display on screen an array of textures (i.e.renders)
  */
 
-#define VIEW_MAX_CAPACITY 12
-#define VIEW_MARGIN 10
+enum {
+  VIEW_MAX_CAPACITY = 12,
+  VIEW_MARGIN = 10,
+};
 
 typedef struct {
   vec2 size;

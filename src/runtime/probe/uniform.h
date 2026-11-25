@@ -31,7 +31,10 @@ typedef struct {
   mat4 view;
 } __attribute__((aligned(16))) ProbeReflectionPlaneUniform;
 
-#define PROBE_LIST_ENTRIES_CAPACITY 16
+enum {
+  PROBE_LIST_ENTRIES_CAPACITY = 16,
+};
+
 typedef struct {
   ProbeReflectionPlaneUniform reflection_plane[PROBE_LIST_ENTRIES_CAPACITY];
   ProbeReflectionUniform reflection_probe[PROBE_LIST_ENTRIES_CAPACITY];
@@ -43,8 +46,8 @@ typedef struct {
 
   float _pad[STRUCT_PAD(
       16, sizeof(ProbeReflectionPlaneUniform) * PROBE_LIST_ENTRIES_CAPACITY +
-               sizeof(ProbeReflectionUniform) * PROBE_LIST_ENTRIES_CAPACITY +
-               sizeof(uint32_t) * 4)];
+              sizeof(ProbeReflectionUniform) * PROBE_LIST_ENTRIES_CAPACITY +
+              sizeof(uint32_t) * 4)];
 
 } __attribute__((aligned(16))) ProbeListUniform;
 

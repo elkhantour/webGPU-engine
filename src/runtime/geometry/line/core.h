@@ -13,18 +13,16 @@
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/mesh.h"
 
-static const float LINE_MAX_POINTS = 1024;
-static const float LINE_THICKNESS_BASE = 0.0015f;
-static const float LINE_THICKNESS_STRONG = 0.0030f;
+#define LINE_THICKNESS_BASE 0.0015f
+#define LINE_THICKNESS_STRONG 0.0030f
 
-// generate 8 (2*4) vertex per line
-static const uint8_t LINE_VERTEX_COUNT = 4;
-
-// generate 12 (2*6) index per line
-static const uint8_t LINE_INDEX_COUNT = 6;
+enum {
+  LINE_MAX_POINTS = 1024,
+  LINE_VERTEX_COUNT = 4,  // generate 8 (2*4) vertex per line
+  LINE_INDEX_COUNT = 6,  // generate 12 (2*6) index per line
+};
 
 typedef struct {
-
   const char *name;
 } LineCreateDescriptor;
 
@@ -36,7 +34,6 @@ typedef struct {
 } LineCreatePlaneDescriptor;
 
 typedef struct {
-
   vindex_t index;
 } LineAnchor;
 

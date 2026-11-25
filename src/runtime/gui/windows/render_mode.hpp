@@ -2,16 +2,18 @@
 #define _GUI_WINDOW_RENDER_MODE_H_
 
 #include "backend/renderer/core.h"
+#include "backend/renderer/mesh_config.h"
 #include "backend/theme/core.h"
 #include "core.hpp"
 #include "runtime/gui/components/button_group.hpp"
 #include "runtime/systems/scene_system.h"
+#include <stdint.h>
 
 namespace UI {
 
 class RenderMode : public Window {
 
-  static constexpr RendererDrawMode draw_modes[RENDERER_DRAW_MODE_COUNT] = {
+  static constexpr RendererDrawMode draw_modes[RendererDrawMode_COUNT] = {
       RendererDrawMode_Boundbox,
       RendererDrawMode_Wireframe,
       RendererDrawMode_Solid,
@@ -26,7 +28,7 @@ public:
   RenderMode(Gui *gui, const char *label) : Window(gui, label) {}
   void draw() override;
 
-  static constexpr int count = RENDERER_DRAW_MODE_COUNT;
+  static constexpr uint8_t count = RendererDrawMode_COUNT;
   static constexpr ButtonGroupItem buttons[count] = {
       {
           "mode_boundbox",

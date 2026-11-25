@@ -12,7 +12,9 @@ typedef enum {
   EngineAddFlag_TreeHide = 1 << 2,
 } EngineAddFlag;
 
-#define ENGINE_ADD_AUTO_BATCH 0
+enum {
+  ENGINE_ADD_AUTO_BATCH = 0,
+};
 
 Scene *engine_add_scene(Engine *, const SceneCreateDescriptor *);
 

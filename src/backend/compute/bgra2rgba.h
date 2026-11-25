@@ -7,14 +7,14 @@
 #include "webgpu/webgpu.h"
 #include <stdint.h>
 
+#define BGRA2RGBA_WORKGROUP 8
+
 typedef enum {
   BGRA2RGBAStatus_Success,
   BGRA2RGBAStatus_OutOfBound,
   BGRA2RGBAStatus_InitFail,
   BGRA2RGBAStatus_UndefError,
 } BGRA2RGBAStatus;
-
-static const int BGRA2RGBA_WORKGROUP = 8;
 
 EXTERN_C_BEGIN
 

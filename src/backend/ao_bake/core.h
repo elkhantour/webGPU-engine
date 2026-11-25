@@ -20,24 +20,27 @@
 #include "utils/color.h"
 #include "webgpu/webgpu.h"
 
-// AO Texture
+enum {
+  // AO Texture
+  AO_LAYER_COUNT = 24,
+
+  // Global AO Baking
+  AO_GLOBAL_RAY_AMOUNT = 1024,
+  AO_GLOBAL_RAY_MAX_AMOUNT = 1024,
+
+  // Local AO Baking
+  AO_LOCAL_RAY_AMOUNT = 32,
+  AO_LOCAL_RAY_MAX_AMOUNT = 1024,
+
+  // Debug
+  AO_RAY_MAX_COUNT = 10,
+};
+
 #define AO_TEXTURE_RESOLUTION TextureResolution_128
 #define AO_TEXTURE_FORMAT WGPUTextureFormat_R8Unorm
 #define AO_TEXTURE_CHANNELS TextureChannel_R
-#define AO_LAYER_COUNT 24
-
-// Global AO Baking
-#define AO_GLOBAL_RAY_AMOUNT 1024
-#define AO_GLOBAL_RAY_MAX_AMOUNT 1024
 #define AO_GLOBAL_RAY_MAX_DISTANCE 0.1f
-
-// Local AO Baking
-#define AO_LOCAL_RAY_AMOUNT 32
-#define AO_LOCAL_RAY_MAX_AMOUNT 1024
 #define AO_LOCAL_RAY_MAX_DISTANCE 0.7f
-
-// Debug
-#define AO_RAY_MAX_COUNT 10
 
 typedef struct {
   Texture texture;
@@ -143,11 +146,10 @@ void ao_bake_draw_list(RendererTextureAO *storage,
  * @param      storage    The object storing the different textures
  * @param      mesh       The mesh to draw AO from
  * @param      descriptor The configuration and settings
- * @param      write      Write the computed AO onto the texture 
+ * @param      write      Write the computed AO onto the texture
  *
  */
 void ao_bake_draw_mesh(RendererTextureAO *storage, Mesh *mesh,
-                       const AOBakeDrawDescriptor *descriptor,
-                       bool write);
+                       const AOBakeDrawDescriptor *descriptor, bool write);
 
 #endif

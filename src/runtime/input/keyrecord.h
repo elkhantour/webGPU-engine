@@ -9,10 +9,12 @@
 #include "backend/registry.h"
 #include "emscripten/html5.h"
 
-#define INPUT_KEY_RECORD_MAX_KEYS 256
-#define INPUT_KEY_RECORD_SEQUENCE_MAX_KEY 4
-#define INPUT_KEY_RECORD_MAX_RESULT 64
-#define INPUT_KEY_RECORD_CAPACITY 64
+enum {
+  INPUT_KEY_RECORD_MAX_KEYS = 256,
+  INPUT_KEY_RECORD_SEQUENCE_MAX_KEY = 4,
+  INPUT_KEY_RECORD_MAX_RESULT = 64,
+  INPUT_KEY_RECORD_CAPACITY = 64,
+};
 
 typedef enum {
   KeyRecordStatus_Success,

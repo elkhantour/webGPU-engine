@@ -12,22 +12,25 @@
 #define BIND_LAYOUTS_H
 
 /* ---- scene: every world-space render pass --------------------------------
- *   viewport / camera / mesh uniforms                                       */
-#define SCENE_GROUP              0
-#define SCENE_VIEWPORT_BINDING   0   /* uniform  Viewport */
-#define SCENE_CAMERA_BINDING     1   /* uniform  Camera   */
-#define SCENE_MESH_BINDING       2   /* uniform  Mesh     */
+ *   viewport / camera / mesh uniforms */
+enum {
+  SCENE_GROUP = 0,
+  SCENE_VIEWPORT_BINDING = 0, /* uniform  Viewport */
+  SCENE_CAMERA_BINDING = 1,   /* uniform  Camera   */
+  SCENE_MESH_BINDING = 2,     /* uniform  Mesh     */
 
-/* ---- image filter: every compute pass that maps one texture to another ---
- *   src texture + sampler -> dst storage texture (rgba8unorm, write)
- *   binding 3 is an OPTIONAL per-filter uniform (colormap, kawase, ...)     */
-#define IMAGE_FILTER_GROUP               0
-#define IMAGE_FILTER_SRC_BINDING         0   /* texture_2d<f32>            */
-#define IMAGE_FILTER_SAMPLER_BINDING     1   /* sampler                    */
-#define IMAGE_FILTER_DST_BINDING         2   /* texture_storage_2d, write  */
-#define IMAGE_FILTER_PARAMS_BINDING      3   /* uniform (optional)         */
+  /* ---- image filter: every compute pass that maps one texture to another ---
+   *   src texture + sampler -> dst storage texture (rgba8unorm, write)
+   *   binding 3 is an OPTIONAL per-filter uniform (colormap, kawase, ...) */
 
-/* workgroup is TILE x TILE; dispatch ceil(width/TILE) x ceil(height/TILE)   */
-#define IMAGE_FILTER_TILE_SIZE           8
+  IMAGE_FILTER_GROUP = 0,
+  IMAGE_FILTER_SRC_BINDING = 0,     /* texture_2d<f32>            */
+  IMAGE_FILTER_SAMPLER_BINDING = 1, /* sampler                    */
+  IMAGE_FILTER_DST_BINDING = 2,     /* texture_storage_2d, write  */
+  IMAGE_FILTER_PARAMS_BINDING = 3,  /* uniform (optional)         */
+
+  /* workgroup is TILE x TILE; dispatch ceil(width/TILE) x ceil(height/TILE) */
+  IMAGE_FILTER_TILE_SIZE = 8,
+};
 
 #endif /* BIND_LAYOUTS_H */

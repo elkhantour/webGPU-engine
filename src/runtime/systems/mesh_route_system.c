@@ -56,7 +56,7 @@ static void disable_in_light_reflection(Scene *scene, Renderer *renderer,
 static void route_mesh(Renderer *renderer, Mesh *mesh, const bool remove_all) {
 
   // Default pipelines
-  for (size_t mode = 0; mode < RENDERER_DRAW_MODE_COUNT; mode++) {
+  for (size_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
 
     const RendererDrawMode draw_mode = (RendererDrawMode)(1 << mode);
     RenderPassList *pass_list = renderer_mesh_pass_list(renderer, draw_mode);
@@ -141,7 +141,7 @@ void mesh_route_system_update_mesh_ref_list(Scene *scene, Renderer *renderer,
  */
 void mesh_route_system_refresh_mesh(Renderer *renderer, Mesh *mesh) {
 
-  for (size_t mode = 0; mode < RENDERER_DRAW_MODE_COUNT; mode++) {
+  for (size_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
 
     RenderPassList *pass_list =
         renderer_mesh_pass_list(renderer, (RendererDrawMode)(1 << mode));

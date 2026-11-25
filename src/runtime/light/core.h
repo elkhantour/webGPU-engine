@@ -11,17 +11,18 @@
 #include "utils/projection.h"
 #include "webgpu/webgpu.h"
 
-#define LIGHT_POINT_VIEWS 6
-#define LIGHT_SPOT_VIEW 1
-#define LIGHT_MAX_CAPACITY 16
+enum {
+  LIGHT_POINT_VIEWS = 6,
+  LIGHT_SPOT_VIEW = 1,
+  LIGHT_MAX_CAPACITY = 16,
+};
 
-// explicitely define them cause order is important
-#define LIGHT_TYPE_COUNT 4
 typedef enum {
-  LightType_Ambient = 0,
-  LightType_Point = 1,
-  LightType_Spot = 2,
-  LightType_Sun = 3,
+  LightType_Ambient,
+  LightType_Point,
+  LightType_Spot,
+  LightType_Sun,
+  LightType_COUNT,
 } LightType;
 
 // clang-format off

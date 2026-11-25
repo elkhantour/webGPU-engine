@@ -6,13 +6,14 @@
 #include <stdbool.h>
 
 #include "runtime/geometry/aabb/aabb.h"
+#include "runtime/geometry/plane/core.h"
 #include "runtime/geometry/plane/plane.h"
-#include "utils/vector/vector.h"
-#include "runtime/geometry/plane/core.h"
 #include "utils/vector/core.h"
-#include "runtime/geometry/plane/core.h"
+#include "utils/vector/vector.h"
 
-#define RAYCAST_DISTANCE_INF 1000.0f
+enum {
+  RAYCAST_DISTANCE_INF = 1000,
+};
 
 typedef struct {
   vec3 origin;

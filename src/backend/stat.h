@@ -4,16 +4,16 @@
 #include <webgpu/webgpu.h>
 #include "utils/defines.h"
 
-#define STAT_COUNT_COUNT 4
 typedef enum {
   StatCount_Vertex,
   StatCount_Texture,
   StatCount_Shader,
   StatCount_DrawCall,
+  StatCount_COUNT,
 } StatCount;
 
 typedef struct {
-  int count[STAT_COUNT_COUNT];
+  int count[StatCount_COUNT];
 } Statistics;
 
 EXTERN_C_BEGIN

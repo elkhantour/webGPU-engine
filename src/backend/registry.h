@@ -2,8 +2,11 @@
 #define _UTILS_ID_H_
 
 #include "logger.h"
-#define REG_MAX_OBJECTS 2048
-#define REG_OWNER_UNDEFINED -1
+
+enum {
+  REG_MAX_OBJECTS = 2048,
+  REG_OWNER_UNDEFINED = -1,
+};
 
 // clang-format off
 

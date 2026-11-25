@@ -11,8 +11,10 @@
 #include "utils/defines.h"
 #include "utils/dyli.h"
 
-#define MESH_TOPOLOGY_ANCHOR_LIST_DEFAULT_CAPACITY 1023
-#define MESH_TOPOLOGY_ANCHOR_DEFAULT_CAPACITY 32
+enum {
+  MESH_TOPOLOGY_ANCHOR_LIST_DEFAULT_CAPACITY = 1023,
+  MESH_TOPOLOGY_ANCHOR_DEFAULT_CAPACITY = 32,
+};
 
 typedef enum {
   MeshTopologyAnchorStatus_Success,
@@ -64,7 +66,8 @@ void mesh_topology_anchor_merge(const MeshTopologyAnchorList *,
 uint32_t mesh_topology_anchor_list_hash_float(float);
 uint32_t mesh_topology_anchor_list_hash(vertex_position);
 DynamicListStatus mesh_topology_anchor_list_expand(MeshTopologyAnchorList *);
-DynamicListStatus mesh_topology_anchor_list_create(MeshTopologyAnchorList *, size_t);
+DynamicListStatus mesh_topology_anchor_list_create(MeshTopologyAnchorList *,
+                                                   size_t);
 
 int mesh_topology_anchor_list_insert(MeshTopologyAnchorList *,
                                      vertex_position *, vindex_t *, size_t);

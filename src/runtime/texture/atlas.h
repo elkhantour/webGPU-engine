@@ -6,7 +6,9 @@
 #include <cglm/cglm.h>
 #include <webgpu/webgpu.h>
 
-#define TEXTURE_ATLAS_MAX_LAYER 12
+enum {
+  TEXTURE_ATLAS_MAX_LAYER = 12,
+};
 
 typedef struct {
   const char *label;

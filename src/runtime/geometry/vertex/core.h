@@ -2,12 +2,14 @@
 #define _VERTEX_CORE_H_
 
 #include <cglm/cglm.h>
+#include <cglm/types.h>
 #include <stddef.h>
 #include <webgpu/webgpu.h>
-#include <cglm/types.h>
 
-#define VERTEX_STRIDE 15
-#define VERTEX_ATTRIBUTE_COUNT 5
+enum {
+  VERTEX_STRIDE = 15,
+  VERTEX_ATTRIBUTE_COUNT = 5,
+};
 
 typedef enum {
   VertexStatus_Success,
@@ -20,7 +22,7 @@ typedef vec3 vertex_position;
 typedef vec3 vertex_normal;
 typedef vec4 vertex_tangent;
 
-typedef enum{
+typedef enum {
   VertexAttributeType_Position,
   VertexAttributeType_Normal,
   VertexAttributeType_Tangent,

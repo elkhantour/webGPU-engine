@@ -3,7 +3,9 @@
 #include <stdbool.h>
 #include <webgpu/webgpu.h>
 
-#define STD_TEXTURE_VIEW_COUNT 9
+enum {
+  STD_TEXTURE_VIEW_COUNT = 9,
+};
 
 typedef enum {
   TextureViewType_Float,

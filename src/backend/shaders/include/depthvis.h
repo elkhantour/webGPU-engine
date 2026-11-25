@@ -8,8 +8,10 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-#define DEPTH_VIS_FLAG_LINEARIZE (1u << 0)
-#define DEPTH_VIS_FLAG_REVERSE_Z (1u << 1)
+enum {
+  DEPTH_VIS_FLAG_LINEARIZE = (1u << 0),
+  DEPTH_VIS_FLAG_REVERSE_Z = (1u << 1),
+};
 
 /* CPU mirror of `struct Params` in the shader (32 bytes) */
 typedef struct DepthVisParams {

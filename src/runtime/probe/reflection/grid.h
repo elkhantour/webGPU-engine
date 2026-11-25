@@ -13,17 +13,17 @@
 #include "runtime/probe/reflection/probe.h"
 #include "utils/dyli.h"
 
-#define PROBE_REFLECTION_RESOLUTION 512
-#define PROBE_REFLECTION_GRID_DIMENSION 3
-
-#define PROBE_REFLECTION_GRID_MAX_COUNT 3
-// N^3 max probes per grid
-#define PROBE_REFLECTION_LIST_MAX_COUNT                                        \
-  PROBE_REFLECTION_GRID_MAX_COUNT                                              \
-  *PROBE_REFLECTION_GRID_MAX_COUNT *PROBE_REFLECTION_GRID_MAX_COUNT
-
-// 16 grid per list
-#define PROBE_REFLECTION_GRID_LIST_CAPACITY 8
+enum {
+  PROBE_REFLECTION_RESOLUTION = 512,
+  PROBE_REFLECTION_GRID_DIMENSION = 3,
+  PROBE_REFLECTION_GRID_MAX_COUNT = 3,
+  // N^3 max probes per grid
+  PROBE_REFLECTION_LIST_MAX_COUNT = PROBE_REFLECTION_GRID_MAX_COUNT *
+                                    PROBE_REFLECTION_GRID_MAX_COUNT *
+                                    PROBE_REFLECTION_GRID_MAX_COUNT,
+  // 16 grid per list
+  PROBE_REFLECTION_GRID_LIST_CAPACITY = 8,
+};
 
 typedef struct {
   name_t name;

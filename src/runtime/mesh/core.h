@@ -25,8 +25,11 @@
 #include "utils/name.h"
 #include "webgpu/webgpu.h"
 
-#define MESH_CHILD_COUNT 6
-#define MESH_NAME_MAX_COUNT 64
+enum {
+  MESH_CHILD_COUNT = 6,
+  MESH_NAME_MAX_COUNT = 64,
+};
+
 #define MESH_INDEX_FORMAT WGPUIndexFormat_Uint32
 
 typedef struct Mesh Mesh;
@@ -183,7 +186,7 @@ static inline void mesh_get_rotation_euler(Mesh *mesh, vec3 dest) {
   glm_vec3_copy(mesh->rotation_euler, dest);
 }
 
-static const char *mesh_get_name(Mesh *mesh) { return mesh->name; }
+static inline const char *mesh_get_name(Mesh *mesh) { return mesh->name; }
 
 static inline void mesh_set_name(Mesh *mesh, const char *src) {
   name_copy(src, mesh->name);
