@@ -324,7 +324,6 @@ void renderer_pass_bucket_from_batch(Renderer *renderer,
   // create a draw list configuration for each draw mode (Solid, Wireframe...)
   // and each layer (Default, Outline & Gizmo)
   static const struct {
-    const MeshShaderType shader;
     const MeshTopologyType topology;
     const MeshMaterialSlot material;
     const RenderPassBucketType type;
@@ -332,28 +331,24 @@ void renderer_pass_bucket_from_batch(Renderer *renderer,
 
       [RendererDrawMode_Texture] =
           {
-              MeshShaderType_Texture,
               MeshTopologyType_Base,
               MeshMaterial_Texture,
               RenderPassBucketType_Material,
           },
       [RendererDrawMode_Solid] =
           {
-              MeshShaderType_Solid,
               MeshTopologyType_Base,
               MeshMaterial_Undefined,
               RenderPassBucketType_Geometry,
           },
       [RendererDrawMode_Wireframe] =
           {
-              MeshShaderType_Wireframe,
               MeshTopologyType_Wireframe,
               MeshMaterial_Wireframe,
               RenderPassBucketType_Material,
           },
       [RendererDrawMode_Boundbox] =
           {
-              MeshShaderType_Wireframe,
               MeshTopologyType_BoundingBox,
               MeshMaterial_Wireframe,
               RenderPassBucketType_Material,

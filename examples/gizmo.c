@@ -16,12 +16,12 @@ void example_gizmo(Engine *engine) {
                                    .primitive = &mbin_primitive,
                                    .name = "gizmo",
                                });
-
-  mesh_shader_create(
-      gizmo, &(ShaderCreateDescriptor){
-                 .pipeline = std_render_pipeline(RenderPipelineType_Line),
-                 .name = "gizmo shader",
-             });
+  // FIXME
+  // mesh_shader_create(
+  //    gizmo, &(ShaderCreateDescriptor){
+  //               .pipeline = std_render_pipeline(RenderPipelineType_Line),
+  //               .name = "gizmo shader",
+  //           });
 
   mesh_set_position(gizmo, (vec3){2.0f, 3.3f, 2.0f});
 

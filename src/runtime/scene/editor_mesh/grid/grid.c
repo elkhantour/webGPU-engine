@@ -5,13 +5,10 @@
 
 #include "backend/shaders/core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/primitive/core.h"
 #include "runtime/primitive/plane.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 
 void sem_grid_create(Mesh *mesh, const GridUniform *uniform) {
 

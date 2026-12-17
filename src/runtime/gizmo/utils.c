@@ -10,12 +10,9 @@
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/list.h"
 #include "runtime/mesh/ref_list.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/primitive/core.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 #include "utils/color.h"
 #include "webgpu/webgpu.h"
 
@@ -34,20 +31,23 @@ void gizmo_create_mesh(Mesh *mesh, Primitive *primitive, const color *rgba) {
                               });
 
   // add shader
-  mesh_shader_create(
-      mesh, &(ShaderCreateDescriptor){
-                .pipeline = std_render_pipeline(RenderPipelineType_Unlit),
-                .name = "Gizmo shader",
-            });
+  // FIXME
+  // mesh_shader_create(
+  //    mesh, &(ShaderCreateDescriptor){
+  //              .pipeline = std_render_pipeline(RenderPipelineType_Unlit),
+  //              .name = "Gizmo shader",
+  //          });
 
   // add color uniform
   const float fixed_size = GIZMO_SIZE;
-  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
-                             (void *)rgba, ShaderUpdateFlag_None);
-
-  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 1,
-                             (void *)&fixed_size, ShaderUpdateFlag_None);
-
+  // FIXME
+  // shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
+  //                            (void *)rgba, ShaderUpdateFlag_None);
+  //
+  //  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1,
+  //  1,
+  //                             (void *)&fixed_size, ShaderUpdateFlag_None);
+  //
   // scale gizmo (cpu side as well, so the hitbox are correct dimension)
   // mesh_set_scale(mesh, (vec3){gizmo_size, gizmo_size, gizmo_size});
 }

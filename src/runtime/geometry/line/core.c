@@ -10,10 +10,8 @@
 #include "runtime/geometry/vertex/core.h"
 #include "runtime/geometry/vertex/index.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/topology/base.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/core.h"
 #include "string.h"
 
 static void line_create_plane(const LineCreatePlaneDescriptor *);
@@ -49,11 +47,12 @@ void line_create(Mesh *mesh, const LineCreateDescriptor *desc) {
                                              .capacity = index_capacity,
                                          });
 
-  mesh_shader_create(
-      mesh, &(ShaderCreateDescriptor){
-                .pipeline = std_render_pipeline(RenderPipelineType_Line),
-                .name = "Line",
-            });
+  // FIXME
+  // mesh_shader_create(
+  //     mesh, &(ShaderCreateDescriptor){
+  //               .pipeline = std_render_pipeline(RenderPipelineType_Line),
+  //               .name = "Line",
+  //           });
 }
 
 /** Define vertex data from a vertex array.

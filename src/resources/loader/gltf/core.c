@@ -27,15 +27,11 @@
 #include "runtime/geometry/vertex/index.h"
 #include "runtime/geometry/vertex/list.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/topology/base.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/scene/add.h"
 #include "runtime/scene/core.h"
-#include "runtime/shader/bindgroup.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
 #include "utils/dyli.h"
 #include "utils/name.h"
@@ -388,15 +384,24 @@ LoaderGLTFStatus create_mesh(LoaderGLTFContext *ctx, Engine *engine,
   return LoaderGLTFStatus_Success;
 }
 
+static void print_uniforms(PbrMaterialUniform *pbr, cgltf_material *material) {
+  printf("[[%s]]\n", material->name);
+  printf("\tmetallic: %f\n", pbr->metallic_factor);
+  printf("\troughness: %f\n", pbr->roughness_factor);
+  printf("\tocclusion: %f\n", pbr->occlusion_strength);
+  printf("\tspecular: %f\n", pbr->roughness_factor);
+  printf("\tnormal: %f\n", pbr->normal_scale);
+  printf("\temissive:");
+  print_vec3(pbr->emissive_factor);
+  printf("\tbase color:");
+  print_vec4(pbr->base_color_factor);
+}
+
 /**
    Read material factors and load it in the PBRUniform
  */
 void bind_uniforms(PbrMaterialUniform *pbr, cgltf_material *material,
                    const LoaderGLTFOptions *options) {
-
-  // DELETEME
-  // Shader *texture_shader = mesh_shader(mesh, MeshShaderType_Texture);
-  // Shader *reflection_shader = mesh_shader(mesh, MeshShaderType_Reflection);
 
   pbr->metallic_factor = material->pbr_metallic_roughness.metallic_factor;
   pbr->roughness_factor = material->pbr_metallic_roughness.roughness_factor;
@@ -407,26 +412,6 @@ void bind_uniforms(PbrMaterialUniform *pbr, cgltf_material *material,
   glm_vec3_copy(material->emissive_factor, pbr->emissive_factor);
   glm_vec4_copy(material->pbr_metallic_roughness.base_color_factor,
                 pbr->base_color_factor);
-
-  // DELETEME static const bind_index pbr_uniform_binding = 6;
-  // shader_update_uniform_data(texture_shader, 1, pbr_uniform_binding, &pbr,
-  //                           ShaderUpdateFlag_None);
-  // shader_update_uniform_data(reflection_shader, 1, pbr_uniform_binding, &pbr,
-  //                           ShaderUpdateFlag_None);
-
-  {
-    // DELETE ME DEBUG
-    // printf("[[%s]]\n", material->name);
-    // printf("\tmetallic: %f\n", pbr.metallic_factor);
-    // printf("\troughness: %f\n", pbr.roughness_factor);
-    // printf("\tocclusion: %f\n", pbr.occlusion_strength);
-    // printf("\tspecular: %f\n", pbr.roughness_factor);
-    // printf("\tnormal: %f\n", pbr.normal_scale);
-    // printf("\temissive:");
-    // print_vec3(pbr.emissive_factor);
-    // printf("\tbase color:");
-    // print_vec4(pbr.base_color_factor);
-  }
 }
 
 void mesh_transforms(cgltf_node *node, Mesh *mesh) {

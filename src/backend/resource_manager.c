@@ -10,7 +10,6 @@
 #include "runtime/mesh/core.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/probe/reflection/plane.h"
-#include "runtime/shader/core.h"
 #include "stb/stb_image.h"
 #include "utils/stli.h"
 #include "webgpu/webgpu.h"

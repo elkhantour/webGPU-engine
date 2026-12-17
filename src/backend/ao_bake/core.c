@@ -7,11 +7,7 @@
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/bindgroup.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
 #include "runtime/texture/create.h"
 #include "utils.h"
@@ -72,7 +68,9 @@ void ao_bake_draw_mesh(RendererTextureAO *ao, Mesh *mesh,
                            .dimension = WGPUTextureViewDimension_2D,
                        });
 
-      static const bind_group_index AO_GROUP = 1;
+      /*
+FIXME
+        static const bind_group_index AO_GROUP = 1;
       static const bind_index AO_TEXTURE_BINDING = 4;
       Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
 
@@ -82,7 +80,7 @@ void ao_bake_draw_mesh(RendererTextureAO *ao, Mesh *mesh,
 
       ShaderBindGroup *bind_group = shader_get_bind_group(shader, AO_GROUP);
       shader_bind_group_refresh(bind_group, AO_GROUP,
-                                shader_pipeline(shader)->handle);
+      shader_pipeline(shader)->handle);*/
     } else {
       logger_add(LoggerFlag_Warning,
                  "New AO texture couldn't be created, AO Bake aborted.");

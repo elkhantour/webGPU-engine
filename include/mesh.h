@@ -8,7 +8,4 @@
 #include "runtime/mesh/transform.h"
 #include "runtime/mesh/uniform.h"
 
-#include "runtime/mesh/shader/core.h"
-#include "runtime/mesh/shader/texture.h"
-
 #endif

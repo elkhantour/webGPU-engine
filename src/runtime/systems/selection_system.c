@@ -193,9 +193,11 @@ static bool selection_contains(const SceneSelectionObjectList *list,
 // Line draw modes (wireframe/boundbox) show the selection as a tint on the
 // wireframe shader. Same shader for both modes, so it is written once.
 static void mesh_set_highlight_color(Mesh *mesh, const color *c) {
-  Shader *shader = mesh_shader(mesh, MeshShaderType_Wireframe);
-  if (shader)
-    shader_update_uniform_data(shader, 1, 0, (void *)c, ShaderUpdateFlag_None);
+  // FIXME
+  // Shader *shader = mesh_shader(mesh, MeshShaderType_Wireframe);
+  // if (shader)
+  //  shader_update_uniform_data(shader, 1, 0, (void *)c,
+  //  ShaderUpdateFlag_None);
 }
 
 void selection_system_callback_mesh_highlight(
@@ -708,9 +710,10 @@ void selection_system_callback_raycast_gizmo_hover(
 
     gizmo_reset_color_uniform(gizmo);
     // update hovered gizmo color
-    shader_update_uniform_data(mesh_shader(hit->mesh, MeshShaderType_Texture),
-                               1, 0, (void *)COLOR_GIZMO_HOVER,
-                               ShaderUpdateFlag_None);
+    // FIXME
+    // shader_update_uniform_data(mesh_shader(hit->mesh, MeshShaderType_Texture),
+    //                           1, 0, (void *)COLOR_GIZMO_HOVER,
+    //                           ShaderUpdateFlag_None);
   }
 }
 

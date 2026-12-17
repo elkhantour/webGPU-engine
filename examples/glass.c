@@ -26,11 +26,12 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
                                   .name = "Glass Probe Sphere",
                               });
 
-  mesh_shader_create(mesh, &(ShaderCreateDescriptor){
-                               .pipeline = std_render_pipeline(
-                                   RenderPipelineType_GlassProbeGrid),
-                               .name = "Glass Probe Sphere",
-                           });
+  // FIXME
+  // mesh_shader_create(mesh, &(ShaderCreateDescriptor){
+  //                              .pipeline = std_render_pipeline(
+  //                                  RenderPipelineType_GlassProbeGrid),
+  //                              .name = "Glass Probe Sphere",
+  //                          });
 
   mesh_set_position(mesh, (vec3){0.0f, 6.0f, 0.0f});
   mesh_set_rotation(mesh, (vec3){180.0f, 0.0f, 0.0f});
@@ -41,18 +42,20 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
   // TODO: Put this in the scene build for automation ?
 
   // link glass settings
-  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
-                             &(GlassUniform){
-                                 .color = {1.0f, 1.0f, 1.0f, 1.0f},
-                                 .frost_scale = 80.0f,
-                                 .frost_strength = 10.0f,
-                                 .roughness = 0.145f,
-                             },
-                             ShaderUpdateFlag_None);
+  // FIXME
+  // shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
+  //                           &(GlassUniform){
+  //                               .color = {1.0f, 1.0f, 1.0f, 1.0f},
+  //                               .frost_scale = 80.0f,
+  //                               .frost_strength = 10.0f,
+  //                               .roughness = 0.145f,
+  //                           },
+  //                           ShaderUpdateFlag_None);
 
   // link probe lists (position, radius)
-  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
-  // FIXME shader_update_uniform_buffer(shader,
+  // FIXME
+  // Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  // shader_update_uniform_buffer(shader,
   //                             shader_pipeline(shader)->bindings.probe->group,
   //                             shader_pipeline(shader)->bindings.probe->list,
   //                             ubo_buffer_handle(scene->ubo,
@@ -60,20 +63,22 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
   //                             ShaderUpdateFlag_ReleasePrevious);
 
   // link probe color texture
-  shader_update_texture_view(
-      mesh_shader(mesh, MeshShaderType_Texture),
-      shader_pipeline(shader)->bindings.probe->group,
-      shader_pipeline(shader)->bindings.probe->reflection_grid_texture,
-      scene->probes.reflection_probe.pass.color.attachment.view,
-      TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_ReleasePrevious);
+  // FIXME
+  // shader_update_texture_view(
+  //    mesh_shader(mesh, MeshShaderType_Texture),
+  //    shader_pipeline(shader)->bindings.probe->group,
+  //    shader_pipeline(shader)->bindings.probe->reflection_grid_texture,
+  //    scene->probes.reflection_probe.pass.color.attachment.view,
+  //    TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_ReleasePrevious);
 
   // DELETEME (linked in scene add directly ??)
-  shader_update_texture_view(
-      mesh_shader(mesh, MeshShaderType_Texture),
-      shader_pipeline(shader)->bindings.probe->group,
-      shader_pipeline(shader)->bindings.probe->skybox_texture,
-      scene_environment_skybox(&scene->environment)->view,
-      TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_ReleasePrevious);
+  // FIXME
+  // shader_update_texture_view(
+  //    mesh_shader(mesh, MeshShaderType_Texture),
+  //    shader_pipeline(shader)->bindings.probe->group,
+  //    shader_pipeline(shader)->bindings.probe->skybox_texture,
+  //    scene_environment_skybox(&scene->environment)->view,
+  //    TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_ReleasePrevious);
 
   ProbeReflectionListDebug debug_options = {
       .scene_debug = &scene->debug,
@@ -110,11 +115,12 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
                                   .name = "Glass Probe Plane",
                               });
 
-  mesh_shader_create(mesh, &(ShaderCreateDescriptor){
-                               .pipeline = std_render_pipeline(
-                                   RenderPipelineType_GlassProbePlane),
-                               .name = "Glass Probe Plane",
-                           });
+  // FIXME
+  // mesh_shader_create(mesh, &(ShaderCreateDescriptor){
+  //                             .pipeline = std_render_pipeline(
+  //                                 RenderPipelineType_GlassProbePlane),
+  //                             .name = "Glass Probe Plane",
+  //                         });
 
   mesh_set_position(mesh, (vec3){0.0f, 0.2f, 0.0f});
   mesh_set_rotation(mesh, (vec3){180.0f, 0.0f, 0.0f});
@@ -123,22 +129,24 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
   engine_scene_add_mesh(engine, mesh, NULL, EngineAddFlag_None);
 
   // link glass settings
-  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
-                             &(GlassUniform){
-                                 .color = {1.0f, 1.0f, 1.0f, 1.0f},
-                                 .frost_scale = 20.0f,
-                                 .frost_strength = 2.0f,
-                                 .roughness = 0.145f,
-                             },
-                             ShaderUpdateFlag_None);
+  // FIXME
+  // shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
+  //                           &(GlassUniform){
+  //                               .color = {1.0f, 1.0f, 1.0f, 1.0f},
+  //                               .frost_scale = 20.0f,
+  //                               .frost_strength = 2.0f,
+  //                               .roughness = 0.145f,
+  //                           },
+  //                           ShaderUpdateFlag_None);
   // link UBO
-  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
-  // FIXME shader_update_uniform_buffer(
-  //    shader, shader_pipeline(shader)->bindings.probe->group,
-  //    shader_pipeline(shader)->bindings.probe->list,
-  //    ubo_buffer_handle(engine_get_active_scene(engine)->ubo,
-  //                      UBOType_ProbeList),
-  //    0, ShaderUpdateFlag_ReleasePrevious);
+  // FIXME
+  // Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  //  shader_update_uniform_buffer(
+  //     shader, shader_pipeline(shader)->bindings.probe->group,
+  //     shader_pipeline(shader)->bindings.probe->list,
+  //     ubo_buffer_handle(engine_get_active_scene(engine)->ubo,
+  //                       UBOType_ProbeList),
+  //     0, ShaderUpdateFlag_ReleasePrevious);
 
   // FIXME mesh_shader_texture_bind_probe(mesh, plane,
   //                               engine_get_active_scene(engine)->ubo);

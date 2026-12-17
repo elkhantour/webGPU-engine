@@ -3,16 +3,13 @@
 #include <string.h>
 
 #include "backend/shaders/core.h"
-#include "runtime/geometry/line/core.h"
 #include "backend/shaders/include/bind_layouts.h"
+#include "runtime/geometry/line/core.h"
 #include "runtime/material/uniform.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/topology/core.h"
 #include "runtime/mesh/topology/wireframe.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 
 /**
    Setup a wireframe mesh with the given vertex/index attributes and color.
@@ -42,16 +39,17 @@ void sem_create_wireframe(Mesh *mesh,
   mesh_topology_wireframe_create(&base_topo, wireframe_topo);
 
   // set wireframe shader
-  mesh_shader_create(
-      mesh, &(ShaderCreateDescriptor){
-                .name = "SEM wireframe shader",
-                .pipeline = std_render_pipeline(RenderPipelineType_Line),
-            });
+  // FIXME mesh_shader_create(
+  //    mesh, &(ShaderCreateDescriptor){
+  //              .name = "SEM wireframe shader",
+  //              .pipeline = std_render_pipeline(RenderPipelineType_Line),
+  //          });
 
   WireframeMaterialUniform line = {.thickness = LINE_THICKNESS_BASE};
   memcpy(line.color, desc->color, sizeof(vec4));
-  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture),
-                             MATERIAL_GROUP, 0, &line, ShaderUpdateFlag_None);
+  // FIXME shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture),
+  //                            MATERIAL_GROUP, 0, &line,
+  //                            ShaderUpdateFlag_None);
 
   // set override topology and shader as wireframe
   mesh_topology_set_override(mesh, mesh_topology_wireframe(mesh));
@@ -62,24 +60,27 @@ void sem_create_wireframe(Mesh *mesh,
  */
 void sem_wireframe_select_callback(SEMHighlightCallback *desc) {
 
-  Shader *shader = mesh_shader(desc->sem->mesh, MeshShaderType_Texture);
+  // FIXME Shader *shader = mesh_shader(desc->sem->mesh,
+  // MeshShaderType_Texture);
 
   WireframeMaterialUniform line = {
       .color = {1.0f, 0.0f, 0.0f, 1.0f},
       .thickness = LINE_THICKNESS_STRONG,
   };
-  shader_update_uniform_data(shader, MATERIAL_GROUP, 0, &line,
-                             ShaderUpdateFlag_None);
+  // FIXME shader_update_uniform_data(shader, MATERIAL_GROUP, 0, &line,
+  //                           ShaderUpdateFlag_None);
 }
 
 void sem_wireframe_deselect_callback(SEMHighlightCallback *desc) {
 
-  Shader *shader = mesh_shader(desc->sem->mesh, MeshShaderType_Texture);
+  // FIXME Shader *shader = mesh_shader(desc->sem->mesh,
+  // MeshShaderType_Texture);
 
   WireframeMaterialUniform line = {
       .color = {0.0f, 0.0f, 0.0f, 1.0f},
       .thickness = LINE_THICKNESS_BASE,
   };
-  shader_update_uniform_data(shader, MATERIAL_GROUP, 0, &line,
-                             ShaderUpdateFlag_None);
+  // FIXME
+  //shader_update_uniform_data(shader, MATERIAL_GROUP, 0, &line,
+  //                           ShaderUpdateFlag_None);
 }

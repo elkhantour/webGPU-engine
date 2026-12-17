@@ -10,11 +10,11 @@ void example_primitive(Engine *engine, Mesh *cube, vec3 position,
                                   .primitive = &cube_prim,
                                   .name = "cube",
                               });
-
-  mesh_shader_create(cube, &(ShaderCreateDescriptor){
-                               .pipeline = pipeline,
-                               .name = "cube",
-                           });
+  // FIXME
+  // mesh_shader_create(cube, &(ShaderCreateDescriptor){
+  //                              .pipeline = pipeline,
+  //                              .name = "cube",
+  //});
 
   mesh_set_position(cube, position);
 

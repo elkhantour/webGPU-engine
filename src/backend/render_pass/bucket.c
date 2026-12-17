@@ -19,7 +19,6 @@
 #include "runtime/mesh/topology/wireframe.h"
 #include "runtime/mesh/ubo.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/core.h"
 #include "utils/stli.h"
 #include "webgpu/webgpu.h"
 

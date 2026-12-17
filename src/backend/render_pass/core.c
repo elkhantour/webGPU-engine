@@ -16,7 +16,6 @@
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/core.h"
 #include "texture.h"
 #include "utils/dyli.h"
 #include "utils/stli.h"

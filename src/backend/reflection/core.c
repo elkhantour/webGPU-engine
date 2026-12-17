@@ -175,12 +175,3 @@ void renderer_probe_reflection_update_resolution(
 }
 
 
-/* DELETEME
-void probe_reflection_list_draw_preprocessor(const RenderPass *pass, Mesh *mesh,
-                                             void *data) {
-
-  Shader *shader = mesh_shader(mesh, MeshShaderType_Reflection);
-  shader_update_bind_group_offset(shader, 0, 1, cast_data->camera_offset,
-                                  ShaderUpdateFlag_None);
-}
-*/

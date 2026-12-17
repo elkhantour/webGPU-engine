@@ -6,10 +6,8 @@
 #include "core.h"
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/primitive/plane.h"
-#include "runtime/shader/core.h"
 #include "utils/path.h"
 #include <stdint.h>
 #include <stdio.h>

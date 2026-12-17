@@ -20,7 +20,6 @@
  * Not thread-safe. Submits its own command buffer on every render call.
  */
 
-#include "runtime/shader/core.h"
 #include "utils/defines.h"
 #include "webgpu/webgpu.h"
 #include <stdint.h>
@@ -38,7 +37,6 @@ typedef struct DepthPreview {
   WGPUTextureView src_view;
   int src_mip, src_layer;
 
-  Shader *shader;
 } DepthPreview;
 
 typedef struct {

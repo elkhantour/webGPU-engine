@@ -8,7 +8,6 @@
 #include "runtime/gui/components/input.hpp"
 #include "runtime/gui/components/tree_item.hpp"
 #include "runtime/gui/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/systems/scene_system.h"
 #include <stdint.h>
 

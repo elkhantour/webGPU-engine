@@ -9,15 +9,16 @@
 #include "runtime/gui/components/tree_item.hpp"
 #include "runtime/gui/core.h"
 #include "runtime/light/core.h"
+#include "runtime/material/manager.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
+#include "runtime/mesh/material.h"
 #include "runtime/probe/reflection/grid.h"
 #include "runtime/probe/reflection/plane.h"
 #include "runtime/scene/core.h"
 #include "runtime/scene/selection/core.h"
 #include "runtime/scene/selection/filter.h"
-#include "runtime/systems/selection_system.h"
 #include "runtime/systems/mesh_route_system.h"
+#include "runtime/systems/selection_system.h"
 #include "utils/name.h"
 
 void UI::Tree::draw_mesh(Mesh *mesh, const size_t index) {
@@ -48,16 +49,15 @@ void UI::Tree::draw_mesh(Mesh *mesh, const size_t index) {
     RendererStatus mesh_state =
         mesh_route_system_toggle_mesh(scene, renderer, mesh);
 
-    const RenderPipelineType pipeline = std_render_pipeline_type(
-        (*mesh_shader(mesh, MeshShaderType_Texture)->pipeline));
+    const RenderPipelineType pipeline =
+        material_pipeline(mesh_material(mesh, MeshMaterial_Texture));
 
     const RendererMeshConfig *batch =
         renderer_mesh_config_from_pipeline(pipeline);
 
     const SceneSelectionType selection_type =
-        (batch->flags & RendererMeshFlag_Shadow)
-            ? SceneSelectionType_MeshShadow
-            : SceneSelectionType_Mesh;
+        (batch->flags & RendererMeshFlag_Shadow) ? SceneSelectionType_MeshShadow
+                                                 : SceneSelectionType_Mesh;
 
     if (RendererStatus_MeshVisible == mesh_state)
       scene_selection_register_mesh(&scene->selection, mesh, mesh->id,

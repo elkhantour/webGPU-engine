@@ -15,9 +15,6 @@ const WGPUBindGroup *mesh_material_bindgroup(const Mesh *mesh,
   if (material)
     return &material->bindgroup;
 
-  if (slot == MeshMaterial_Texture && mesh->shader)
-    return &mesh->shader->bind_groups.entries[MATERIAL_GROUP].bind_group;
-
   return NULL;
 }
 

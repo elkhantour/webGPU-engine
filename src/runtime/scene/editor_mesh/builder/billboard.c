@@ -11,8 +11,6 @@
 #include "runtime/pipeline/render.h"
 #include "runtime/primitive/core.h"
 #include "runtime/primitive/plane.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
 #include "runtime/texture/create.h"
 #include "webgpu/webgpu.h"

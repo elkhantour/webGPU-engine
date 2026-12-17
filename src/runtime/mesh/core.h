@@ -12,8 +12,6 @@
 #include "runtime/geometry/vertex/vertex.h"
 #include "runtime/primitive/core.h"
 #include "runtime/primitive/primitive.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/shader.h"
 #include "topology/base.h"
 #include "topology/boundbox.h"
 #include "topology/core.h"
@@ -71,17 +69,6 @@ typedef enum {
   MeshMaterial_COUNT,
 } MeshMaterialSlot;
 
-// DELETEME: kept so older call sites compile, see mesh_shader()
-typedef enum {
-  MeshShaderType_Texture,
-  MeshShaderType_Shadow,
-  MeshShaderType_Reflection,
-  MeshShaderType_Solid,
-  MeshShaderType_Wireframe,
-  MeshShaderType_Outline,
-  MeshShaderType_Stencil,
-  MeshShaderType_COUNT,
-} MeshShaderType;
 
 // Core
 struct Mesh {
@@ -114,11 +101,6 @@ struct Mesh {
 
   // shared, owned by the engine MaterialManager (never freed by the mesh)
   const struct Material *material[MeshMaterial_COUNT];
-
-  // TRANSITIONAL: legacy texture shader for pipelines without a material type
-  // yet (unlit, billboard, editor meshes...). Used when material[Texture] is
-  // NULL.
-  Shader *shader;
 
   // hierarchy
   Mesh *parent;

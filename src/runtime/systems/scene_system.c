@@ -7,8 +7,6 @@
 #include "runtime/geometry/line/core.h"
 #include "runtime/light/core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
-#include "runtime/mesh/shader/texture.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/scene/add.h"
 #include "runtime/scene/core.h"

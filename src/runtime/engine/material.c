@@ -38,7 +38,7 @@ void engine_mesh_default_materials(Engine *engine, Mesh *mesh) {
   const MaterialManager *m = &engine->materials;
 
   // a legacy shader still fills the Texture slot
-  if (!mesh_material(mesh, MeshMaterial_Texture) && !mesh->shader)
+  if (!mesh_material(mesh, MeshMaterial_Texture))
     mesh_set_material(mesh, MeshMaterial_Texture,
                       material_default(m, Material_Pbr));
 
@@ -50,9 +50,6 @@ void engine_mesh_default_materials(Engine *engine, Mesh *mesh) {
 }
 
 RenderPipelineType engine_mesh_pipeline(const Mesh *mesh) {
-
-  if (mesh->shader)
-    return std_render_pipeline_type(*mesh->shader->pipeline);
 
   const Material *material = mesh_material(mesh, MeshMaterial_Texture);
   return material ? material_pipeline(material) : RenderPipelineType_PBR;

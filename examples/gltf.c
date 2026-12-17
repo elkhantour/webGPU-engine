@@ -122,7 +122,8 @@ void example_gltf_podium(Engine *engine) {
       },
       podium_name);
 
-  if (podium)
-    mesh_shader_texture_bind_probe(podium, plane,
-                                   engine_get_active_scene(engine)->ubo);
+  // FIXME
+  // if (podium)
+  //  mesh_shader_texture_bind_probe(podium, plane,
+  //                                 engine_get_active_scene(engine)->ubo);
 }

@@ -38,7 +38,6 @@ enum {
   _(RenderPipeline)                                                            \
   _(ComputePipeline)                                                           \
   _(Texture)                                                                   \
-  _(Shader)                                                                    \
   _(Ubo)                                                                       \
   _(JobSystem)                                                                 \
   _(Renderer)                                                                  \

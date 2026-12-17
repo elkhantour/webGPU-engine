@@ -17,7 +17,6 @@
 #include "runtime/probe/reflection/plane.h"
 #include "runtime/probe/reflection/probe.h"
 #include "runtime/scene/core.h"
-#include "runtime/shader/core.h"
 #include "runtime/texture/core.h"
 #include "utils/defines.h"
 #include "utils/pool.h"
@@ -64,7 +63,6 @@ enum{
     _(Scene,                  RegEntryType_Scene,                   scene,                         1        ) \
     _(RenderPipeline,         RegEntryType_RenderPipeline,          render_pipeline,              64        ) \
     _(ComputePipeline,        RegEntryType_ComputePipeline,         compute_pipeline,            128        ) \
-    _(Shader,                 RegEntryType_Shader,                  shader,                     1024        ) \
     _(Camera,                 RegEntryType_Camera,                  camera,                       32        ) \
     _(Renderer,               RegEntryType_Renderer,                renderer,                      1        ) \
     _(Gui,                    RegEntryType_Gui,                     gui,                           2        ) \

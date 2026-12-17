@@ -8,15 +8,12 @@
 #include "backend/shaders/core.h"
 #include "runtime/camera/core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/mesh/uniform.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/primitive/core.h"
 #include "runtime/primitive/plane.h"
 #include "runtime/scene/debug/view.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
 #include "runtime/viewport/core.h"
 
@@ -47,11 +44,12 @@ void debug_view_add(DebugView *debug_view, const ViewDescriptor *view) {
                                   });
 
   // set view texture
-  mesh_shader_create(
-      new_view, &(ShaderCreateDescriptor){
-                    .pipeline = std_render_pipeline(RenderPipelineType_Screen),
-                    .name = "Debug view billboard shader",
-                });
+  // FIXME mesh_shader_create(
+  //    new_view, &(ShaderCreateDescriptor){
+  //                  .pipeline =
+  //                  std_render_pipeline(RenderPipelineType_Screen), .name =
+  //                  "Debug view billboard shader",
+  //              });
 
   mesh_set_scale(new_view, (vec3){view->size[0], 1.0f, view->size[1]});
 
@@ -108,9 +106,10 @@ void debug_view_add(DebugView *debug_view, const ViewDescriptor *view) {
   //  }
 
   // bind texture view
-  shader_update_texture_view(mesh_shader(new_view, MeshShaderType_Texture), 1,
-                             0, view->texture_view, TEXTURE_FORMAT_OFFSCREEN,
-                             ShaderUpdateFlag_ReleasePrevious);
+  // FIXME shader_update_texture_view(mesh_shader(new_view,
+  // MeshShaderType_Texture), 1,
+  //                           0, view->texture_view, TEXTURE_FORMAT_OFFSCREEN,
+  //                           ShaderUpdateFlag_ReleasePrevious);
 }
 
 void debug_view_compute_position(DebugView *debug_view, vec3 result) {

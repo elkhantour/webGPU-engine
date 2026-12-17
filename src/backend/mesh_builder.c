@@ -10,8 +10,6 @@
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/geometry/vertex/index.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
-#include "runtime/mesh/shader/texture.h"
 #include "runtime/mesh/topology/boundbox.h"
 #include "runtime/mesh/topology/wireframe.h"
 #include "runtime/pipeline/render.h"
@@ -113,9 +111,9 @@ void build_mesh_texture(Scene *scene, Mesh *mesh, ShadowMap *shadow_map,
   }
 
   if (RendererMeshFlag_Lit & flags) {
-
-    mesh_shader_texture_update_lights(mesh, MeshShaderType_Texture,
-                                      environment);
+    // FIXME
+    // mesh_shader_texture_update_lights(mesh, MeshShaderType_Texture,
+    //                                  environment);
   }
 
   if (RendererMeshFlag_Shadow & flags) {

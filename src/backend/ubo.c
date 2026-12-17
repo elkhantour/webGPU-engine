@@ -7,7 +7,6 @@
 #include "backend/logger.h"
 #include "backend/registry.h"
 #include "backend/resource_manager.h"
-#include "runtime/shader/utils.h"
 #include "utils/dyli.h"
 #include "utils/stli.h"
 #include "webgpu/webgpu.h"

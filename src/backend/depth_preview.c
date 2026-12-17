@@ -3,9 +3,6 @@
 #include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/bindgroup.h"
-#include "runtime/shader/core.h"
-#include "runtime/shader/update.h"
 #include "utils/path.h"
 #include <string.h>
 
@@ -40,25 +37,25 @@ int depth_preview_supports(WGPUTexture t) {
 // Create the pipeline once. Returns 1 if the pipeline is ready.
 static int depth_preview_init(DepthPreview *dp) {
 
-  if (dp->shader)
-    return 1;
+  return 1;
   if (dp->failed)
     return 0;
 
   WGPUDevice device = context_device();
 
-  dp->shader = rem_new_shader();
-  shader_create(dp->shader, &(ShaderCreateDescriptor){
-                                .name = "Depth Vis",
-                                .pipeline = std_render_pipeline(
-                                    RenderPipelineType_DepthVis),
-                            });
+  // FIXME
+  // dp->shader = rem_new_shader();
+  // shader_create(dp->shader, &(ShaderCreateDescriptor){
+  //                              .name = "Depth Vis",
+  //                              .pipeline = std_render_pipeline(
+  //                                  RenderPipelineType_DepthVis),
+  //                          });
 
-  if (!dp->shader) {
-    depth_preview_destroy(dp);
-    dp->failed = 1;
-    return 0;
-  }
+  // if (!dp->shader) {
+  //  depth_preview_destroy(dp);
+  //  dp->failed = 1;
+  //  return 0;
+  //}
   return 1;
 }
 
@@ -125,8 +122,9 @@ WGPUTextureView depth_preview_render(DepthPreview *dp, WGPUTexture texture,
     dp->src_tex = texture;
     dp->src_mip = mip;
     dp->src_layer = layer;
-    shader_update_texture_view(dp->shader, 0, 0, dp->src_view, vd.format,
-                               ShaderUpdateFlag_None);
+    // FIXME
+    // shader_update_texture_view(dp->shader, 0, 0, dp->src_view, vd.format,
+    //                           ShaderUpdateFlag_None);
   }
 
   // 3) params
@@ -137,7 +135,9 @@ WGPUTextureView depth_preview_render(DepthPreview *dp, WGPUTexture texture,
       .hi = params->range_max,
       .flags = (params->linearize ? 1u : 0u) | (params->reversed_z ? 2u : 0u),
   };
-  shader_update_uniform_data(dp->shader, 0, 1, &gpu, ShaderUpdateFlag_None);
+
+  // FIXME
+  // shader_update_uniform_data(dp->shader, 0, 1, &gpu, ShaderUpdateFlag_None);
 
   // 4) draw the depth into the target (every call, so shadows stay live)
   WGPUCommandEncoderDescriptor ed = {0};
@@ -161,7 +161,9 @@ WGPUTextureView depth_preview_render(DepthPreview *dp, WGPUTexture texture,
       .colorAttachments = &ca,
   };
 
-  const RenderPipeline *pipeline = shader_pipeline(dp->shader);
+  /*
+    FIXME
+    const RenderPipeline *pipeline = shader_pipeline(dp->shader);
 
   WGPURenderPassEncoder pass = wgpuCommandEncoderBeginRenderPass(encoder, &rp);
   wgpuRenderPassEncoderSetPipeline(pass, pipeline->handle);
@@ -176,14 +178,17 @@ WGPUTextureView depth_preview_render(DepthPreview *dp, WGPUTexture texture,
   wgpuQueueSubmit(queue, 1, &cmd);
   wgpuCommandBufferRelease(cmd);
   wgpuCommandEncoderRelease(encoder);
+  */
 
   return dp->target_view;
 }
 
 void depth_preview_release_source(DepthPreview *dp) {
-  if (!dp || !dp->shader)
+  if (!dp)
     return;
 
+  /*
+    FIXME
   WGPUBindGroup *bg = &dp->shader->bind_groups.entries->bind_group;
   if (*bg) {
     wgpuBindGroupRelease(*bg);
@@ -197,6 +202,7 @@ void depth_preview_release_source(DepthPreview *dp) {
   dp->src_tex = NULL;
   dp->src_mip = -1;
   dp->src_layer = -1;
+  */
 }
 
 void depth_preview_destroy(DepthPreview *dp) {
@@ -210,8 +216,6 @@ void depth_preview_destroy(DepthPreview *dp) {
 
   if (dp->target)
     wgpuTextureRelease(dp->target);
-
-  rem_destroy_shader(dp->shader);
 
   memset(dp, 0, sizeof *dp);
 }

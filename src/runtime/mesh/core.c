@@ -11,7 +11,6 @@
 #include "backend/registry.h"
 #include "backend/shaders/core.h"
 #include "runtime/pipeline/render.h"
-#include "shader/core.h"
 #include "topology/boundbox.h"
 #include "uniform.h"
 #include "utils/dyli.h"

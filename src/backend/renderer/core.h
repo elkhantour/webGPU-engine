@@ -20,7 +20,6 @@
 #include "runtime/mesh/core.h"
 #include "runtime/pipeline/pipeline.h"
 #include "runtime/pipeline/render.h"
-#include "runtime/shader/core.h"
 #include "runtime/texture/core.h"
 #include "runtime/texture/texture.h"
 #include "utils/hsht.h"

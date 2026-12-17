@@ -4,7 +4,6 @@
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
-#include "runtime/shader/core.h"
 #include "runtime/texture/core.h"
 #include "webgpu/webgpu.h"
 #include <cglm/cglm.h>

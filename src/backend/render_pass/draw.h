@@ -12,7 +12,6 @@
 #include "backend/shaders/core.h"
 #include "core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
 #include "webgpu/webgpu.h"
 
 /**

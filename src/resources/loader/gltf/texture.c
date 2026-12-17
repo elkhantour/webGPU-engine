@@ -11,8 +11,6 @@
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/material.h"
 #include "runtime/mesh/ref_list.h"
-#include "runtime/shader/bindgroup.h"
-#include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
 #include "runtime/texture/create.h"
 #include "runtime/texture/processing.h"
@@ -210,10 +208,6 @@ void loader_gltf_bind_mesh_textures(LoaderGLTFContext *ctx, Engine *engine,
 
       const Material *pbr = mesh_material(mesh, MeshMaterial_Texture);
       engine_material_set_texture(engine, pbr, texture, slot->view);
-
-      // DELETEME reflection_texture = shader_update_texture_view(
-      //      texture_shader, SHADER_TEXTURE_BINDGROUP_TEXTURES, binding,
-      //      fallback, TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_None);
 
     } else {
       // referenced but not loaded yet / failed

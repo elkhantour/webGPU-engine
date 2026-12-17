@@ -13,7 +13,6 @@
 #include "runtime/pipeline/render.h"
 #include "runtime/scene/core.h"
 #include "runtime/scene/mesh_query.h"
-#include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
 #include "utils/name.h"
 #include "webgpu/webgpu.h"
@@ -109,15 +108,17 @@ void UI::WorldTab::on_resolution_change_point_light(
   // update each mesh bound shadow view
   for (size_t j = 0; j < shadow_meshes->count; j++) {
     Mesh *mesh = shadow_meshes->entries[j];
-    Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
-    const PipelineBindingLightList *binding =
-        shader_pipeline(shader)->bindings.light_list;
-
-    WGPUTextureView shadow_map_view = group_light->view.depth;
-
-    shader_update_texture_view(shader, binding->group, binding->point_texture,
-                               shadow_map_view, SHADOW_DEPTH_FORMAT,
-                               ShaderUpdateFlag_None);
+    // FIXME
+    // Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+    // const PipelineBindingLightList *binding =
+    //     shader_pipeline(shader)->bindings.light_list;
+    //
+    //    WGPUTextureView shadow_map_view = group_light->view.depth;
+    //
+    //    shader_update_texture_view(shader, binding->group,
+    //    binding->point_texture,
+    //                               shadow_map_view, SHADOW_DEPTH_FORMAT,
+    //                               ShaderUpdateFlag_None);
   }
 
   // redraw lights with new resolution
@@ -141,15 +142,17 @@ void UI::WorldTab::on_resolution_change_dir_light(
   // update each mesh bound shadow view
   for (size_t j = 0; j < shadow_meshes->count; j++) {
     Mesh *mesh = shadow_meshes->entries[j];
-    Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
-    const PipelineBindingLightList *binding =
-        shader_pipeline(shader)->bindings.light_list;
-
-    WGPUTextureView shadow_map_view = group_light->view.depth;
-
-    shader_update_texture_view(shader, binding->group,
-                               binding->directional_texture, shadow_map_view,
-                               SHADOW_DEPTH_FORMAT, ShaderUpdateFlag_None);
+    // FIXME
+    // Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+    // const PipelineBindingLightList *binding =
+    //     shader_pipeline(shader)->bindings.light_list;
+    //
+    //    WGPUTextureView shadow_map_view = group_light->view.depth;
+    //
+    //    shader_update_texture_view(shader, binding->group,
+    //                               binding->directional_texture,
+    //                               shadow_map_view, SHADOW_DEPTH_FORMAT,
+    //                               ShaderUpdateFlag_None);
   }
 
   // redraw lights with new resolution
@@ -173,13 +176,14 @@ void UI::WorldTab::on_resolution_change_plane_reflection(
 
   for (size_t k = 0; k < reflection_meshes->count; k++) {
     Mesh *mesh = reflection_meshes->entries[k];
-    Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
-    const PipelineBindingProbe *binding =
-        shader_pipeline(shader)->bindings.probe;
-
-    shader_update_texture_view(
-        shader, binding->group, binding->reflection_plane_texture,
-        scene->probes.reflection_plane.pass.color.attachment.view,
-        TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_None);
+    // FIXME
+    // Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+    // const PipelineBindingProbe *binding =
+    //    shader_pipeline(shader)->bindings.probe;
+    //
+    //    shader_update_texture_view(
+    //        shader, binding->group, binding->reflection_plane_texture,
+    //        scene->probes.reflection_plane.pass.color.attachment.view,
+    //        TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_None);
   }
 }

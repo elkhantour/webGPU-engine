@@ -14,10 +14,8 @@
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/mesh/ref_list_transform.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/raycast/core.h"
-#include "runtime/shader/update.h"
 #include "runtime/viewport/core.h"
 #include "utils/vector/core.h"
 

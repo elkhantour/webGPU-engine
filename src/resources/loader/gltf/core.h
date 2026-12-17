@@ -2,6 +2,7 @@
 #define _LOADER_GLTF_CORE_H_
 
 #include <stddef.h>
+#include <stdint.h>
 #include <webgpu/webgpu.h>
 
 #include "cgltf/cgltf.h"
@@ -9,7 +10,6 @@
 #include "runtime/mesh/core.h"
 #include "runtime/scene/core.h"
 #include "runtime/scene/scene.h"
-#include "runtime/shader/bindgroup.h"
 #include "runtime/texture/core.h"
 #include "utils/dyli.h"
 
@@ -32,7 +32,7 @@ typedef enum {
 
 typedef struct {
   Mesh *mesh;
-  bind_index binding;
+  uint32_t binding;
 } LoaderGLTFTextureWaiter;
 
 typedef struct {

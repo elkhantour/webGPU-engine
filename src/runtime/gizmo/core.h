@@ -14,7 +14,6 @@
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/list.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/mesh/shader/core.h"
 #include "runtime/viewport/core.h"
 #include "runtime/viewport/viewport.h"
 #include "utils/color.h"
@@ -265,9 +264,11 @@ static inline void gizmo_clear_active(Gizmo *gizmo) {
 static inline void gizmo_reset_color_uniform(Gizmo *gizmo) {
   for (uint8_t i = 0; i < gizmo->interactive_handles[gizmo->mode].count; i++) {
     Mesh *handle = gizmo->interactive_handles[gizmo->mode].entries[i];
-    shader_update_uniform_data(mesh_shader(handle, MeshShaderType_Texture), 1,
-                               0, (void *)gizmo_handle_color[i % 6],
-                               ShaderUpdateFlag_None);
+    // FIXME
+    // shader_update_uniform_data(mesh_shader(handle, MeshShaderType_Texture),
+    // 1,
+    //                           0, (void *)gizmo_handle_color[i % 6],
+    //                           ShaderUpdateFlag_None);
   }
 }
 
