@@ -5,9 +5,11 @@
 #include "runtime/engine/add.h"
 #include "runtime/engine/core.h"
 #include "runtime/engine/material.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/material/material.h"
 #include "runtime/material/uniform.h"
 #include "runtime/mesh/material.h"
+#include "runtime/mesh/ubo.h"
 #include "utils/path.h"
 #include "utils/system.h"
 #include <cglm/types.h>
@@ -315,6 +317,7 @@ void mesh_load_worker_done(void *data) {
 
   engine_scene_add_mesh(engine, mesh, NULL, EngineAddFlag_None);
   mesh_transforms(job->gltf_node, mesh);
+  mesh_ubo_update(mesh, engine->ubo.mesh, MeshUBO_Mesh);
 
   --ctx->mesh_pending;
 

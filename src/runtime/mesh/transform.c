@@ -40,9 +40,6 @@ void mesh_update_model_matrix(Mesh *mesh) {
   // update topologies
   mesh_topology_boundbox_update(&mesh->topology.base, mesh->model,
                                 &mesh->topology.boundbox);
-
-  // GPU: one entry, whatever the number of buckets drawing the mesh
-  mesh_ubo_update(mesh);
 }
 
 /**

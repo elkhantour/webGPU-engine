@@ -12,6 +12,7 @@
 #include "backend/shadow_map/draw.h"
 #include "runtime/engine/core.h"
 #include "runtime/engine/material.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/pipeline/render.h"
@@ -470,7 +471,7 @@ EngineStatus engine_scene_remove_mesh(Engine *engine, Mesh *mesh) {
       (mesh->render_config.flags & RendererMeshFlag_Shadow) != 0;
 
   mesh_route_system_unroute_mesh(scene, renderer, mesh);
-  mesh_ubo_unbind(mesh);
+  mesh_ubo_unbind(mesh, engine->ubo.mesh, MeshUBO_Mesh);
   scene_remove_mesh(scene, mesh);
 
   if (casts_shadow) {
@@ -492,7 +493,7 @@ EngineStatus engine_scene_remove_mesh_ref_list(Engine *engine,
     Mesh *mesh = list->entries[i];
     casts_shadow |= (mesh->render_config.flags & RendererMeshFlag_Shadow) != 0;
     mesh_route_system_unroute_mesh(scene, renderer, mesh);
-    mesh_ubo_unbind(mesh);
+    mesh_ubo_unbind(mesh, engine->ubo.mesh, MeshUBO_Mesh);
   }
 
   scene_remove_mesh_ref_list(scene, list);

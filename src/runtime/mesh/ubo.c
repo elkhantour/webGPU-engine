@@ -14,32 +14,25 @@ void mesh_ubo_bind(Mesh *mesh, UBO *pool, ubo_type_t type) {
   if (mesh->ubo.uniform)
     return;
 
-  UBOSlot slot = ubo_new_entry(pool, type);
-  if (!slot.uniform) {
+  mesh->ubo = ubo_new_entry(pool, type);
+  if (!mesh->ubo.uniform) {
     logger_add(LoggerFlag_Error, "Mesh '%s': mesh pool is full.", mesh->name);
     return;
   }
 
-  mesh->ubo = (MeshUBOSlot){
-      .uniform = (MeshUniform *)slot.uniform,
-      .id = slot.id,
-      .pool = pool,
-      .type = type,
-  };
-
-  mesh_ubo_update(mesh);
+  mesh_ubo_update(mesh, pool, type);
 }
 
-void mesh_ubo_unbind(Mesh *mesh) {
+void mesh_ubo_unbind(Mesh *mesh, UBO *pool, ubo_type_t type) {
 
   if (!mesh->ubo.uniform)
     return;
 
-  ubo_remove_entry(mesh->ubo.pool, mesh->ubo.type, mesh->ubo.id);
-  mesh->ubo = (MeshUBOSlot){0};
+  ubo_remove_entry(pool, type, mesh->ubo.id);
+  mesh->ubo = (UBOSlot){0};
 }
 
-void mesh_ubo_update(Mesh *mesh) {
+void mesh_ubo_update(Mesh *mesh, UBO *pool, ubo_type_t type) {
 
   MeshUniform *u = mesh->ubo.uniform;
   if (!u)
@@ -56,5 +49,5 @@ void mesh_ubo_update(Mesh *mesh) {
   u->probe_index = mesh->probe_reflection_probe;
   u->plane_index = mesh->probe_reflection_plane;
 
-  ubo_update_queue_insert(mesh->ubo.pool, mesh->ubo.type, mesh->ubo.id);
+  ubo_update_queue_insert(pool, type, mesh->ubo.id);
 }

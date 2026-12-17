@@ -4,6 +4,7 @@
 #include "backend/shaders/core.h"
 #include "backend/shadow_map/draw.h"
 #include "runtime/camera/raycast/core.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/gizmo/core.h"
 #include "runtime/input/core.h"
 #include "runtime/mesh/core.h"
@@ -319,9 +320,9 @@ void selection_system_mesh_update_probe_uniform(
         aabb_intersect(&mesh->topology.boundbox.world, &probe->boundbox);
 
     if (intersect)
-      mesh_set_probe_reflection_plane(mesh, i);
+      mesh_set_probe_reflection_plane(mesh, ubo, MeshUBO_Mesh, i);
     else
-      mesh_clear_probe_reflection_plane(mesh);
+      mesh_clear_probe_reflection_plane(mesh, ubo, MeshUBO_Mesh);
   }
 
   for (i = 0; i < grid_list->count; i++) {
@@ -711,7 +712,8 @@ void selection_system_callback_raycast_gizmo_hover(
     gizmo_reset_color_uniform(gizmo);
     // update hovered gizmo color
     // FIXME
-    // shader_update_uniform_data(mesh_shader(hit->mesh, MeshShaderType_Texture),
+    // shader_update_uniform_data(mesh_shader(hit->mesh,
+    // MeshShaderType_Texture),
     //                           1, 0, (void *)COLOR_GIZMO_HOVER,
     //                           ShaderUpdateFlag_None);
   }

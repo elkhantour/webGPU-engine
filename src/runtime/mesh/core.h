@@ -7,6 +7,7 @@
 
 #include "backend/mesh_config.h"
 #include "backend/registry.h"
+#include "backend/ubo.h"
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/geometry/vertex/index.h"
 #include "runtime/geometry/vertex/vertex.h"
@@ -89,7 +90,7 @@ struct Mesh {
   uint32_t probe_reflection_plane; // MESH_PROBE_NONE = none
 
   // entry in the engine mesh pool: world, bounds, probe / plane on the GPU
-  MeshUBOSlot ubo;
+  UBOSlot ubo;
 
   // vertex data & buffer topology
   struct mesh_topology {

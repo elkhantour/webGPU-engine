@@ -177,6 +177,7 @@ void sem_system_point_light_shadow_set_position(const SEMTransform *desc) {
   queue_light_list(desc);
 
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
   sem_system_point_light_update_shadow(desc);
 }
 
@@ -190,6 +191,7 @@ void sem_system_spot_light_shadow_set_position(const SEMTransform *desc) {
   queue_light_list(desc);
 
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
   sem_system_spot_light_update_shadow(desc);
 }
 
@@ -203,6 +205,7 @@ void sem_system_sun_light_shadow_set_position(const SEMTransform *desc) {
   queue_light_list(desc);
 
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
   sem_system_sun_light_update_shadow(desc);
 }
 
@@ -249,6 +252,7 @@ void sem_system_camera_set_position(const SEMTransform *desc) {
 
   // transform mesh
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
 }
 
 /**
@@ -275,6 +279,7 @@ void sem_system_probe_reflection_grid_bound_set_position(
     const SEMTransform *desc) {
 
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
 }
 
 void sem_system_probe_reflection_grid_bound_set_scale(
@@ -285,6 +290,7 @@ void sem_system_probe_reflection_grid_bound_set_scale(
 void sem_system_probe_reflection_grid_set_position(const SEMTransform *desc) {
 
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
 
   ProbeReflection *probe = (ProbeReflection *)desc->sem->target;
   glm_vec3_copy(desc->sem->mesh->position, probe->position);
@@ -359,11 +365,12 @@ void sem_system_probe_reflection_plane_update_mesh_uniform(
 
     // the setters write the mesh pool entry themselves
     if (intersect) {
-      mesh_set_probe_reflection_plane(mesh, (uint32_t)probe->ubo_uniform.id);
+      mesh_set_probe_reflection_plane(mesh, desc->ubo->mesh, MeshUBO_Mesh,
+                                      (uint32_t)probe->ubo_uniform.id);
       // FIXME mesh_route_system_hide_mesh(desc->, desc->renderer,
       // pipeline_mesh);
     } else {
-      mesh_clear_probe_reflection_plane(mesh);
+      mesh_clear_probe_reflection_plane(mesh, desc->ubo->mesh, MeshUBO_Mesh);
       // FIXME render_pass_enable_mesh(&probes->reflection_plane.pass,
       // pipeline_mesh);
     }
@@ -373,6 +380,7 @@ void sem_system_probe_reflection_plane_update_mesh_uniform(
 void sem_system_probe_reflection_plane_set_position(const SEMTransform *desc) {
 
   mesh_set_position(desc->sem->mesh, desc->value);
+  mesh_ubo_update(desc->sem->mesh, desc->ubo->mesh, MeshUBO_Mesh);
 
   ProbeReflectionPlane *probe = (ProbeReflectionPlane *)desc->sem->target;
   glm_vec3_copy(desc->sem->mesh->position, probe->position);
