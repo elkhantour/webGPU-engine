@@ -28,7 +28,7 @@ typedef struct {
   float radius;
   Camera camera[PROBE_REFLECTION_VIEW_COUNT];
   ProbeListSlot ubo_uniform;
-  UBOSlot ubo_camera[PROBE_REFLECTION_VIEW_COUNT];
+  UBOSlot ubo_camera[PROBE_REFLECTION_VIEW_COUNT]; // View entry per face
 } ProbeReflection;
 
 typedef DYNAMIC_LIST(ProbeReflection *) ProbeReflectionList;

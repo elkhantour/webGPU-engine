@@ -14,17 +14,16 @@ struct VertexOut
 // Vertex shader
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input)
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID)
 {
-    Mesh mesh = uMesh;
-    Camera camera = uCamera;
-    Viewport viewport = uViewport;
+    RenderObject obj = instance_object(instance_id);
+    View view = uView;
 
     // Final matrix: Projection * View
-    float4x4 cam = mul(viewport.projection, camera.view);
+    float4x4 cam = view.view_projection;
 
     VertexOut output;
-    output.Position = mul(mul(cam, mesh.model), float4(input.aPos, 1.0));
+    output.Position = mul(mul(cam, obj.world_transform), float4(input.aPos, 1.0));
     output.vCol = input.aCol;
     output.vUv = input.aUv;
 

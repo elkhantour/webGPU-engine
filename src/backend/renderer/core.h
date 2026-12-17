@@ -9,13 +9,14 @@
 #include "backend/ao_bake/core.h"
 #include "backend/clock.h"
 #include "backend/compute/core.h"
+#include "backend/mesh_config.h"
 #include "backend/profiler.h"
 #include "backend/registry.h"
 #include "backend/render_pass/render_pass.h"
-#include "backend/renderer/mesh_config.h"
 #include "backend/shaders/core.h"
 #include "backend/shadow_map/core.h"
 #include "backend/stat.h"
+#include "backend/ubo.h"
 #include "runtime/mesh/core.h"
 #include "runtime/pipeline/pipeline.h"
 #include "runtime/pipeline/render.h"
@@ -90,7 +91,8 @@ typedef enum {
   RendererStatus_Success,
   RendererStatus_MeshVisible,
   RendererStatus_MeshHidden,
-  RendererStatus_LayoutUnfound,
+  RendererStatus_BucketUnfound,
+  RendererStatus_MaxCapacity,
   RendererStatus_UndefError,
 } RendererStatus;
 
@@ -142,26 +144,27 @@ struct Renderer {
 
 EXTERN_C_BEGIN
 
-void renderer_create(Renderer *, const RendererCreateDescriptor *);
+RendererStatus renderer_create(Renderer *, const RendererCreateDescriptor *);
 
-void renderer_destroy(Renderer *);
-void renderer_set_draw_mode(Renderer *, const RendererDrawMode);
+RendererStatus renderer_destroy(Renderer *);
+RendererStatus renderer_set_draw_mode(Renderer *, const RendererDrawMode);
 
-void renderer_draw_layout_callback(void *);
+void renderer_draw_bucket_callback(void *);
 
-void renderer_add_draw_callback(Renderer *, renderer_draw_callback, void *,
-                                const int);
+RendererStatus renderer_add_draw_callback(Renderer *, renderer_draw_callback,
+                                          void *, const int);
 
 renderer_draw_callback renderer_find_draw_callback(Renderer *,
                                                    renderer_draw_callback);
 
 void renderer_draw(Renderer *);
 
-void renderer_update_pass_texture(Renderer *, int, int,
-                                  const RenderPipelineMultisampleCount,
-                                  const double);
+RendererStatus renderer_update_pass_texture(
+    Renderer *, int, int, const RenderPipelineMultisampleCount, const double);
 
-void renderer_create_layouts(Renderer *);
+RendererStatus renderer_create_buckets(Renderer *);
+
+void renderer_print_mesh_passes(Renderer *);
 
 // accessors
 static inline const RendererDrawMode renderer_draw_mode(Renderer *renderer) {

@@ -17,21 +17,6 @@
 #include "runtime/scene/stat.h"
 #include "utils/color.h"
 
-Mesh *scene_system_create_grid(Scene *scene, Renderer *renderer) {
-
-  Mesh *grid = rem_new_mesh();
-  sem_grid_create(grid, &(GridUniform){
-                            .size = 100.0f,
-                            .cell_size = 100.0f,
-                            .thickness = 44.0f,
-                            .color = {0.5f, 0.5f, 0.5f, 1.0f},
-                        });
-
-  scene->grid = grid;
-
-  return grid;
-}
-
 void scene_system_set_draw_mode(Scene *scene, Renderer *renderer,
                                 const RendererDrawMode mode) {
 

@@ -68,7 +68,7 @@ enum{
     _(Camera,                 RegEntryType_Camera,                  camera,                       32        ) \
     _(Renderer,               RegEntryType_Renderer,                renderer,                      1        ) \
     _(Gui,                    RegEntryType_Gui,                     gui,                           2        ) \
-    _(UBOManager,             RegEntryType_Ubo,                     ubo,                           1        ) \
+    _(UBO,             RegEntryType_Ubo,                     ubo,                           8        ) \
     _(PointLight,             RegEntryType_PointLight,              point_light,                   6        ) \
     _(AmbientLight,           RegEntryType_AmbientLight,            ambient_light,                32        ) \
     _(SpotLight,              RegEntryType_SpotLight,               spot_light,                   32        ) \
@@ -84,7 +84,6 @@ enum{
 #define _(Type, RegistryType, Label, PoolCapacity) REMType_##Type,
 typedef enum { REM_WGPU_LIST(_) REM_ENGINE_LIST(_) REMType_COUNT } REMType;
 #undef _
-
 
 // WGPU types come first in the enum, engine types follow.
 _Static_assert(REMType_Mesh == REM_WGPU_ITEM_COUNT,

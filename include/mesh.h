@@ -2,7 +2,6 @@
 #define _INCLUDE_ENGINE_MESH_H_
 
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/draw.h"
 #include "runtime/mesh/list.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/mesh/ref_list_transform.h"

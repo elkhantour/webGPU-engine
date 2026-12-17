@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "backend/render_pass/core.h"
+#include "runtime/material/uniform.h"
 #include "runtime/scene/debug/core.h"
 #include "utils/dyli.h"
 #include "webgpu/webgpu.h"
@@ -12,23 +13,10 @@
 #define PROBE_REFLECTION_NEAR 0.1f
 #define PROBE_REFLECTION_FAR 100.0f
 
-enum {
-  PROBE_REFLECTION_UBO_SLOT_COUNT = 2,
-};
-
-typedef enum {
-  ProbeReflectionUBOField_List,
-  ProbeReflectionUBOField_Camera,
-} ProbeReflectionUBOField;
-
 typedef struct {
   SceneDebug *scene_debug;
   const uint8_t max_views;
 } ProbeReflectionListDebug;
-
-typedef struct {
-  ubo_id_t camera_offset;
-} ProbeReflectionListPreprocessorData;
 
 typedef struct {
   void **entries;
@@ -40,13 +28,7 @@ typedef struct {
   const char *label;
 } ProbeReflectionCreateList;
 
-typedef struct {
-  float roughness;
-  float frost_scale;
-  float frost_strength;
-  float _pad;
-  color color;
-  vec4 _pad1;
-} __attribute__((aligned(16))) GlassUniform;
+// DEPRECATED name: glass parameters are a material now (Material_Glass)
+typedef GlassMaterialUniform GlassUniform;
 
 #endif

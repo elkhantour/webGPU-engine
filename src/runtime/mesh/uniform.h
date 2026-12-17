@@ -2,40 +2,34 @@
 #define _MESH_UNIFORM_H_
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "core.h"
-#include "backend/ubo.h"
+#include "ubo.h"
 
-MeshUniform *mesh_uniform(Mesh *);
+/*
+  Probe / plane assignment. Written into the mesh's MeshUniform right away:
+  no bucket refresh needed.
+*/
 
-void mesh_uniform_update(Mesh *);
-
-void mesh_uniform_model_update_callback(void *, void *);
-bool mesh_uniform_model_compare_callback(void *, const void *);
-
-static inline void mesh_uniform_set_probe_reflection_plane(Mesh *mesh,
-                                                           UBOManager *ubo) {
-  MeshUniform *uniform = mesh_uniform(mesh);
-
-  if (uniform->probe_reflection_plane_count == 1)
-    return;
-
-  uniform->probe_reflection_plane_count = 1;
-
-  ubo_update_queue_insert(ubo, UBOType_Mesh, mesh->ubo_slot.id);
+static inline bool mesh_set_probe_reflection_plane(Mesh *mesh, uint32_t index) {
+  if (mesh->probe_reflection_plane == index)
+    return false;
+  mesh->probe_reflection_plane = index;
+  mesh_ubo_update(mesh);
+  return true;
 }
 
-static inline void
-mesh_uniform_clear_probe_reflection_plane(Mesh *mesh, UBOManager *ubo) {
+static inline bool mesh_clear_probe_reflection_plane(Mesh *mesh) {
+  return mesh_set_probe_reflection_plane(mesh, MESH_PROBE_NONE);
+}
 
-  MeshUniform *uniform = mesh_uniform(mesh);
-
-  if (uniform->probe_reflection_plane_count == 0)
-    return;
-
-  uniform->probe_reflection_plane_count = 0;
-
-  ubo_update_queue_insert(ubo, UBOType_Mesh, mesh->ubo_slot.id);
+static inline bool mesh_set_probe_reflection_probe(Mesh *mesh, uint32_t index) {
+  if (mesh->probe_reflection_probe == index)
+    return false;
+  mesh->probe_reflection_probe = index;
+  mesh_ubo_update(mesh);
+  return true;
 }
 
 #endif

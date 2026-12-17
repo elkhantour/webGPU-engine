@@ -10,6 +10,9 @@
 #include "runtime/mesh/shader/core.h"
 #include "runtime/shader/update.h"
 #include "utils/color.h"
+#include "backend/shaders/include/bind_layouts.h"
+#include "runtime/geometry/line/core.h"
+#include "runtime/material/uniform.h"
 
 void scene_debug_ray_create(SceneDebug *debug, Mesh **line) {
   *line = rem_new_mesh();
@@ -17,10 +20,14 @@ void scene_debug_ray_create(SceneDebug *debug, Mesh **line) {
                          .name = "Debug line mesh",
                      });
 
-  mesh_shader_bind_mvp(*line, MeshShader_Texture, debug->ubo);
+  //FIXME  mesh_shader_bind_mvp(*line, MeshShaderType_Texture, &debug->ubo->view);
 
-  shader_update_uniform_data(mesh_shader(*line, MeshShader_Texture), 1, 0,
-                             &(color){0.0f, 1.0f, 0.0f, 1.0f},
+  WireframeMaterialUniform uniform = {
+      .color = {0.0f, 1.0f, 0.0f, 1.0f},
+      .thickness = LINE_THICKNESS_BASE,
+  };
+  shader_update_uniform_data(mesh_shader(*line, MeshShaderType_Texture),
+                             MATERIAL_GROUP, 0, &uniform,
                              ShaderUpdateFlag_None);
 }
 

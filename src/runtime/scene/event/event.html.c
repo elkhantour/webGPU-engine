@@ -89,8 +89,7 @@ void scene_event_html_commons(Scene *scene) {
   // update camera controls
   Camera *camera = scene->active_camera;
   camera_mode_controller[camera->mode](camera);
-  ubo_update_queue_insert(scene->ubo, UBOType_Camera,
-                          camera->ubo_slot.id);
+  ubo_update_queue_insert(scene->ubo->view, ViewUBO_View, scene->view.id);
 
   // update planar reflections probes views
   for (size_t i = 0; i < scene->probes.reflection_plane.count; i++) {
@@ -101,12 +100,12 @@ void scene_event_html_commons(Scene *scene) {
     probe_reflection_plane_update_uniform(probe);
 
     // add to GPU update Queue
-    ubo_update_queue_insert(scene->ubo, UBOType_Camera,
+    ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
                             probe->ubo_camera.id);
   }
 
   // add to GPU update Queue
-  ubo_update_queue_insert(scene->ubo, UBOType_ProbeList,
+  ubo_update_queue_insert(scene->ubo->environment, EnvironmentUBO_ProbeList,
                           scene->probes.ubo_slot.id);
 }
 
@@ -116,13 +115,13 @@ void scene_event_html_update_meshes(Scene *data) {
     DELETEME ??
   // traverse the active pipelines from the render mode and
   RendererDrawMode draw_mode = renderer_draw_mode(renderer);
-  RenderPassLayout *layout = renderer.draw.layouts[draw_mode];
+  RenderPassBucket *layout = renderer.draw.layouts[draw_mode];
 
   // traverse render pass configs of the layout
   for (size_t i = 0; i < layout->count; i++) {
-    RenderPassLayoutList *draw_list = &layout->entries[i];
+    RenderPassBucketList *draw_list = &layout->entries[i];
     for (size_t j = 0; j < draw_list->count; j++) {
-      RenderPassLayout *mesh_lists = &draw_list->entries[j];
+      RenderPassBucket *mesh_lists = &draw_list->entries[j];
       // update bind views of each meshes in each rende pass pipelines
       for (size_t k = 0; k < mesh_lists->meshes->count; k++) {
 
@@ -135,7 +134,7 @@ void scene_event_html_update_meshes(Scene *data) {
         bind_index view_index = shader->pipeline->bindings.mvp.view;
 
         // generate new camera
-        CameraUniform* cam = camera_uniform(scene->active_camera);
+        ViewUniform* cam = camera_uniform(scene->active_camera);
 
         shader_update_uniform_data(shader, group_index, view_index, (void
   *)&cam);

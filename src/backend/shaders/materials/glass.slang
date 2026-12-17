@@ -22,12 +22,12 @@ public struct GlassVertexOut
     [[vk::location(3)]] public float2 vUv   : TEXCOORD0;
 };
 
-public GlassVertexOut glass_vertex(VertexIn input, Mesh mesh, Camera camera, Viewport viewport)
+public GlassVertexOut glass_vertex(VertexIn input, RenderObject obj, View view)
 {
-    float4 world = local_to_world(mesh, input.aPos);
+    float4 world = local_to_world(obj, input.aPos);
 
     GlassVertexOut output;
-    output.Position = world_to_clip(viewport, camera, world);
+    output.Position = world_to_clip(view, world);
     output.vCol  = input.aCol;
     output.vNorm = input.aNorm;
     output.vFrag = world.xyz;

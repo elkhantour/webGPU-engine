@@ -1,7 +1,7 @@
 #ifndef _SCENE_MESH_QUERY_H_
 #define _SCENE_MESH_QUERY_H_
 
-#include "backend/renderer/mesh_config.h"
+#include "backend/mesh_config.h"
 #include "runtime/scene/core.h"
 #include "utils/defines.h"
 

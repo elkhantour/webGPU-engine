@@ -61,53 +61,56 @@ void debug_view_add(DebugView *debug_view, const ViewDescriptor *view) {
   mesh_set_position(new_view, new_position);
 
   // bind model & viewport matrix
-  MeshUniform *uModel = mesh_uniform(new_view);
-  ViewportUniform uViewport = {0};
-  CameraUniform uCamera = {0};
+  // DELETEME
+  // MeshUniform *uModel = mesh_uniform(new_view);
+  // ViewportUniform uViewport = {0};
+  // CameraUniform uCamera = {0};
+  //
+  //  // create mock orthographic projection
+  //  float ortho_size = 1.5f;
+  //  float ratio = 16.0f / 9.0f;
+  //  glm_ortho(-ortho_size * ratio, ortho_size * ratio, -ortho_size,
+  //  ortho_size,
+  //            0.1f, 100.0f, uViewport.projection);
+  //
+  //  // create mock camera
+  //  glm_lookat((vec3){0.0f, 1.0f, 0.0f}, GLM_VEC3_ZERO, (vec3){0.0f, 0.0f,
+  //  -1.0f},
+  //             uCamera.view);
 
-  // create mock orthographic projection
-  float ortho_size = 1.5f;
-  float ratio = 16.0f / 9.0f;
-  glm_ortho(-ortho_size * ratio, ortho_size * ratio, -ortho_size, ortho_size,
-            0.1f, 100.0f, uViewport.projection);
-
-  // create mock camera
-  glm_lookat((vec3){0.0f, 1.0f, 0.0f}, GLM_VEC3_ZERO, (vec3){0.0f, 0.0f, -1.0f},
-             uCamera.view);
-
-  ShaderBindGroupUniformEntry entries[3] = {
-      {
-          .binding = 0,
-          .size = sizeof(MeshUniform),
-          .data = &uModel,
-          .offset = 0,
-      },
-      {
-          .binding = 1,
-          .size = sizeof(ViewportUniform),
-          .data = &uViewport,
-          .offset = 0,
-      },
-      {
-          .binding = 2,
-          .size = sizeof(CameraUniform),
-          .data = &uCamera,
-          .offset = 0,
-      },
-  };
-
-  for (size_t i = 0; i < 3; i++) {
-    ShaderBindGroupUniformEntry *entry = &entries[i];
-    shader_update_uniform_data(mesh_shader(new_view, MeshShader_Texture), 0,
-                               entry->binding, entry->data,
-                               ShaderUpdateFlag_None);
-  }
+  // ShaderBindGroupUniformEntry entries[3] = {
+  //     {
+  //         .binding = 0,
+  //         .size = sizeof(MeshUniform),
+  //         .data = &uModel,
+  //         .offset = 0,
+  //     },
+  //     {
+  //         .binding = 1,
+  //         .size = sizeof(ViewportUniform),
+  //         .data = &uViewport,
+  //         .offset = 0,
+  //     },
+  //     {
+  //         .binding = 2,
+  //         .size = sizeof(CameraUniform),
+  //         .data = &uCamera,
+  //         .offset = 0,
+  //     },
+  // };
+  //
+  //  for (size_t i = 0; i < 3; i++) {
+  //    ShaderBindGroupUniformEntry *entry = &entries[i];
+  //    shader_update_uniform_data(mesh_shader(new_view,
+  //    MeshShaderType_Texture), 0,
+  //                               entry->binding, entry->data,
+  //                               ShaderUpdateFlag_None);
+  //  }
 
   // bind texture view
-  shader_update_texture_view(mesh_shader(new_view, MeshShader_Texture), 1, 0,
-                             view->texture_view, TEXTURE_FORMAT_OFFSCREEN,
+  shader_update_texture_view(mesh_shader(new_view, MeshShaderType_Texture), 1,
+                             0, view->texture_view, TEXTURE_FORMAT_OFFSCREEN,
                              ShaderUpdateFlag_ReleasePrevious);
-
 }
 
 void debug_view_compute_position(DebugView *debug_view, vec3 result) {

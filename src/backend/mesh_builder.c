@@ -1,7 +1,10 @@
-#include "mesh_build.h"
+#include "backend/mesh_builder.h"
 #include "backend/job_system.h"
 #include "backend/renderer/core.h"
+#include "backend/shaders/include/bind_layouts.h"
 #include "backend/shadow_map/core.h"
+#include "backend/std_resources/textures.h"
+#include "backend/ubo.h"
 #include "runtime/engine/core.h"
 #include "runtime/geometry/line/core.h"
 #include "runtime/geometry/vertex/attribute.h"
@@ -12,15 +15,15 @@
 #include "runtime/mesh/topology/boundbox.h"
 #include "runtime/mesh/topology/wireframe.h"
 #include "runtime/pipeline/render.h"
+#include "runtime/scene/environment/core.h"
 #include "runtime/systems/mesh_route_system.h"
 
-// pipeline builders
+// Materials are shared and engine-owned: the builder only makes topologies,
+// plus the bindings of the legacy texture shader (mesh->shader) if any.
 static inline void build_mesh_texture(Scene *, Mesh *, ShadowMap *,
                                       const RendererMeshFlag);
-static inline void build_mesh_solid(Scene *, Mesh *);
 static inline void build_mesh_wireframe(Scene *, Mesh *, Renderer *,
                                         JobSystem *);
-static inline void build_mesh_outline(Scene *, Mesh *);
 static inline void build_mesh_boundbox(Scene *, Mesh *);
 
 /**
@@ -31,16 +34,15 @@ RendererStatus renderer_build_mesh(Renderer *renderer, Scene *scene,
                                    JobSystem *job_system, Mesh *mesh,
                                    const RendererMeshFlag flag) {
 
-  UBOManager *ubo = scene->ubo;
+  // bounds for collisions, culling and the boundbox topology
+  mesh_topology_boundbox_compute_bound(&mesh->topology.base, mesh->model,
+                                       &mesh->topology.boundbox);
 
-  // EDITORONLY
-  build_mesh_outline(scene, mesh);
   build_mesh_texture(scene, mesh, &renderer->shadow_map, flag);
 
-  // only build those for dynamic meshes
+  // only for dynamic meshes
   if ((flag & RendererMeshFlag_Fixed) == 0) {
     build_mesh_boundbox(scene, mesh);
-    build_mesh_solid(scene, mesh);
     build_mesh_wireframe(scene, mesh, renderer, job_system);
   }
 
@@ -63,14 +65,11 @@ void build_mesh_texture(Scene *scene, Mesh *mesh, ShadowMap *shadow_map,
   logger_add(LoggerFlag_MeshBuild, "Texture %s", mesh->name);
 #endif
 
-  UBOManager *ubo = scene->ubo;
+  if (mesh->material[MeshMaterial_Texture]->type != Material_Pbr)
+    return;
 
-  // compute boundbox bounds for collisions (lightweight)
-  mesh_topology_boundbox_compute_bound(&mesh->topology.base, mesh->model,
-                                       &mesh->topology.boundbox);
-
-  // bind views
-  mesh_shader_bind_mvp(mesh, MeshShader_Texture, ubo);
+  UBO *view = scene->ubo->view;
+  UBO *environment = scene->ubo->environment;
 
   /*
   TODO: For now although we use a hash based pipeline routing it is still a
@@ -82,86 +81,60 @@ void build_mesh_texture(Scene *scene, Mesh *mesh, ShadowMap *shadow_map,
   pipeline configuration flags as to determine if we need to bind lights,
   shadow maps or reflections relative resources.
  */
+
+  WGPUTextureView skybox = std_texture_view(TextureViewType_FloatCube);
+  WGPUTextureView reflection_plane =
+      std_texture_view(TextureViewType_Float2DArray);
+  WGPUTextureView reflection_probe =
+      std_texture_view(TextureViewType_FloatCubeArray);
+  WGPUTextureView shadow_map_point =
+      std_texture_view(TextureViewType_FloatCubeArray);
+  WGPUTextureView shadow_map_directional =
+      std_texture_view(TextureViewType_Float2DArray);
+
   if (RendererMeshFlag_Reflection & flags) {
 
-    mesh_shader_bind_mvp(mesh, MeshShader_Reflection, ubo);
+    // mesh_shader_texture_update_environment(
+    //     mesh, scene->environment.skybox.view,
+    //     (SceneEnvironmentUniform *)scene->environment.ubo_slot.uniform,
+    //     environment);
 
-    mesh_shader_texture_update_environment(
-        mesh, scene->environment.skybox.view,
-        (SceneEnvironmentUniform *)scene->environment.ubo_slot.uniform, ubo);
+    // mesh_shader_texture_update_probes(
+    //     mesh, scene->probes.reflection_plane.pass.color.attachment.view,
+    //     scene->probes.reflection_probe.pass.color.attachment.view,
+    //     environment);
 
-    mesh_shader_texture_update_probes(
-        mesh, scene->probes.reflection_plane.pass.color.attachment.view,
-        scene->probes.reflection_probe.pass.color.attachment.view, ubo);
-  } 
+    skybox = scene->environment.skybox.view;
+    // TODO make a method for attachvement view getter
+    reflection_plane =
+        scene->probes.reflection_plane.pass.color.attachment.view;
+    reflection_probe =
+        scene->probes.reflection_probe.pass.color.attachment.view;
+  }
+
   if (RendererMeshFlag_Lit & flags) {
 
-    mesh_shader_texture_update_lights(mesh, MeshShader_Texture, ubo);
-    mesh_shader_texture_update_lights(mesh, MeshShader_Reflection, ubo);
+    mesh_shader_texture_update_lights(mesh, MeshShaderType_Texture,
+                                      environment);
   }
 
   if (RendererMeshFlag_Shadow & flags) {
 
 #ifdef RENDER_SHADOW_AS_COLOR
-    WGPUTextureView point_view =
+    shadow_map_point =
         shadow_map_color_view(shadow_map, ShadowMapLightType_Point);
-    WGPUTextureView dir_view =
+    shadow_map_directional =
         shadow_map_color_view(shadow_map, ShadowMapLightType_Directional);
 #else
     WGPUTextureView point_view =
         shadow_map_depth_view(shadow_map, ShadowMapLightType_Point);
-    WGPUTextureView dir_view =
-        shadow_map_depth_view(shadow_map, ShadowMapLightType_Directional);
+
+    shadow_map_depth_view(shadow_map, ShadowMapLightType_Directional);
 #endif
 
-    mesh_shader_texture_update_shadow_maps(mesh, point_view, dir_view);
-
-    // create mesh shadow shader
-    mesh_shader_create_standard(mesh, MeshShader_Shadow);
-
-    mesh_shader_bind_mp(mesh, MeshShader_Shadow, ubo, UBOType_ViewProjection);
+    // DELETEME mesh_shader_texture_update_shadow_maps(mesh, point_view,
+    // dir_view); the shadow pass draws it by flag (RendererMeshFlag_Shadow)
   }
-}
-
-/**
-   Build meshes Solid shader in each scene list
-   Establish pipeline from previously set bind groups
- */
-void build_mesh_solid(Scene *scene, Mesh *mesh) {
-
-#ifdef VERBOSE_BUILDING_PHASE
-  logger_add(LoggerFlag_MeshBuild, "Solid %s", mesh->name);
-#endif
-
-  // compute boundbox bounds for collisions (lightweight)
-  mesh_topology_boundbox_compute_bound(&mesh->topology.base, mesh->model,
-                                       &mesh->topology.boundbox);
-
-  // create meshes' solid shader
-  mesh_shader_create_standard(mesh, MeshShader_Solid);
-
-  // bind views
-  mesh_shader_bind_mvp(mesh, MeshShader_Solid, scene->ubo);
-}
-
-/**
-   Build meshes Solid shader in each scene list
-   Establish pipeline from previously set bind groups
- */
-void build_mesh_outline(Scene *scene, Mesh *mesh) {
-
-#ifdef VERBOSE_BUILDING_PHASE
-  logger_add(LoggerFlag_MeshBuild, "Outline %s", mesh->name);
-#endif
-
-  // create meshes' solid shader
-  if (mesh_shader_create_standard(mesh, MeshShader_Outline) ==
-      MeshStatus_Success)
-    mesh_shader_bind_mvp(mesh, MeshShader_Outline, scene->ubo);
-
-  if (mesh_shader_create_standard(mesh, MeshShader_Stencil) ==
-      MeshStatus_Success)
-    mesh_shader_bind_mvp(mesh, MeshShader_Stencil, scene->ubo);
 }
 
 typedef struct {
@@ -207,17 +180,6 @@ static void wireframe_worker_done(void *data) {
   vertex_attribute_free_data(topo.attribute);
   vertex_index_free_data(topo.index);
 
-  if (mesh_shader_create_standard(mesh, MeshShader_Wireframe) ==
-      MeshStatus_Success) {
-    float line_thickness = LINE_THICKNESS_BASE;
-    Shader *sh = mesh_shader(mesh, MeshShader_Wireframe);
-    shader_update_uniform_data(sh, 1, 1, &line_thickness,
-                               ShaderUpdateFlag_None);
-    shader_update_uniform_data(sh, 1, 0, &(color){0, 0, 0, 1},
-                               ShaderUpdateFlag_None);
-    mesh_shader_bind_mvp(mesh, MeshShader_Wireframe, job->scene->ubo);
-  }
-
   // refresh mesh in render pass cause we updated it's vertex/index buffer
   mesh_route_system_refresh_mesh(renderer, mesh);
 
@@ -237,10 +199,6 @@ void build_mesh_wireframe(Scene *scene, Mesh *mesh, Renderer *renderer,
 #ifdef VERBOSE_BUILDING_PHASE
   logger_add(LoggerFlag_MeshBuild, "Wireframe %s", mesh->name);
 #endif
-
-  // compute boundbox bounds for collisions (lightweight)
-  mesh_topology_boundbox_compute_bound(&mesh->topology.base, mesh->model,
-                                       &mesh->topology.boundbox);
 
   // create wireframe topology
   MeshTopology src_topo = mesh_topology_base_vertex(&mesh->topology.base);
@@ -269,9 +227,8 @@ void build_mesh_wireframe(Scene *scene, Mesh *mesh, Renderer *renderer,
   job->src = mesh_topology_base_vertex(&mesh->topology.base);
   job->mesh_generation = 0; // TODO: remove it?
 
-  // DEBUG
-  // job_system_submit(job_system, wireframe_group, wireframe_worker_start,
-  //                  wireframe_worker_done, job);
+  job_system_submit(job_system, wireframe_group, wireframe_worker_start,
+                    wireframe_worker_done, job);
 }
 
 /**
@@ -287,20 +244,4 @@ void build_mesh_boundbox(Scene *scene, Mesh *mesh) {
   // create full boundbox topology
   MeshTopologyBoundbox *dest_topo = &mesh->topology.boundbox;
   mesh_topology_boundbox_create(&mesh->topology.base, mesh->model, dest_topo);
-
-  // create meshes' wireframe shader
-  if (mesh_shader_create_standard(mesh, MeshShader_Wireframe) ==
-      MeshStatus_Success) {
-
-    float line_thickness = LINE_THICKNESS_BASE;
-    shader_update_uniform_data(mesh_shader(mesh, MeshShader_Wireframe), 1, 1,
-                               (void *)&line_thickness, ShaderUpdateFlag_None);
-
-    // set wireframe random color
-    shader_update_uniform_data(mesh_shader(mesh, MeshShader_Wireframe), 1, 0,
-                               &(color){0.0f, 0.0f, 0.0f, 1.0f},
-                               ShaderUpdateFlag_None);
-
-    mesh_shader_bind_mvp(mesh, MeshShader_Wireframe, scene->ubo);
-  }
 }

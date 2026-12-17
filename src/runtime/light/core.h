@@ -8,6 +8,7 @@
 #include "backend/registry.h"
 #include "backend/ubo.h"
 #include "utils/name.h"
+#include "runtime/view/uniform.h"
 #include "utils/projection.h"
 #include "webgpu/webgpu.h"
 
@@ -94,7 +95,7 @@ typedef struct {
   float near;
   float far;
   Projection views;
-  UBOSlot ubo_projection[LIGHT_POINT_VIEWS];
+  UBOSlot ubo_projection[LIGHT_POINT_VIEWS]; // View entries (shadow)
   LightListSlot ubo_uniform;
 } PointLight;
 
@@ -244,28 +245,42 @@ LIGHT_TYPES(_)
 #undef _
 
 // === Matrix Updates ===
+/*
+  Shadow views: each light view is a View entry (EngineUBO.view). The shadow
+  pass only reads view_projection; position / near / far are there for
+  shaders that need the light origin (point light linear depth).
+*/
+static inline void light_view_write(UBOSlot *slot, mat4 view_projection,
+                                    const vec3 position, float near,
+                                    float far) {
+  ViewUniform *uniform = (ViewUniform *)slot->uniform;
+  if (!uniform)
+    return;
+
+  glm_mat4_copy(view_projection, uniform->view_projection);
+  glm_vec4((float *)position, 1.0f, uniform->position);
+  uniform->near_clip = near;
+  uniform->far_clip = far;
+}
+
 static inline void point_light_projection_update(PointLight *light) {
-  // update light projection attribute
   projection_point(&light->views, light->position, light->near, light->far);
 
-  // transfert attribute to UBO slot
-  projection_update_ubo_slot(light->ubo_projection, &light->views);
+  for (uint8_t v = 0; v < light->views.count; v++)
+    light_view_write(&light->ubo_projection[v], light->views.combined[v],
+                     light->position, light->near, light->far);
 }
 
 static inline void spot_light_projection_update(SpotLight *light) {
-  // update light projection attribute
   projection_spot(&light->views, light->position, light->target, light->angle);
-
-  // transfert attribute to UBO slot
-  projection_update_ubo_slot(&light->ubo_projection, &light->views);
+  light_view_write(&light->ubo_projection, light->views.combined[0],
+                   light->position, 0.0f, 0.0f);
 }
 
 static inline void sun_light_projection_update(SunLight *light) {
-  // update light projection attribute
   projection_sun(&light->views, light->position, light->size);
-
-  // transfert attribute to UBO slot
-  projection_update_ubo_slot(&light->ubo_projection, &light->views);
+  light_view_write(&light->ubo_projection, light->views.combined[0],
+                   light->position, 0.0f, 0.0f);
 }
 
 #endif

@@ -54,7 +54,7 @@ void sem_sun_light_create_common(SceneEditorMeshList *list, SunLight *light,
   // create icon mesh
   sem_create_billboard(icon->mesh,
                        &(SEMCreateBillboardDescriptor){
-                           .view = theme_icon_atlas(&g_theme),
+                           .material = desc->icon_material,
                            .position = &light->position,
                            .scale = &SEM_BILLBOARD_SCALE,
                            .uv0 = {icon_uv->uv0[0], icon_uv->uv0[1]},

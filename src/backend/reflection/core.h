@@ -16,7 +16,7 @@ typedef struct {
   const size_t layer_count;
   const WGPUTextureViewDimension view_dimension;
   const TextureResolution resolution;
-  const RenderPassLayoutListDescriptor *draw_list;
+  const RenderPassBucketListDescriptor *draw_list;
   const RenderPipelineMultisampleCount multisample;
 } RendererProbeReflectionDescriptor;
 

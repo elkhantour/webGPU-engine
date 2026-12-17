@@ -1,11 +1,10 @@
 #include "mesh_route_system.h"
-#include "backend/renderer/core.h"
-#include "backend/renderer/mesh_config.h"
+#include "backend/mesh_config.h"
 #include "backend/render_pass/core.h"
-#include "backend/shadow_map/core.h"
+#include "backend/renderer/core.h"
 #include "backend/shaders/core.h"
+#include "backend/shadow_map/core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/draw.h"
 #include "runtime/scene/mesh_cache.h"
 #include "runtime/systems/scene_system.h"
 #include <stdbool.h>
@@ -17,9 +16,9 @@
      mesh_set_flags(Hidden) -> scene cache refresh -> route -> update counts
 
    Routing is stateless: for every draw mode / pass (pass index == layer bit) /
-   layout it asks "should this mesh be in this layout?" and patches the
-   layout's drawn_meshes to match. Flags predominate: a Hidden mesh is accepted
-   by no layout, whatever its draw mode, layer or pipeline.
+   bucket it asks "should this mesh be in this bucket?" and patches the
+   bucket's drawn_meshes to match. Flags predominate: a Hidden mesh is accepted
+   by no bucket, whatever its draw mode, layer or pipeline.
 
  */
 
@@ -50,8 +49,8 @@ static void disable_in_light_reflection(Scene *scene, Renderer *renderer,
 // ---------------------------------------------------------------------------
 
 /**
-   Patch every layout so it contains the mesh if and only if it accepts it.
-   With remove_all, the mesh is taken out of every layout regardless.
+   Patch every bucket so it contains the mesh if and only if it accepts it.
+   With remove_all, the mesh is taken out of every bucket regardless.
  */
 static void route_mesh(Renderer *renderer, Mesh *mesh, const bool remove_all) {
 
@@ -64,9 +63,9 @@ static void route_mesh(Renderer *renderer, Mesh *mesh, const bool remove_all) {
     for (size_t layer = 0; layer < pass_list->count; layer++) {
       RenderPass *pass = &pass_list->layers[layer];
 
-      for (size_t k = 0; k < pass->layouts.count; k++) {
-        RenderPassLayout *layout = &pass->layouts.entries[k];
-        bool toggled = render_pass_layout_toggle_mesh(layout, mesh, draw_mode,
+      for (size_t k = 0; k < pass->buckets.count; k++) {
+        RenderPassBucket *bucket = &pass->buckets.entries[k];
+        bool toggled = render_pass_bucket_toggle_mesh(bucket, mesh, draw_mode,
                                                       layer, remove_all);
       }
     }
@@ -136,45 +135,23 @@ void mesh_route_system_update_mesh_ref_list(Scene *scene, Renderer *renderer,
    mesh vertex/index buffers or its shader were recreated (so the packet copies
    are stale). Draw order is kept, unlike a remove + add.
 
-   Only touches layouts that already contain the mesh: it neither adds nor
+   Only touches buckets that already contain the mesh: it neither adds nor
    removes (see route_mesh for that).
  */
 void mesh_route_system_refresh_mesh(Renderer *renderer, Mesh *mesh) {
 
   for (size_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
 
-    RenderPassList *pass_list =
-        renderer_mesh_pass_list(renderer, (RendererDrawMode)(1 << mode));
+    const RendererDrawMode mode_bit = (RendererDrawMode)(1 << mode);
+    RenderPassList *pass_list = renderer_mesh_pass_list(renderer, mode_bit);
 
     for (size_t layer = 0; layer < pass_list->count; layer++) {
 
       RenderPass *pass = &pass_list->layers[layer];
 
-      for (size_t k = 0; k < pass->layouts.count; k++) {
-        RenderPassLayout *layout = &pass->layouts.entries[k];
-
-        // cheap rejection first: no packet can exist here for this mesh
-        if (!render_pass_layout_accepts(mesh, layout, mode, layer))
-          continue;
-
-        size_t index;
-        MeshDrawPacket *pack = mesh_draw_packet_list_find_mesh(
-            &layout->drawn_meshes, mesh, &index);
-
-        if (!pack)
-          continue;
-
-        Shader *shader = mesh_shader(mesh, layout->shader);
-
-        // the mesh lost the shader this layout needs: it can't be drawn here
-        if (!shader) {
-          mesh_draw_packet_list_remove_at_index(&layout->drawn_meshes, index);
-          continue;
-        }
-
-        mesh_create_draw_packet(layout->topology_callback(mesh), shader, mesh,
-                                pack);
-      }
+      for (size_t k = 0; k < pass->buckets.count; k++)
+        render_pass_bucket_refresh_mesh(&pass->buckets.entries[k], mesh,
+                                        mode_bit, (RendererLayer)layer);
     }
   }
 }

@@ -32,8 +32,8 @@ static const WGPUDepthStencilState outline_stencil = {
 static const RenderPipelineStateObject layout_outline = {
     .label = "Pipeline Bind Groups - Outline",
     .shader_path = PATH_SHADER("outline/outline.wgsl"),
-    .bind_groups_count = 1,
-    .bind_groups = {&mvp_layout},
+    .bind_groups_count = 2,
+    .bind_groups = {&mvp_layout, &instance_layout},
     .bindings = {.mvp = &mvp_binding},
     .pipeline_attributes =
         {

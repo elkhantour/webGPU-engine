@@ -6,7 +6,7 @@
 
 #include "./uniform.h"
 #include "backend/registry.h"
-#include "backend/ubo.h"
+#include "backend/resource_manager.h"
 #include "math.h"
 #include "utils/matrix.h"
 
@@ -41,7 +41,7 @@ void camera_reset(Camera *c) {
     vec3 right = {0.0f, 0.0f, 0.0f};
     glm_vec3_copy(right, c->right);
 
-    c->ubo_slot.uniform = NULL;
+    c->uniform = NULL;
   }
 }
 

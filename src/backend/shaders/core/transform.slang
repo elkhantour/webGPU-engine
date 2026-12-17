@@ -36,18 +36,32 @@ public float4x4 remove_translation(float4x4 view)
     return m;
 }
 
-public float4 local_to_world(Mesh mesh, float3 p)
+public float4 local_to_world(RenderObject obj, float3 p)
 {
-    return mul(mesh.model, float4(p, 1.0));
+    return mul(obj.world_transform, float4(p, 1.0));
 }
 
-public float4 world_to_clip(Viewport viewport, Camera camera, float4 world)
+// Object origin in world space (translation of the world transform).
+public float4 object_position(RenderObject obj)
 {
-    return mul(viewport.projection, mul(camera.view, world));
+    return float4(mat_column3(obj.world_transform, 3), 1.0);
+}
+
+// Local -> world for directions. Upper 3x3 of the world transform: correct
+// for rotation + uniform scale (re-normalize after). Non-uniform scale would
+// need the inverse-transpose, which RenderObject does not carry.
+public float3 local_to_world_dir(RenderObject obj, float3 d)
+{
+    return mul((float3x3)obj.world_transform, d);
+}
+
+public float4 world_to_clip(View view, float4 world)
+{
+    return mul(view.view_projection, world);
 }
 
 // Standard path: local -> world -> clip
-public float4 local_to_clip(Viewport viewport, Camera camera, Mesh mesh, float3 p)
+public float4 local_to_clip(View view, RenderObject obj, float3 p)
 {
-    return world_to_clip(viewport, camera, local_to_world(mesh, p));
+    return world_to_clip(view, local_to_world(obj, p));
 }

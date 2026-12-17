@@ -96,7 +96,6 @@ void gizmo_set_position(Gizmo *gizmo, vec3 position) {
   for (size_t i = 0; i < gizmo->handles[gizmo->mode].count; i++) {
     Mesh *mesh = gizmo->handles[gizmo->mode].entries[i];
     mesh_set_position(mesh, position);
-    mesh_uniform_update(mesh);
   }
 }
 
@@ -105,7 +104,6 @@ void gizmo_set_rotation_add(Gizmo *gizmo, vec3 value, const Axis axis) {
   for (size_t i = 0; i < gizmo->handles[gizmo->mode].count; i++) {
     Mesh *mesh = gizmo->handles[gizmo->mode].entries[i];
     mesh_set_rotation_axis_add(mesh, value, axis);
-    mesh_uniform_update(mesh);
   }
 }
 

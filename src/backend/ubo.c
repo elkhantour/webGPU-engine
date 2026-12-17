@@ -7,107 +7,114 @@
 #include "backend/logger.h"
 #include "backend/registry.h"
 #include "backend/resource_manager.h"
-#include "runtime/camera/core.h"
-#include "runtime/light/list.h"
-#include "runtime/light/uniform.h"
-#include "runtime/mesh/core.h"
-#include "runtime/probe/core.h"
-#include "runtime/probe/reflection/plane.h"
-#include "runtime/probe/reflection/probe.h"
-#include "runtime/scene/environment/core.h"
 #include "runtime/shader/utils.h"
-#include "runtime/viewport/core.h"
 #include "utils/dyli.h"
-#include "utils/projection.h"
 #include "utils/stli.h"
 #include "webgpu/webgpu.h"
 
-static const struct {
-  const size_t size;
-  const size_t capacity;
-  const char *label;
-} ubo_type[UBO_TYPE_COUNT] = {
-#define _(Name, Uniform, Capacity)                                             \
-  [UBOType_##Name] = {                                                         \
-      .size = sizeof(Uniform),                                                 \
-      .capacity = Capacity,                                                    \
-      .label = #Name,                                                          \
-  },
-    UBO_LIST(_)
-#undef _
-};
+/* ===================================================================== */
+/* === LIFECYCLE ======================================================= */
+/* ===================================================================== */
 
-void ubo_init(UBOManager *manager) {
+void ubo_init(UBO *manager, const UBODescriptor *desc) {
 
-  logger_add(LoggerFlag_Process, "Initializing UBO Manager");
+  logger_add(LoggerFlag_Process, "Initializing UBO Manager '%s'",
+             desc->label ? desc->label : "?");
 
   manager->id = reg_register(manager, RegEntryType_Ubo);
+  manager->label = desc->label;
+  manager->count = desc->count;
+  manager->buffers = calloc(desc->count, sizeof(UBOBuffer));
 
+  if (!manager->buffers) {
+    logger_add(LoggerFlag_Error, "UBO Manager '%s': buffer alloc failed.",
+               desc->label);
+    manager->count = 0;
+    return;
+  }
+
+  // Uniform: each slot is bound at its own offset, which WebGPU wants
+  //          256-aligned -> slots padded to 256 (the struct keeps its size).
+  // Storage: indexed array -> entries only need 16-byte alignment.
   static const uint16_t ALIGNMENT = 16;
-  static const uint16_t MIN_SIZE = 256;
+  static const uint16_t OFFSET_ALIGNMENT = 256;
 
-  for (UBOType i = 0; i < UBO_TYPE_COUNT; i++) {
+  for (ubo_type_t i = 0; i < desc->count; i++) {
 
-    if (ubo_type[i].size % ALIGNMENT != 0)
+    const UBOBufferDescriptor *d = &desc->entries[i];
+
+    if (d->size % ALIGNMENT != 0)
       logger_add(LoggerFlag_Warning,
-                 "Attempting to set a UBO buffer (%d) not aligned with %hu "
-                 "bytes (%lu). UBO Buffers require 256 alignment.",
-                 i, ALIGNMENT, ubo_type[i].size);
+                 "UBO list '%s': entry size %lu is not %hu-byte aligned.",
+                 d->label, d->size, ALIGNMENT);
 
-    if (ubo_type[i].size < MIN_SIZE)
-      logger_add(
-          LoggerFlag_Warning,
-          "Attempting to set a buffer (%d) not with a type size inferior to %hu"
-          "bytes (%lu).",
-          i, MIN_SIZE, ubo_type[i].size);
+    const size_t stride = d->usage == UBOUsage_Uniform
+                              ? (d->size + OFFSET_ALIGNMENT - 1) /
+                                    OFFSET_ALIGNMENT * OFFSET_ALIGNMENT
+                              : d->size;
 
     UBOBuffer *buffer = &manager->buffers[i];
+    buffer->usage = d->usage;
+    buffer->entry_size = d->size;
 
-    FRLI_CREATE(&buffer->data, ubo_type[i].capacity, ubo_type[i].size,
-                ubo_type[i].label);
+    FRLI_CREATE(&buffer->data, d->capacity, stride, d->label);
+    STLI_CREATE(&buffer->update_queue, sizeof(ubo_type_t), "UBO Update Queue");
 
-    buffer->update_queue.capacity = UBO_UPDATE_QUEUE_CAPACITY;
     buffer->handle = rem_new_buffer(&(WGPUBufferDescriptor){
-        .size = ubo_type[i].size * ubo_type[i].capacity,
+        .size = stride * d->capacity,
         .mappedAtCreation = false,
-        .usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform,
-        .label = ubo_type[i].label,
+        .usage = WGPUBufferUsage_CopyDst |
+                 (d->usage == UBOUsage_Storage ? WGPUBufferUsage_Storage
+                                               : WGPUBufferUsage_Uniform),
+        .label = d->label,
     });
   }
 }
 
-void ubo_destroy(UBOManager *manager) {}
-
-UBOStatus ubo_update_entry(UBOManager *m, UBOType type, const UBOSlot *slot) {
-  UBOBuffer *buffer = &m->buffers[type];
-  switch (FRLI_UPDATE_AT(&buffer->data, slot->id, slot->uniform)) {
-  case FreeListStatus_Success:
-    return UBOStatus_Success;
-  case FreeListStatus_OutOfBound:
-    return UBOStatus_OutOfBound;
-  default:
-    return UBOStatus_UndefError;
+void ubo_destroy(UBO *manager) {
+  for (size_t i = 0; i < manager->count; i++) {
+    UBOBuffer *buffer = &manager->buffers[i];
+    if (buffer->handle)
+      rem_destroy_buffer(&buffer->handle);
+    // TODO: free buffer->data (free list storage) with your FRLI destroy
   }
+
+  free(manager->buffers);
+  manager->buffers = NULL;
+  manager->count = 0;
+}
+
+/* copies entry_size bytes (not the padded stride: the source is the struct) */
+UBOStatus ubo_update_entry(UBO *m, ubo_type_t type, const UBOSlot *slot) {
+  UBOBuffer *buffer = &m->buffers[type];
+  if (slot->id >= buffer->data.capacity || !buffer->data.used[slot->id])
+    return UBOStatus_OutOfBound;
+
+  void *dst =
+      (uint8_t *)buffer->data.entries + slot->id * buffer->data.type_size;
+  if (dst != slot->uniform) // slot may already point at its own entry
+    memcpy(dst, slot->uniform, buffer->entry_size);
+  return UBOStatus_Success;
 }
 
 /**
    Transfer the slot data into the UBO buffer and update the slot id.
  */
 
-UBOStatus ubo_insert_entry(UBOManager *m, UBOType type, UBOSlot *slot) {
+UBOStatus ubo_insert_entry(UBO *m, ubo_type_t type, UBOSlot *slot) {
   UBOBuffer *buffer = &m->buffers[type];
   size_t id;
   void *dst =
       FRLI_NEW_ENTRY(&buffer->data, &id); // claims a free slot, sets used/count
   if (!dst)
     return UBOStatus_OutOfBound;
-  memcpy(dst, slot->uniform, buffer->data.type_size);
+  memcpy(dst, slot->uniform, buffer->entry_size);
   slot->id = id;
   slot->uniform = dst;
   return ubo_upload_entry(m, type, slot);
 }
 
-UBOStatus ubo_upload_entry(UBOManager *manager, const UBOType type,
+UBOStatus ubo_upload_entry(UBO *manager, const ubo_type_t type,
                            const UBOSlot *slot) {
 
   // update ubo buffer at index
@@ -120,18 +127,35 @@ UBOStatus ubo_upload_entry(UBOManager *manager, const UBOType type,
   return UBOStatus_Success;
 }
 
-void ubo_upload(UBOManager *manager, const UBOType type) {
+void ubo_upload(UBO *manager, const ubo_type_t type) {
 
   UBOBuffer *ubo = &manager->buffers[type];
   rem_write_buffer(ubo->handle, 0, ubo->data.entries,
                    ubo->data.type_size * ubo->data.capacity, REMWriteFlag_None);
 }
 
-WGPUBuffer ubo_buffer_handle(UBOManager *manager, const UBOType type) {
+WGPUBuffer ubo_buffer_handle(UBO *manager, const ubo_type_t type) {
   return manager->buffers[type].handle;
 }
 
-UBOSlot ubo_new_entry(UBOManager *manager, const UBOType type) {
+UBOUsage ubo_usage(const UBO *manager, const ubo_type_t type) {
+  return manager->buffers[type].usage;
+}
+
+size_t ubo_entry_size(const UBO *manager, const ubo_type_t type) {
+  return manager->buffers[type].entry_size;
+}
+
+size_t ubo_stride(const UBO *manager, const ubo_type_t type) {
+  return manager->buffers[type].data.type_size;
+}
+
+size_t ubo_buffer_size(const UBO *manager, const ubo_type_t type) {
+  const UBOBuffer *b = &manager->buffers[type];
+  return b->data.type_size * b->data.capacity;
+}
+
+UBOSlot ubo_new_entry(UBO *manager, const ubo_type_t type) {
   UBOBuffer *ubo = &manager->buffers[type];
 
   size_t id;
@@ -140,22 +164,22 @@ UBOSlot ubo_new_entry(UBOManager *manager, const UBOType type) {
   return (UBOSlot){.uniform = new_entry, .id = id};
 }
 
-FreeListStatus ubo_remove_entry(UBOManager *manager, const UBOType type,
+FreeListStatus ubo_remove_entry(UBO *manager, const ubo_type_t type,
                                 ubo_id_t index) {
   UBOBuffer *ubo = &manager->buffers[type];
   return FRLI_REMOVE_AT(&ubo->data, index);
 }
 
-size_t ubo_count(UBOManager *ubo, const UBOType type) {
+size_t ubo_count(UBO *ubo, const ubo_type_t type) {
   return ubo->buffers[type].data.count;
 }
 
-void *ubo_entry(UBOManager *ubo, const UBOType type, ubo_id_t index) {
+void *ubo_entry(UBO *ubo, const ubo_type_t type, ubo_id_t index) {
   return (void *)((uint8_t *)ubo->buffers[type].data.entries +
                   index * ubo->buffers[type].data.type_size);
 }
 
-size_t ubo_find_index(UBOManager *manager, const UBOType type, void *data) {
+size_t ubo_find_index(UBO *manager, const ubo_type_t type, void *data) {
   for (size_t i = 0; i < ubo_count(manager, type); i++)
     if (ubo_entry(manager, type, i) == data)
       return i;
@@ -169,17 +193,50 @@ size_t ubo_find_index(UBOManager *manager, const UBOType type, void *data) {
    corresponding index.
    Using a queue prevent having "bool" last minutes flags.
  */
-StaticListStatus ubo_update_queue_insert(UBOManager *manager,
-                                         const UBOType type,
+StaticListStatus ubo_update_queue_insert(UBO *manager, const ubo_type_t type,
                                          const ubo_id_t id) {
-  UBOBufferUpdateQueue *queue = &manager->buffers[type].update_queue;
-  return STLI_INSERT(queue, (void *)&id);
+  UBOBuffer *buffer = &manager->buffers[type];
+  if (buffer->overflow)
+    return StaticListStatus_Success;
+
+  // full (e.g. many meshes moved this frame): fall back to a whole upload
+  if (buffer->update_queue.count >= UBO_UPDATE_QUEUE_CAPACITY) {
+    buffer->overflow = true;
+    return StaticListStatus_Success;
+  }
+
+  return STLI_INSERT(&buffer->update_queue, (void *)&id);
 }
 
-StaticListStatus ubo_update_queue_shift(UBOManager *manager,
-                                        const UBOType type) {
+StaticListStatus ubo_update_queue_shift(UBO *manager, const ubo_type_t type) {
   UBOBufferUpdateQueue *queue = &manager->buffers[type].update_queue;
   return STLI_SHIFT(queue);
+}
+
+WGPUBindGroup
+ubo_create_bindgroup(UBO *m, ubo_type_t type,
+                     const WGPUBindGroupLayoutDescriptor *layout_desc,
+                     uint32_t binding) {
+
+  WGPUBindGroupLayout layout =
+      wgpuDeviceCreateBindGroupLayout(context_device(), layout_desc);
+
+  WGPUBindGroup bindgroup = wgpuDeviceCreateBindGroup(
+      context_device(), &(WGPUBindGroupDescriptor){
+                            .label = m->buffers[type].data.label,
+                            .layout = layout,
+                            .entryCount = 1,
+                            .entries =
+                                &(WGPUBindGroupEntry){
+                                    .binding = binding,
+                                    .buffer = m->buffers[type].handle,
+                                    .offset = 0,
+                                    .size = m->buffers[type].entry_size,
+                                },
+                        });
+
+  wgpuBindGroupLayoutRelease(layout);
+  return bindgroup;
 }
 
 /*
@@ -187,12 +244,10 @@ StaticListStatus ubo_update_queue_shift(UBOManager *manager,
    ▐▌  █▐▌ ▐▌▐▌ ▐▌▐▌ ▐▌
    ▐▌  █▐▛▀▚▖▐▛▀▜▌▐▌ ▐▌
    ▐▙▄▄▀▐▌ ▐▌▐▌ ▐▌▐▙█▟▌
-                       
+
  */
 
-/* Single source of truth for the byte distance between two slots.
-   If you move to dynamic offsets, return the 256-aligned stride here
-   (and make the CPU array use the same one). */
+/* Byte distance between two slots (256-padded for Uniform lists). */
 static inline size_t buffer_stride(const UBOBuffer *ubo) {
   return ubo->data.type_size;
 }
@@ -245,7 +300,7 @@ static size_t buffer_dedup(UBOBuffer *ubo) {
    Skips freed or out-of-range slots. Returns the number of runs written
    to `out` (never more than out_cap). */
 static size_t buffer_compact(const UBOBuffer *ubo, UBORun *out,
-                                 size_t out_cap) {
+                             size_t out_cap) {
   const UBOBufferUpdateQueue *q = &ubo->update_queue;
   size_t runs = 0;
   size_t i = 0;
@@ -273,12 +328,20 @@ static size_t buffer_compact(const UBOBuffer *ubo, UBORun *out,
   return runs;
 }
 
-
 /*
  1. Fist we deduplicate ids in the queue
- 2. We group 
+ 2. We group
  */
 static void ubo_buffer_flush(UBOBuffer *ubo) {
+  if (ubo->overflow) {
+    rem_write_buffer(ubo->handle, 0, ubo->data.entries,
+                     ubo->data.type_size * ubo->data.capacity,
+                     REMWriteFlag_None);
+    ubo->overflow = false;
+    ubo->update_queue.count = 0;
+    return;
+  }
+
   if (ubo->update_queue.count == 0)
     return;
 
@@ -289,14 +352,14 @@ static void ubo_buffer_flush(UBOBuffer *ubo) {
 
   for (size_t r = 0; r < n; r++)
     rem_write_buffer(ubo->handle, runs[r].offset,
-                     (uint8_t *)ubo->data.entries + runs[r].offset, runs[r].size,
-                     REMWriteFlag_None);
+                     (uint8_t *)ubo->data.entries + runs[r].offset,
+                     runs[r].size, REMWriteFlag_None);
 
   ubo->update_queue.count = 0;
 }
 
 void ubo_draw_callback(void *data) {
-  UBOManager *m = (UBOManager *)data;
-  for (UBOType t = 0; t < UBO_TYPE_COUNT; t++)
+  UBO *m = (UBO *)data;
+  for (size_t t = 0; t < m->count; t++)
     ubo_buffer_flush(&m->buffers[t]);
 }

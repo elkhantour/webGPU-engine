@@ -12,7 +12,6 @@
 EXTERN_C_BEGIN
 
 void scene_system_set_draw_mode(Scene *, Renderer *, const RendererDrawMode);
-Mesh *scene_system_create_grid(Scene *, Renderer *);
 
 static inline void scene_system_set_post_fx_bloom(Scene *scene, Renderer *rd,
                                                   const BloomUniform bloom) {
@@ -53,16 +52,17 @@ static inline void scene_system_update_vertex_count(Scene *scene,
 
   float denom = 1.0f / 3;
 
-  for (size_t i = 0; i < active_list->count; i++)
-    for (size_t j = 0; j < active_list->layers[i].layouts.count; j++)
-      for (size_t k = 0;
-           k < active_list->layers[i].layouts.entries[j].drawn_meshes.count;
-           k++)
-        count += active_list->layers[i]
-                     .layouts.entries[j]
-                     .drawn_meshes.entries[k]
-                     .count *
-                 denom;
+  // FIXME
+  // for (size_t i = 0; i < active_list->count; i++)
+  //   for (size_t j = 0; j < active_list->layers[i].buckets.count; j++)
+  //     for (size_t k = 0;
+  //          k < active_list->layers[i].buckets.entries[j].drawn_meshes.count;
+  //          k++)
+  //       count += active_list->layers[i]
+  //                    .buckets.entries[j]
+  //                    .drawn_meshes.entries[k]
+  //                   .count *
+  //               denom;
 
   scene_stat_update_vertex_count(scene, count);
 }
@@ -110,9 +110,10 @@ static inline void scene_system_update_draw_call_count(Scene *scene,
   int count = 0;
   RenderPassList *active_list = renderer_mesh_pass_list(rd, rd->draw_mode);
 
-  for (size_t i = 0; i < active_list->count; i++)
-    for (size_t j = 0; j < active_list->layers[i].layouts.count; j++)
-      count += active_list->layers[i].layouts.entries[j].drawn_meshes.count;
+  // FIXME
+  // for (size_t i = 0; i < active_list->count; i++)
+  //   for (size_t j = 0; j < active_list->layers[i].buckets.count; j++)
+  //     count += active_list->layers[i].buckets.entries[j].drawn_meshes.count;
 
   scene_stat_update_draw_call_count(scene, count);
 }

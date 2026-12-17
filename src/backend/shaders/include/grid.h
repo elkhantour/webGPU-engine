@@ -13,8 +13,8 @@
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor grid_bind_group = {
-    // Group 1 (Grid Data)
-    .label = "Group 1 - Grid",
+    // Group 2 (Grid Data)
+    .label = "Group 2 - Grid",
     .entryCount = 1,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
@@ -41,8 +41,8 @@ static const WGPUDepthStencilState grid_stencil = {
 static const RenderPipelineStateObject layout_grid = {
     .label = "Pipeline Bind Groups - Grid",
     .shader_path = PATH_SHADER("grid/grid.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&mvp_layout, &grid_bind_group},
+    .bind_groups_count = 3,
+    .bind_groups = {&mvp_layout, &instance_layout, &grid_bind_group},
     .pipeline_attributes =
         {
             // double sided

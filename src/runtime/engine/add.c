@@ -1,14 +1,17 @@
 #include "add.h"
+#include "backend/context.h"
 #include "backend/logger.h"
+#include "backend/mesh_builder.h"
+#include "backend/mesh_config.h"
 #include "backend/reflection/draw.h"
 #include "backend/render_pass/core.h"
 #include "backend/renderer/core.h"
-#include "backend/renderer/mesh_build.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
 #include "backend/shadow_map/core.h"
 #include "backend/shadow_map/draw.h"
 #include "runtime/engine/core.h"
+#include "runtime/engine/material.h"
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/mesh/shader/core.h"
@@ -46,7 +49,7 @@ Scene *engine_add_scene(Engine *engine, const SceneCreateDescriptor *desc) {
     return NULL;
   }
 
-  scene_create(scene, desc);
+  scene_init(scene, desc);
   engine->scenes.entries[engine->scenes.count++] = scene;
 
   return scene;
@@ -282,8 +285,7 @@ void engine_scene_add_sem(Engine *engine, SceneEditorMeshList *list) {
         &(RendererMeshConfigDescriptor){
             .flags = RendererMeshFlag_Fixed,
             .layer = RendererLayer_Default,
-            .pipeline = std_render_pipeline_type(
-                (*mesh_shader(mesh, MeshShader_Texture)->pipeline)),
+            .pipeline = engine_mesh_pipeline(mesh),
             .draw_mode = RendererDrawMode_All,
         },
         // Note that we do not add the mesh to ui
@@ -335,6 +337,7 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
     mesh_config.flags |= RendererMeshFlag_Hidden;
 
   mesh_set_render_config(mesh, &mesh_config);
+  engine_mesh_default_materials(engine, mesh);
 
   /*
      SCENE:
@@ -359,6 +362,13 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
      shaders, buffers, bindgroups. Must be done before routing.
    */
   renderer_build_mesh(renderer, scene, job_system, mesh, config->flags);
+
+  /*
+     MESH POOL:
+     its entry (world, bounds, probe / plane), read by every bucket. Must be
+     after the build (bounds) and before routing (instances point at it).
+   */
+  mesh_ubo_bind(mesh, engine->ubo.mesh, MeshUBO_Mesh);
 
   /*
      ROUTE:
@@ -399,7 +409,7 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
 }
 
 /*
-   Automatically map the renderer config from the mesh Texture shader pipeline.
+   Automatically map the renderer config from the mesh pipeline.
    The pipelines of the other draw modes (solid/wireframe/boundbox) are derived
    by the router from the mesh's own shaders, so one add is enough.
  */
@@ -407,16 +417,7 @@ EngineStatus engine_scene_add_mesh(Engine *engine, Mesh *mesh,
                                    const char *layer,
                                    const EngineAddFlag flag) {
 
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
-  if (shader == NULL) {
-    logger_add(LoggerFlag_Error,
-               "Unable to add mesh '%s': it has no Texture shader.",
-               mesh->name);
-    return EngineStatus_UnfoundEntity;
-  }
-
-  const RenderPipelineType pipeline =
-      std_render_pipeline_type(*shader->pipeline);
+  const RenderPipelineType pipeline = engine_mesh_pipeline(mesh);
 
   const RendererMeshConfig *config =
       renderer_mesh_config_from_pipeline(pipeline);
@@ -470,6 +471,7 @@ EngineStatus engine_scene_remove_mesh(Engine *engine, Mesh *mesh) {
       (mesh->render_config.flags & RendererMeshFlag_Shadow) != 0;
 
   mesh_route_system_unroute_mesh(scene, renderer, mesh);
+  mesh_ubo_unbind(mesh);
   scene_remove_mesh(scene, mesh);
 
   if (casts_shadow) {
@@ -491,6 +493,7 @@ EngineStatus engine_scene_remove_mesh_ref_list(Engine *engine,
     Mesh *mesh = list->entries[i];
     casts_shadow |= (mesh->render_config.flags & RendererMeshFlag_Shadow) != 0;
     mesh_route_system_unroute_mesh(scene, renderer, mesh);
+    mesh_ubo_unbind(mesh);
   }
 
   scene_remove_mesh_ref_list(scene, list);

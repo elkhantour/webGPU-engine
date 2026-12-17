@@ -70,4 +70,6 @@ void scene_add_mesh_ref_list(Scene *, MeshRefList *, const char *);
 void scene_remove_mesh(Scene *, Mesh *);
 void scene_remove_mesh_ref_list(Scene *, MeshRefList *);
 
+Mesh *scene_add_grid(Scene *);
+
 #endif

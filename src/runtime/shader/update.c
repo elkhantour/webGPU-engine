@@ -8,7 +8,7 @@
 #include "backend/context.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 #include "bindgroup.h"
 #include "core.h"
 #include "find.h"
@@ -39,6 +39,9 @@ shader_update_texture_view(Shader *shader, const bind_group_index group_index,
                            const bind_index index, WGPUTextureView view,
                            WGPUTextureFormat format,
                            const ShaderUpdateFlag flag) {
+
+  // FIXME
+  return NULL;
 
   if (!view) {
     shader_update_error_null_value(shader->name, "view", group_index, index);
@@ -82,6 +85,9 @@ ShaderBindGroupUniformEntry *
 shader_update_uniform_data(Shader *shader, const bind_group_index group_index,
                            const bind_index index, void *data,
                            const ShaderUpdateFlag flag) {
+
+  // FIXME
+  return NULL;
 
   if (!data) {
     shader_update_error_null_value(shader->name, "buffer data", group_index,
@@ -127,6 +133,9 @@ ShaderBindGroupUniformEntry *
 shader_update_uniform_buffer(Shader *shader, const bind_group_index group_index,
                              const bind_index index, WGPUBuffer buffer,
                              const size_t offset, const ShaderUpdateFlag flag) {
+
+  // FIXME
+  return NULL;
 
   if (!buffer) {
     shader_update_error_null_value(shader->name, "buffer", group_index, index);
@@ -178,6 +187,9 @@ ShaderBindGroupSamplerEntry *shader_update_sampler(
     Shader *shader, const bind_group_index group_index, const bind_index index,
     const WGPUSamplerDescriptor *sampler, const ShaderUpdateFlag flag) {
 
+  // FIXME
+  return NULL;
+
   if (!sampler) {
     shader_update_error_null_value(shader->name, "sampler", group_index, index);
     return NULL;
@@ -220,6 +232,9 @@ ShaderBindGroupSamplerEntry *shader_update_sampler(
 ShaderBindGroupTextureEntry *shader_update_texture(
     Shader *shader, const bind_group_index group_index, const bind_index index,
     const ShaderUpdateTexture *texture, const ShaderUpdateFlag flag) {
+
+  // FIXME
+  return NULL;
 
   ShaderBindGroup *bind_group = shader_find_bind_group(shader, group_index);
   ShaderBindGroupTextureEntry *bound_texture =
@@ -265,6 +280,9 @@ shader_update_texture_mip(Shader *shader, const bind_group_index group_index,
                           const bind_index index, const TextureMip *textures,
                           const ShaderUpdateFlag flag) {
 
+  // FIXME
+  return NULL;
+
   ShaderBindGroupTextureEntry *bound_texture =
       shader_find_texture(shader, group_index, index, NULL);
 
@@ -291,6 +309,9 @@ shader_update_texture_mip(Shader *shader, const bind_group_index group_index,
 ShaderBindGroup *shader_update_bind_group_offset(
     Shader *shader, const bind_group_index group_index, const uint8_t index,
     const size_t offset, const ShaderUpdateFlag flag) {
+
+  // FIXME
+  return NULL;
 
   ShaderBindGroup *bind_group = &shader->bind_groups.entries[group_index];
 

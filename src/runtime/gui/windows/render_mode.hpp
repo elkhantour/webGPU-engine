@@ -2,7 +2,7 @@
 #define _GUI_WINDOW_RENDER_MODE_H_
 
 #include "backend/renderer/core.h"
-#include "backend/renderer/mesh_config.h"
+#include "backend/mesh_config.h"
 #include "backend/theme/core.h"
 #include "core.hpp"
 #include "runtime/gui/components/button_group.hpp"

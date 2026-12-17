@@ -4,6 +4,10 @@
 #include "backend/resource_manager.h"
 #include "runtime/engine/add.h"
 #include "runtime/engine/core.h"
+#include "runtime/engine/material.h"
+#include "runtime/material/material.h"
+#include "runtime/material/uniform.h"
+#include "runtime/mesh/material.h"
 #include "utils/path.h"
 #include "utils/system.h"
 #include <cglm/types.h>
@@ -16,7 +20,7 @@
 #include "backend/logger.h"
 #include "backend/shaders/core.h"
 #include "backend/shaders/include/pbr.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/geometry/vertex/core.h"
@@ -109,14 +113,14 @@ static inline LoaderGLTFStatus create_mesh(LoaderGLTFContext *, Engine *,
                                            const LoaderGLTFOptions *,
                                            LoaderGLTFResult *);
 
-static inline void mesh_position(cgltf_node *, Mesh *);
+static inline void mesh_transforms(cgltf_node *, Mesh *);
 
 static void mesh_load_worker_start(void *);
 static void mesh_load_worker_done(void *);
 
 // shader utils
 
-static inline void bind_uniforms(Mesh *, cgltf_material *,
+static inline void bind_uniforms(PbrMaterialUniform *, cgltf_material *,
                                  const LoaderGLTFOptions *);
 
 LoaderGLTFStatus loader_gltf_load(const GLTFLoadDescriptor *desc,
@@ -255,7 +259,6 @@ void mesh_load_worker_start(void *data) {
   if (parent)
     mesh_child_add(parent, mesh);
 
-  mesh_position(gltf_node, mesh);
   job->out_mesh = mesh;
 
   // ==== UPDATE STATS ===
@@ -286,7 +289,7 @@ void mesh_load_worker_done(void *data) {
 
   LoaderGLTFContext *ctx = job->context;
   const LoaderGLTFOptions *options = job->options;
-  cgltf_material *material = job->gltf_material;
+  cgltf_material *gltf_material = job->gltf_material;
 
   // define mesh vertex attribute
   mesh_topology_base_upload(&mesh->topology.base);
@@ -296,22 +299,27 @@ void mesh_load_worker_done(void *data) {
 
   RenderPipelineType pipeline_type = RenderPipelineType_PBR;
 
-  if (material->double_sided)
+  if (gltf_material->double_sided)
     pipeline_type = RenderPipelineType_PBR_DoubleSided;
 
-  if (material->alpha_mode == cgltf_alpha_mode_blend)
+  if (gltf_material->alpha_mode == cgltf_alpha_mode_blend)
     pipeline_type = RenderPipelineType_PBR_Alpha;
 
-  mesh_shader_create(mesh, &(ShaderCreateDescriptor){
-                               .pipeline = std_render_pipeline(pipeline_type),
-                               .name = material->name,
-                           });
+  PbrMaterialUniform uniform;
+  bind_uniforms(&uniform, gltf_material, options);
+
+  const Material *pbr_material =
+      engine_new_material(engine, Material_Pbr, &uniform);
+
+  engine_mesh_set_material(engine, mesh, MeshMaterial_Texture, pbr_material);
+  engine_mesh_set_material(engine, mesh, MeshMaterial_Wireframe, NULL);
 
   // load and bind gltf textures
-  loader_gltf_bind_mesh_textures(ctx, engine, mesh, material);
-  bind_uniforms(mesh, material, options);
+  loader_gltf_bind_mesh_textures(ctx, engine, mesh, gltf_material);
 
   engine_scene_add_mesh(engine, mesh, NULL, EngineAddFlag_None);
+  mesh_transforms(job->gltf_node, mesh);
+
   --ctx->mesh_pending;
 
   free(job);
@@ -383,29 +391,28 @@ LoaderGLTFStatus create_mesh(LoaderGLTFContext *ctx, Engine *engine,
 /**
    Read material factors and load it in the PBRUniform
  */
-void bind_uniforms(Mesh *mesh, cgltf_material *material,
+void bind_uniforms(PbrMaterialUniform *pbr, cgltf_material *material,
                    const LoaderGLTFOptions *options) {
 
-  Shader *texture_shader = mesh_shader(mesh, MeshShader_Texture);
-  Shader *reflection_shader = mesh_shader(mesh, MeshShader_Reflection);
+  // DELETEME
+  // Shader *texture_shader = mesh_shader(mesh, MeshShaderType_Texture);
+  // Shader *reflection_shader = mesh_shader(mesh, MeshShaderType_Reflection);
 
-  PBRMaterialUniform pbr = {0};
-
-  pbr.metallic_factor = material->pbr_metallic_roughness.metallic_factor;
-  pbr.roughness_factor = material->pbr_metallic_roughness.roughness_factor;
-  pbr.specular_factor = material->specular.specular_factor;
-  pbr.normal_scale = material->normal_texture.scale || 1.0f;
-  pbr.occlusion_strength = material->occlusion_texture.scale;
-  pbr.alpha_threshold = 0.9f;
-  glm_vec3_copy(material->emissive_factor, pbr.emissive_factor);
+  pbr->metallic_factor = material->pbr_metallic_roughness.metallic_factor;
+  pbr->roughness_factor = material->pbr_metallic_roughness.roughness_factor;
+  pbr->specular_factor = material->specular.specular_factor;
+  pbr->normal_scale = material->normal_texture.scale || 1.0f;
+  pbr->occlusion_strength = material->occlusion_texture.scale;
+  pbr->alpha_threshold = 0.9f;
+  glm_vec3_copy(material->emissive_factor, pbr->emissive_factor);
   glm_vec4_copy(material->pbr_metallic_roughness.base_color_factor,
-                pbr.base_color_factor);
+                pbr->base_color_factor);
 
-  static const bind_index pbr_uniform_binding = 6;
-  shader_update_uniform_data(texture_shader, 1, pbr_uniform_binding, &pbr,
-                             ShaderUpdateFlag_None);
-  shader_update_uniform_data(reflection_shader, 1, pbr_uniform_binding, &pbr,
-                             ShaderUpdateFlag_None);
+  // DELETEME static const bind_index pbr_uniform_binding = 6;
+  // shader_update_uniform_data(texture_shader, 1, pbr_uniform_binding, &pbr,
+  //                           ShaderUpdateFlag_None);
+  // shader_update_uniform_data(reflection_shader, 1, pbr_uniform_binding, &pbr,
+  //                           ShaderUpdateFlag_None);
 
   {
     // DELETE ME DEBUG
@@ -422,7 +429,7 @@ void bind_uniforms(Mesh *mesh, cgltf_material *material,
   }
 }
 
-void mesh_position(cgltf_node *node, Mesh *mesh) {
+void mesh_transforms(cgltf_node *node, Mesh *mesh) {
 
   // set translation
   if (node->has_translation)

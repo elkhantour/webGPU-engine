@@ -3,12 +3,14 @@
 
 #include "utils/path.h"
 #include "backend/compute/frustum.h"
+#include "backend/instances.h"
+#include "runtime/mesh/ubo.h"
 #include "runtime/pipeline/compute.h"
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor frustum_bind_group = {
     .label = "Group 0 - frustum",
-    .entryCount = 5,
+    .entryCount = 6,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
             {
@@ -22,17 +24,27 @@ static const WGPUBindGroupLayoutDescriptor frustum_bind_group = {
                     },
             },
             {
-                .binding = 1, // bounds (AABB per instance)
+                .binding = 1, // meshes (engine mesh pool, world bounds)
                 .visibility = WGPUShaderStage_Compute,
                 .buffer =
                     (WGPUBufferBindingLayout){
                         .type = WGPUBufferBindingType_ReadOnlyStorage,
                         .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(FrustumAABB),
+                        .minBindingSize = sizeof(MeshUniform),
                     },
             },
             {
-                .binding = 2, // visible indices
+                .binding = 2, // instances (bucket InstanceRef)
+                .visibility = WGPUShaderStage_Compute,
+                .buffer =
+                    (WGPUBufferBindingLayout){
+                        .type = WGPUBufferBindingType_ReadOnlyStorage,
+                        .hasDynamicOffset = false,
+                        .minBindingSize = sizeof(InstanceRef),
+                    },
+            },
+            {
+                .binding = 3, // visible indices
                 .visibility = WGPUShaderStage_Compute,
                 .buffer =
                     (WGPUBufferBindingLayout){
@@ -42,7 +54,7 @@ static const WGPUBindGroupLayoutDescriptor frustum_bind_group = {
                     },
             },
             {
-                .binding = 3, // draw args (atomic instanceCount)
+                .binding = 4, // draw args (atomic instanceCount)
                 .visibility = WGPUShaderStage_Compute,
                 .buffer =
                     (WGPUBufferBindingLayout){
@@ -52,7 +64,7 @@ static const WGPUBindGroupLayoutDescriptor frustum_bind_group = {
                     },
             },
             {
-                .binding = 4, // batch offsets
+                .binding = 5, // batch offsets
                 .visibility = WGPUShaderStage_Compute,
                 .buffer =
                     (WGPUBufferBindingLayout){

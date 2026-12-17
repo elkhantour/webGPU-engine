@@ -5,6 +5,7 @@
 
 #include "backend/logger.h"
 #include "backend/ubo.h"
+#include "runtime/engine/ubo.h"
 #include "core.h"
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/uniform.h"
@@ -22,7 +23,8 @@
    Clear the texture shader bind groups of mesh
  */
 void mesh_shader_texture_clear_bindings(Mesh *mesh) {
-  shader_bind_group_clear(mesh_shader(mesh, MeshShader_Texture));
+  if (mesh->shader)
+    shader_bind_group_clear(mesh->shader);
 }
 
 /**
@@ -32,14 +34,16 @@ void mesh_shader_texture_clear_bindings(Mesh *mesh) {
    by default we will upload all the lights (point, ambient, spot)
    within a defined group
   */
-void mesh_shader_texture_update_lights(Mesh *mesh, const MeshShader shader_type,
-                                       UBOManager *ubo) {
+void mesh_shader_texture_update_lights(Mesh *mesh, const MeshShaderType shader_type,
+                                       UBO *ubo) {
 
   Shader *shader = mesh_shader(mesh, shader_type);
+  if (!shader)
+    return;
   shader_update_uniform_buffer(shader,
                                shader_pipeline(shader)->bindings.light_list->group,
                                shader_pipeline(shader)->bindings.light_list->list,
-                               ubo_buffer_handle(ubo, UBOType_LightList), 0,
+                               ubo_buffer_handle(ubo, EnvironmentUBO_LightList), 0,
                                ShaderUpdateFlag_ReleasePrevious);
 }
 
@@ -51,7 +55,9 @@ void mesh_shader_texture_update_shadow_maps(Mesh *mesh,
                                             WGPUTextureView point_texture_view,
                                             WGPUTextureView spot_texture_view) {
 
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  if (!shader)
+    return;
   const RenderPipelineBinding *bindings = &shader_pipeline(shader)->bindings;
 
   // create texture views
@@ -81,9 +87,11 @@ void mesh_shader_texture_update_shadow_maps(Mesh *mesh,
 void mesh_shader_texture_update_probes(Mesh *mesh,
                                        WGPUTextureView plane_texture,
                                        WGPUTextureView grid_texture,
-                                       UBOManager *ubo) {
+                                       UBO *ubo) {
 
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  if (!shader)
+    return;
   const RenderPipelineBinding *bindings = &shader_pipeline(shader)->bindings;
 
   // update plane texture
@@ -104,9 +112,11 @@ void mesh_shader_texture_update_probes(Mesh *mesh,
 void mesh_shader_texture_update_environment(Mesh *mesh,
                                             WGPUTextureView skybox_texture,
                                             SceneEnvironmentUniform *scene_env,
-                                            UBOManager *ubo) {
+                                            UBO *ubo) {
 
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  if (!shader)
+    return;
   const RenderPipelineBinding *bindings = &shader_pipeline(shader)->bindings;
 
   // update skybox texture
@@ -127,21 +137,19 @@ void mesh_shader_texture_update_environment(Mesh *mesh,
    Link one mesh texture to a reflection probe.
  */
 void mesh_shader_texture_bind_probe(Mesh *mesh, ProbeReflectionPlane *plane,
-                                    UBOManager *ubo) {
+                                    UBO *ubo) {
 
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
-  const RenderPipeline *pipeline = shader_pipeline(shader);
-
-  shader_update_uniform_buffer(shader, pipeline->bindings.probe->group,
-                               pipeline->bindings.probe->list,
-                               ubo_buffer_handle(ubo, UBOType_ProbeList), 0,
-                               ShaderUpdateFlag_ReleasePrevious);
-
-  {
-    MeshUniform *uniform = mesh_uniform(mesh);
-    uniform->probe_reflection_plane_count = plane->ubo_uniform.id;
-    ubo_update_queue_insert(ubo, UBOType_Mesh, mesh->ubo_slot.id);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  if (shader) {
+    const RenderPipeline *pipeline = shader_pipeline(shader);
+    shader_update_uniform_buffer(
+        shader, pipeline->bindings.probe->group, pipeline->bindings.probe->list,
+        ubo_buffer_handle(ubo, EnvironmentUBO_ProbeList), 0,
+        ShaderUpdateFlag_ReleasePrevious);
   }
+
+  // written into the mesh UBO entry (no bucket refresh needed)
+  mesh_set_probe_reflection_plane(mesh, (uint32_t)plane->ubo_uniform.id);
 
   // prevent self reflection by removing the mesh from the plane draw list
   probe_reflection_plane_disable_mesh(plane, mesh);

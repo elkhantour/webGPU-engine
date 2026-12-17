@@ -5,6 +5,7 @@
 #include "runtime/light/light.h"
 #include "runtime/light/list.h"
 #include "runtime/light/uniform.h"
+#include "runtime/material/uniform.h"
 #include "runtime/mesh/mesh.h"
 #include "runtime/pipeline/pipeline.h"
 #include "runtime/pipeline/render.h"
@@ -18,20 +19,10 @@
 #include "commons.h"
 #include <webgpu/webgpu.h>
 
-typedef struct {
-  vec4 base_color_factor;
-  vec3 emissive_factor;
-  float metallic_factor;
-  float roughness_factor;
-  float specular_factor;
-  float normal_scale;
-  float occlusion_strength;
-  float alpha_threshold;
-  float _pad[3];
-} PBRMaterialUniform;
+// PbrMaterialUniform: runtime/material/uniform.h
 
 static const WGPUBindGroupLayoutDescriptor pbr_material_bind_group = {
-    .label = "Group 1 (PBR Material)",
+    .label = "Group 2 (PBR Material)",
     .entryCount = 7,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
@@ -100,7 +91,7 @@ static const WGPUBindGroupLayoutDescriptor pbr_material_bind_group = {
                     (WGPUBufferBindingLayout){
                         .type = WGPUBufferBindingType_Uniform,
                         .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(PBRMaterialUniform),
+                        .minBindingSize = sizeof(PbrMaterialUniform),
                     },
             },
         },
@@ -108,15 +99,17 @@ static const WGPUBindGroupLayoutDescriptor pbr_material_bind_group = {
 
 enum {
 #ifdef RENDER_SHADOW_AS_COLOR
-  PBR_LIGHTING_ENTRY_COUNT = 8,
-#else
   PBR_LIGHTING_ENTRY_COUNT = 9,
+#else
+  PBR_LIGHTING_ENTRY_COUNT = 10,
 #endif
 };
 
+/* Group 3: environment. Shared by every lit pipeline (pbr, reflection,
+ * glass), so a pass binds it once for all of them. Bindings: bind_layouts.h */
 static const WGPUBindGroupLayoutDescriptor pbr_lighting_bind_group = {
-    .label = "Group 2 (Environment + Lights + Probes)",
-    .entryCount = 9,
+    .label = "Group 3 (Environment + Lights + Probes)",
+    .entryCount = 10,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
             {
@@ -221,27 +214,36 @@ static const WGPUBindGroupLayoutDescriptor pbr_lighting_bind_group = {
                         .multisampled = false,
                     },
             },
+            {
+                .binding = 9, // linear_sampler (probes / skybox)
+                .visibility = WGPUShaderStage_Fragment,
+                .sampler =
+                    (WGPUSamplerBindingLayout){
+                        .type = WGPUSamplerBindingType_Filtering,
+                    },
+            },
         },
 };
 
 static const PipelineBindingLightList pbr_light_list = {
-    .group = 2,
+    .group = ENVIRONMENT_GROUP,
     .list = 1,
     .point_texture = 3,
     .directional_texture = 4,
 };
 
 static const PipelineBindingProbe pbr_probe = {
-    .group = 2,
+    .group = ENVIRONMENT_GROUP,
+    .list = ENVIRONMENT_PROBES_BINDING,
     .reflection_plane_texture = 6,
     .reflection_grid_texture = 7,
     .irradiance_texture = PIPELINE_BINDING_UNDEFINED,
     .skybox_texture = 8,
-    .sampler = PIPELINE_BINDING_UNDEFINED,
+    .sampler = ENVIRONMENT_SAMPLER_BINDING,
 };
 
 static const PipelineBindingEnvironment pbr_env = {
-    .group = 2,
+    .group = ENVIRONMENT_GROUP,
     .environment = 0,
 };
 
@@ -254,10 +256,11 @@ static const WGPUDepthStencilState pbr_alpha_stencil = {
 static const RenderPipelineStateObject layout_pbr = {
     .label = "Pipeline Bind Groups - PBR",
     .shader_path = PATH_SHADER("pbr/pbr.wgsl"),
-    .bind_groups_count = 3,
+    .bind_groups_count = 4,
     .bind_groups =
         {
             &mvp_layout,
+            &instance_layout,
             &pbr_material_bind_group,
             &pbr_lighting_bind_group,
         },
@@ -273,10 +276,11 @@ static const RenderPipelineStateObject layout_pbr = {
 static const RenderPipelineStateObject layout_pbr_double_sided = {
     .label = "Pipeline Bind Groups - PBR Double Sided",
     .shader_path = PATH_SHADER("pbr/pbr.wgsl"),
-    .bind_groups_count = 3,
+    .bind_groups_count = 4,
     .bind_groups =
         {
             &mvp_layout,
+            &instance_layout,
             &pbr_material_bind_group,
             &pbr_lighting_bind_group,
         },
@@ -296,13 +300,16 @@ static const RenderPipelineStateObject layout_pbr_double_sided = {
 static const RenderPipelineStateObject layout_pbr_alpha = {
     .label = "Pipeline Bind Groups - PBR Alpha",
     .shader_path = PATH_SHADER("pbr/pbr.wgsl"),
-    .bind_groups_count = 3,
+    .bind_groups_count = 4,
     .bind_groups =
         {
             &mvp_layout,
+            &instance_layout,
             &pbr_material_bind_group,
             &pbr_lighting_bind_group,
         },
+    // TODO deelete the bindings? Since we use standardized bindgroup (0 = view,
+    // 1 = instances...)
     .bindings =
         {
             .mvp = &mvp_binding,

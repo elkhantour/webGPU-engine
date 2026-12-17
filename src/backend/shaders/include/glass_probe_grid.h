@@ -17,13 +17,14 @@
 static const RenderPipelineStateObject layout_glass_probe_grid = {
     .label = "Pipeline Bind Groups - Glass Probe Grid",
     .shader_path = PATH_SHADER("glass_probe_grid/glass_probe_grid.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&mvp_layout, &glass_probe_plane_bind_group},
+    .bind_groups_count = 4,
+    .bind_groups = {&mvp_layout, &instance_layout, &glass_material_bind_group,
+                    &pbr_lighting_bind_group},
     .bindings =
         {
             .mvp = &mvp_binding,
-            .probe = &glass_probe_plane,
-            .environment = &glass_env_plane,
+            .probe = &pbr_probe,
+            .environment = &pbr_env,
         },
 };
 

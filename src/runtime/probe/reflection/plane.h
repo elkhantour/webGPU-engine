@@ -41,7 +41,7 @@ typedef struct {
   uint32_t texture_layer;
   MeshRefList excluded_meshes;
   ProbeListSlot ubo_uniform;
-  UBOSlot ubo_camera;
+  UBOSlot ubo_camera; // View entry of the mirrored camera
 } ProbeReflectionPlane;
 
 typedef struct {

@@ -3,7 +3,8 @@
 #include "backend/clock.h"
 #include "backend/logger.h"
 #include "backend/shaders/core.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/samplers.h"
+#include "backend/std_resources/textures.h"
 #include "backend/theme/configs/default/default.icon.h"
 #include "backend/theme/configs/default/default.size.h"
 #include "backend/theme/configs/default/default.theme.h"
@@ -56,7 +57,10 @@ ContextStatus context_init(const ContextDescriptor *desc) {
 
   TIMER("Resource Manager", { resource_manager_init(); });
 
-  TIMER("Fallback Textures", { standard_textures_init(); });
+  TIMER("Global Default Textures & Samplers", {
+    standard_textures_init();
+    standard_samplers_init();
+  });
 
   TIMER("Default Theme", {
     theme_init(&g_theme, &(ThemeDescriptor){
@@ -157,6 +161,9 @@ ContextStatus context_close() {
   wgpuDeviceRelease(g_context.device);
   wgpuInstanceRelease(g_context.instance);
 
+  // TODO
+  standard_samplers_destroy();
+
   return ContextStatus_Success;
 }
 
@@ -170,6 +177,7 @@ void handle_device_lost(WGPUDeviceLostReason reason, const char *message,
   printf("Device lost: %s\n", message);
 }
 
-void context_handle_uncaptured_error(WGPUErrorType type, char const *message, void* userdata){
+void context_handle_uncaptured_error(WGPUErrorType type, char const *message,
+                                     void *userdata) {
   printf("Uncaptured Error: %s\n", message);
 }

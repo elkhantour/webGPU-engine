@@ -49,7 +49,7 @@ void UI::Tree::draw_mesh(Mesh *mesh, const size_t index) {
         mesh_route_system_toggle_mesh(scene, renderer, mesh);
 
     const RenderPipelineType pipeline = std_render_pipeline_type(
-        (*mesh_shader(mesh, MeshShader_Texture)->pipeline));
+        (*mesh_shader(mesh, MeshShaderType_Texture)->pipeline));
 
     const RendererMeshConfig *batch =
         renderer_mesh_config_from_pipeline(pipeline);

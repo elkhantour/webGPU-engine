@@ -14,7 +14,7 @@ enum {
 
 #include "backend/clock.h"
 #include "backend/registry.h"
-#include "backend/ubo.h"
+#include "runtime/view/uniform.h"
 
 typedef struct Camera Camera;
 
@@ -45,14 +45,6 @@ typedef struct {
   CameraSensitivity sensitivity;
 } CameraCreateDescriptor;
 
-typedef struct {
-  mat4 view;
-  vec4 position;
-  vec4 lookat;
-  uint32_t mode;
-  uint32_t _pad[39];
-} CameraUniform;
-
 struct Camera {
 
   reg_id_t id;
@@ -64,7 +56,8 @@ struct Camera {
   vec3 up;
   vec3 right;
 
-  UBOSlot ubo_slot;
+  ViewUniform *uniform; // view entry it writes into, NULL = none, UBOSlot is in
+                        // parent scene as main view
 
   mat4 view;
 

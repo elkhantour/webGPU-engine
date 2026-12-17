@@ -9,23 +9,25 @@
 #include "backend/compute/core.h"
 #include "backend/context.h"
 #include "backend/logger.h"
+#include "backend/mesh_config.h"
 #include "backend/postfx/core.h"
 #include "backend/profiler.h"
+#include "backend/render_pass/bucket.h"
 #include "backend/render_pass/core.h"
 #include "backend/render_pass/draw.h"
 #include "backend/render_pass/texture.h"
-#include "backend/renderer/mesh_config.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
 #include "backend/shadow_map/core.h"
 #include "backend/shadow_map/draw.h"
 #include "backend/stat.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 #include "backend/ubo.h"
 #include "emscripten/html5.h"
 #include "emscripten/html5_webgpu.h"
 #include "runtime/input/core.h"
 #include "runtime/mesh/core.h"
+#include "runtime/mesh/topology/core.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/texture/core.h"
 #include "utils/name.h"
@@ -33,15 +35,16 @@
 
 static void renderer_render(void *);
 
-typedef RenderPassLayoutListDescriptor
+typedef RenderPassBucketListDescriptor
     renderer_draw_lists[RendererDrawMode_COUNT][RendererLayer_COUNT];
 
-static inline void renderer_pass_layout_from_batch(Renderer *,
+static inline void renderer_pass_bucket_from_batch(Renderer *,
                                                    renderer_draw_lists);
 
 static inline void renderer_pass_create(Renderer *, renderer_draw_lists);
 
-void renderer_create(Renderer *renderer, const RendererCreateDescriptor *desc) {
+RendererStatus renderer_create(Renderer *renderer,
+                               const RendererCreateDescriptor *desc) {
 
   renderer->id = reg_register(renderer, RegEntryType_Renderer);
   renderer->background = desc->background;
@@ -54,10 +57,12 @@ void renderer_create(Renderer *renderer, const RendererCreateDescriptor *desc) {
                       : desc->dpi;
 
   profiler_init(&renderer->profiler);
+
+  return RendererStatus_Success;
 }
 
 /**
-   Generate the layouts from the batches and create the respective render pass
+   Generate the buckets from the batches and create the respective render pass
    configuration for each passes/layers (scene/outline/gizmo...)
 
     We do not include this feature in the renderer initial creation function
@@ -67,19 +72,25 @@ void renderer_create(Renderer *renderer, const RendererCreateDescriptor *desc) {
     For simplier cases of just wanting the renderer for handling the loops
     callback, we won't need such functions.
  */
-void renderer_create_layouts(Renderer *renderer) {
+RendererStatus renderer_create_buckets(Renderer *renderer) {
   renderer_draw_lists draw_lists = {0};
-  renderer_pass_layout_from_batch(renderer, draw_lists);
+  renderer_pass_bucket_from_batch(renderer, draw_lists);
   renderer_pass_create(renderer, draw_lists);
+  return RendererStatus_Success;
 }
 
-void renderer_destroy(Renderer *renderer) {}
+RendererStatus renderer_destroy(Renderer *renderer) {
+
+  // TODO
+
+  return RendererStatus_Success;
+}
 
 /**
-   Based on the renderer Draw Layouts, it first select the entry base on the
+   Based on the renderer Draw Buckets, it first select the entry base on the
    renderer mode (texture/solid/wireframe).
  */
-void renderer_draw_layout_callback(void *data) {
+void renderer_draw_bucket_callback(void *data) {
 
   Renderer *renderer = (Renderer *)data;
 
@@ -101,9 +112,9 @@ void renderer_draw_layout_callback(void *data) {
    the developper responsibility to manage the lifecycle of the data
    (allocating, freeing...)
  */
-void renderer_add_draw_callback(Renderer *renderer,
-                                renderer_draw_callback callback, void *data,
-                                const int modes) {
+RendererStatus renderer_add_draw_callback(Renderer *renderer,
+                                          renderer_draw_callback callback,
+                                          void *data, const int modes) {
 
   // add hook to corressponding mode
   for (uint8_t i = 0; i < RendererDrawMode_COUNT; i++) {
@@ -112,13 +123,15 @@ void renderer_add_draw_callback(Renderer *renderer,
       // do not add if max hook reached
       if (renderer->callbacks[i].count == RENDERER_MAX_HOOK) {
         logger_add(LoggerFlag_Warning, "Max draw hook reached.\n");
-        return;
+        return RendererStatus_MaxCapacity;
       }
 
       renderer->callbacks[i].entries[renderer->callbacks[i].count++] =
           (RendererDrawCallback){callback, data};
     }
   }
+
+  return RendererStatus_Success;
 }
 
 /**
@@ -161,8 +174,10 @@ void renderer_draw(Renderer *renderer) {
   emscripten_set_main_loop_arg(renderer_render, (void *)renderer, 0, 1);
 }
 
-void renderer_set_draw_mode(Renderer *renderer, const RendererDrawMode mode) {
+RendererStatus renderer_set_draw_mode(Renderer *renderer,
+                                      const RendererDrawMode mode) {
   renderer->draw_mode = mode;
+  return RendererStatus_Success;
 }
 
 /**
@@ -172,9 +187,10 @@ void renderer_set_draw_mode(Renderer *renderer, const RendererDrawMode mode) {
 
    Function primarily used in the UI when we adjust the scene width and height.
  */
-void renderer_update_pass_texture(
-    Renderer *rd, int width, int height,
-    const RenderPipelineMultisampleCount multisample, const double dpi) {
+RendererStatus
+renderer_update_pass_texture(Renderer *rd, int width, int height,
+                             const RenderPipelineMultisampleCount multisample,
+                             const double dpi) {
 
   int real_width = (int)(width * dpi);
   int real_height = (int)(height * dpi);
@@ -293,28 +309,56 @@ void renderer_update_pass_texture(
                                        RenderPassTextureFlag_ReleasePrevious);
     }
   }
+
+  return RendererStatus_Success;
 }
 
 /**
-   Generates the renderer pass layout from the pre-configured batch.
+   Generates the renderer pass bucket from the pre-configured batch.
    Combine each draw mode respective shader and topology with each batch
    pipeline. We also take care of segmenting each batch per layer.
  */
-void renderer_pass_layout_from_batch(Renderer *renderer,
+void renderer_pass_bucket_from_batch(Renderer *renderer,
                                      renderer_draw_lists draw_lists) {
 
   // create a draw list configuration for each draw mode (Solid, Wireframe...)
   // and each layer (Default, Outline & Gizmo)
   static const struct {
-    const MeshShader shader;
-    const mesh_get_topology_callback topology_callback;
+    const MeshShaderType shader;
+    const MeshTopologyType topology;
+    const MeshMaterialSlot material;
+    const RenderPassBucketType type;
   } draw_mode_attributes[] = {
-      // clang-format off
-      [ RendererDrawMode_Texture   ]  =   { MeshShader_Texture,     mesh_topology_base       },
-      [ RendererDrawMode_Solid     ]  =   { MeshShader_Solid,       mesh_topology_base       },
-      [ RendererDrawMode_Wireframe ]  =   { MeshShader_Wireframe,   mesh_topology_wireframe  },
-      [ RendererDrawMode_Boundbox  ]  =   { MeshShader_Wireframe,   mesh_topology_boundbox   },
-      // clang-format on
+
+      [RendererDrawMode_Texture] =
+          {
+              MeshShaderType_Texture,
+              MeshTopologyType_Base,
+              MeshMaterial_Texture,
+              RenderPassBucketType_Material,
+          },
+      [RendererDrawMode_Solid] =
+          {
+              MeshShaderType_Solid,
+              MeshTopologyType_Base,
+              MeshMaterial_Undefined,
+              RenderPassBucketType_Geometry,
+          },
+      [RendererDrawMode_Wireframe] =
+          {
+              MeshShaderType_Wireframe,
+              MeshTopologyType_Wireframe,
+              MeshMaterial_Wireframe,
+              RenderPassBucketType_Material,
+          },
+      [RendererDrawMode_Boundbox] =
+          {
+              MeshShaderType_Wireframe,
+              MeshTopologyType_BoundingBox,
+              MeshMaterial_Wireframe,
+              RenderPassBucketType_Material,
+          },
+
   };
 
   for (uint8_t mode = 0; mode < RendererDrawMode_COUNT; mode++) {
@@ -337,11 +381,11 @@ void renderer_pass_layout_from_batch(Renderer *renderer,
 
         const size_t count = draw_lists[mode][layer].count;
 
-        draw_lists[mode][layer].entries[count] = (RenderPassLayoutDescriptor){
+        draw_lists[mode][layer].entries[count] = (RenderPassBucketDescriptor){
             .pipeline = key->pipeline,
-            .shader = draw_mode_attributes[target_mode].shader,
-            .topology_callback =
-                draw_mode_attributes[target_mode].topology_callback,
+            .topology = draw_mode_attributes[target_mode].topology,
+            .material = draw_mode_attributes[target_mode].material,
+            .type = draw_mode_attributes[target_mode].type,
         };
 
         draw_lists[mode][layer].count++;
@@ -595,6 +639,37 @@ void renderer_pass_create(Renderer *renderer, renderer_draw_lists draw_lists) {
     } else {
       post_fx_toggle_effect(&last_pass->post_fx, PostFxType_Bloom);
       post_fx_toggle_effect(&last_pass->post_fx, PostFxType_Composite);
+    }
+  }
+}
+
+void renderer_print_mesh_passes(Renderer *renderer) {
+  for (size_t m = 0; m < RendererDrawMode_COUNT; m++) {
+    for (size_t l = 0; l < renderer->mesh_pass[m].count; l++) {
+      for (size_t b = 0; b < renderer->mesh_pass[m].layers[l].buckets.count;
+           b++) {
+        for (size_t d = 0; d < renderer->mesh_pass[m]
+                                   .layers[l]
+                                   .buckets.entries[b]
+                                   .draw_batch_list.count;
+             d++) {
+
+          if (b == 6) {
+            printf(
+                "Bucket: %lu \t Pipeline: %u \t \n", b,
+                renderer->mesh_pass[m].layers[l].buckets.entries[b].pipeline);
+          }
+
+          printf("Draw mode: %lu \t Layer: %lu \t Bucket: %lu \t Batch: %lu \t "
+                 "Mesh count: %u\n",
+                 m, l, b, d,
+                 renderer->mesh_pass[m]
+                     .layers[l]
+                     .buckets.entries[b]
+                     .draw_batch_list.entries[d]
+                     .count);
+        }
+      }
     }
   }
 }

@@ -7,6 +7,7 @@
 #include "backend/registry.h"
 #include "backend/renderer/core.h"
 #include "backend/stat.h"
+#include "backend/theme/core.h"
 #include "backend/ubo.h"
 #include "debug/core.h"
 #include "event/event.html.h"
@@ -34,27 +35,18 @@
 static inline Camera *scene_init_main_camera(Scene *);
 static inline void scene_camera_init(Scene *);
 
-void scene_create(Scene *scene, const SceneCreateDescriptor *desc) {
+void scene_init(Scene *scene, const SceneCreateDescriptor *desc) {
 
   TIMER("Scene Load", {
     
     {
       scene->id = reg_register(scene, RegEntryType_Scene);
       scene->ubo = desc->ubo;
+      scene->materials = desc->materials;
         stat_init(&scene->stats);
       /*  ===== SCENE RENDER =====   */
-      scene_environment_init(&scene->environment);
-
-    
-    scene->environment.ubo_slot =
-        ubo_new_entry(scene->ubo, UBOType_Environment);
-
-    scene_environment_update_uniform(&scene->environment);
-
-    ubo_upload_entry(scene->ubo, UBOType_Environment,
-                     &scene->environment.ubo_slot);
-
-    static const size_t SCENE_MESH_CACHE_CAPACITY = 32;
+      scene_environment_init(&scene->environment, scene->ubo->environment);
+      
     scene_mesh_cache_init(&scene->mesh_cache, &scene->meshes, SCENE_MESH_CACHE_CAPACITY);
 }
 
@@ -69,11 +61,13 @@ void scene_create(Scene *scene, const SceneCreateDescriptor *desc) {
 
   {
     light_list_create(&scene->lights, LIGHT_MAX_CAPACITY);
-    scene->lights.ubo_slot = ubo_new_entry(scene->ubo, UBOType_LightList);
+    scene->lights.ubo_slot =
+        ubo_new_entry(scene->ubo->environment, EnvironmentUBO_LightList);
   }
 
   {
-    scene->probes.ubo_slot = ubo_new_entry(scene->ubo, UBOType_ProbeList);
+    scene->probes.ubo_slot =
+        ubo_new_entry(scene->ubo->environment, EnvironmentUBO_ProbeList);
 
     probe_reflection_grid_list_create(&scene->probes.reflection_probe,
                                       PROBE_REFLECTION_GRID_LIST_CAPACITY);
@@ -85,6 +79,7 @@ void scene_create(Scene *scene, const SceneCreateDescriptor *desc) {
 
 {
   /*  ===== CAMERA & VIEWPORT =====  */
+  scene->view = ubo_new_entry(scene->ubo->view, ViewUBO_View);
   scene_camera_init(scene);
 
   viewport_create(&scene->viewport, &(ViewportCreateDescriptor){
@@ -95,9 +90,9 @@ void scene_create(Scene *scene, const SceneCreateDescriptor *desc) {
                                         .height = context_height(),
                                     });
 
-  scene->viewport.ubo_slot = ubo_new_entry(scene->ubo, UBOType_Viewport);
+  scene->viewport.uniform = scene->view.uniform;
   viewport_uniform_update(&scene->viewport);
-  ubo_upload_entry(scene->ubo, UBOType_Viewport, &scene->viewport.ubo_slot);
+  ubo_upload_entry(scene->ubo->view, ViewUBO_View, &scene->view);
 }
 
 {
@@ -110,7 +105,6 @@ void scene_create(Scene *scene, const SceneCreateDescriptor *desc) {
   scene_debug_init(&scene->debug, &(SceneDebugDescriptor){
                                       .camera = scene->active_camera,
                                       .viewport = &scene->viewport,
-                                      .ubo = scene->ubo,
                                   });
 }
 });
@@ -149,12 +143,8 @@ Camera *scene_init_main_camera(Scene *scene) {
 
                         });
 
-  camera->ubo_slot = ubo_new_entry(scene->ubo, UBOType_Camera);
-
-  // init main camera position
+  camera->uniform = scene->view.uniform;
   camera_lookat(camera, (vec3){40.0f, 40.0f, 50.0f}, (vec3){0.0f, 0.0f, 0.0f});
-
-  ubo_upload_entry(scene->ubo, UBOType_Camera, &camera->ubo_slot);
 
   return camera;
 }
@@ -174,7 +164,22 @@ MeshRefList *scene_layer_meshes(Scene *scene, const char *name) {
 
 void scene_destroy(Scene *scene) {
   // TODO
-
   mesh_ref_list_free(&scene->meshes);
   scene_mesh_cache_destroy(&scene->mesh_cache);
+  scene_environment_destroy(&scene->environment);
+}
+
+const Material *scene_icon_material(Scene *scene) {
+
+  if (scene->icon_material)
+    return scene->icon_material;
+
+  // the theme atlas only exists once the GUI is up: hence the lazy creation
+  const Material *material =
+      material_new(scene->materials, Material_Billboard, NULL);
+  material_set_texture(scene->materials, material, 0,
+                       theme_icon_atlas(&g_theme));
+
+  scene->icon_material = material;
+  return material;
 }

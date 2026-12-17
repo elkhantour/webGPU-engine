@@ -10,7 +10,6 @@
 #include "backend/logger.h"
 #include "backend/registry.h"
 #include "backend/shaders/core.h"
-#include "backend/ubo.h"
 #include "runtime/pipeline/render.h"
 #include "shader/core.h"
 #include "topology/boundbox.h"
@@ -42,6 +41,9 @@ void mesh_create(Mesh *mesh, const MeshCreateDescriptor *md) {
     mesh_topology_base_create(&mesh->topology.base, &md->vertex, &md->index);
     mesh_topology_base_upload(&mesh->topology.base);
   }
+
+  mesh->probe_reflection_probe = MESH_PROBE_NONE;
+  mesh->probe_reflection_plane = MESH_PROBE_NONE;
 
   // init model matrix and transforms
   glm_mat4_identity(mesh->model);

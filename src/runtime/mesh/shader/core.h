@@ -2,27 +2,25 @@
 #define _MESH_SHADER_C_
 
 #include "backend/ubo.h"
-#include "runtime/camera/camera.h"
 #include "runtime/mesh/core.h"
 #include "runtime/shader/core.h"
 #include "runtime/shader/shader.h"
-#include "runtime/viewport/viewport.h"
+
+/*
+  TRANSITIONAL: the legacy texture shader (mesh->shader). Materials live in
+  runtime/mesh/material.h.
+*/
 
 EXTERN_C_BEGIN
 
-/* custom */
 MeshStatus mesh_shader_create(Mesh *, const ShaderCreateDescriptor *);
 
-/* builtins */
-MeshStatus mesh_shader_create_standard(Mesh *, const MeshShader);
+/* DEPRECATED: Texture / Reflection -> mesh->shader, others -> NULL */
+Shader *mesh_shader(Mesh *, const MeshShaderType);
+void mesh_set_shader(Mesh *, const MeshShaderType, Shader *);
 
-Shader *mesh_shader(Mesh *, const MeshShader);
-
-void mesh_set_shader(Mesh *, const MeshShader, Shader *);
-
-void mesh_shader_bind_mvp(Mesh *, const MeshShader, UBOManager *);
-void mesh_shader_bind_mp(Mesh *, const MeshShader, UBOManager *,
-                          const UBOType);
+// view pool (EngineUBO.view): one View binding, picked by dynamic offset
+void mesh_shader_bind_mvp(Mesh *, const MeshShaderType, UBO *view);
 
 EXTERN_C_END
 

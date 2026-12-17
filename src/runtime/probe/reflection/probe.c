@@ -50,21 +50,33 @@ void probe_reflection_update_uniform(ProbeReflection *probe) {
   uniform->radius = probe->radius;
 }
 
+/*
+  One View entry per cube face (ubo_camera[i], allocated by the scene). The
+  face camera writes view / position straight into it, the projection is the
+  fixed 90 degree square frustum. Upload the entries after this.
+*/
 void probe_reflection_update_camera(ProbeReflection *probe) {
-  // transfert attribute to UBO slot
+
   for (uint8_t i = 0; i < PROBE_REFLECTION_VIEW_COUNT; i++) {
     Camera *cam = &probe->camera[i];
+    ViewUniform *view = (ViewUniform *)probe->ubo_camera[i].uniform;
 
     camera_set_position(cam, probe->position);
-
     glm_vec3_add(cam->position, cam->forward, cam->target);
-
     glm_lookat(cam->position, cam->target, cam->up, cam->view);
-    camera_uniform_update(cam);
 
-    CameraUniform *uniform = camera_uniform(cam);
-    ubo_slot_set_uniform(&probe->ubo_camera[i], (void *)uniform,
-                         sizeof(CameraUniform));
+    cam->uniform = view;
+    if (!view)
+      continue;
+
+    const float res = (float)PROBE_REFLECTION_RESOLUTION;
+    glm_perspective(GLM_PI_2f, 1.0f, PROBE_REFLECTION_NEAR,
+                    PROBE_REFLECTION_FAR, view->projection);
+    glm_vec4_copy((vec4){res, res, 1.0f / res, 1.0f / res}, view->size);
+    view->near_clip = PROBE_REFLECTION_NEAR;
+    view->far_clip = PROBE_REFLECTION_FAR;
+
+    camera_uniform_update(cam); // view, position + view_projection
   }
 }
 

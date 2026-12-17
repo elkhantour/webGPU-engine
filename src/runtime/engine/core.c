@@ -4,24 +4,44 @@
 #include "backend/context.h"
 #include "backend/job_system.h"
 #include "backend/logger.h"
-#include "backend/renderer/core.h"
+#include "backend/mesh_config.h"
 #include "backend/reflection/core.h"
 #include "backend/reflection/draw.h"
-#include "backend/shadow_map/draw.h"
+#include "backend/render_pass/core.h"
+#include "backend/renderer/core.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
+#include "backend/shaders/include/bind_layouts.h"
+#include "backend/shaders/include/commons.h"
+#include "backend/shaders/include/pbr.h"
+#include "backend/shadow_map/core.h"
+#include "backend/shadow_map/draw.h"
+#include "backend/std_resources/samplers.h"
+#include "backend/std_resources/textures.h"
+#include "backend/ubo.h"
 #include "runtime/engine/add.h"
+#include "runtime/engine/material.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/light/list.h"
+#include "runtime/material/material.h"
+#include "runtime/material/uniform.h"
+#include "runtime/mesh/core.h"
+#include "runtime/mesh/topology/core.h"
 #include "runtime/pipeline/render.h"
+#include "runtime/probe/uniform.h"
 #include "runtime/scene/add.h"
+#include "runtime/scene/core.h"
+#include "runtime/scene/environment/core.h"
 #include "runtime/scene/mesh_query.h"
 #include "runtime/systems/scene_system.h"
 #include "runtime/systems/selection_system.h"
+#include "runtime/view/uniform.h"
 #include <stdint.h>
 
 static inline void engine_init_reflection_pass(ProbeList *, Renderer *,
                                                Scene *);
 static inline void engine_init_gizmo(Engine *, Gizmo *);
+static inline void engine_update_environment_bindgroup(Engine *, Scene *);
 
 /**
    Initialize the engine with default values
@@ -39,7 +59,7 @@ EngineStatus engine_init(Engine *engine) {
                         .background = (WGPUColor){0.14f, 0.14f, 0.14f, 1.0f},
                         .dpi = 1.0,
                     });
-    renderer_create_layouts(engine_get_renderer(engine));
+    renderer_create_buckets(engine_get_renderer(engine));
     renderer = engine_get_renderer(engine);
   }
 
@@ -49,18 +69,22 @@ EngineStatus engine_init(Engine *engine) {
     job_system_init(engine->job_system, 1);
   }
 
-  UBOManager *ubo;
   {
-    // === UBO ===
-    ubo = rem_new_ubo();
-    ubo_init(ubo);
+    // === UBO pools (view, environment) + materials (after the pipelines) ===
+    engine_ubo_init(&engine->ubo);
+
+    // create shared view bindgroup
+    engine->views_bindgroup = ubo_create_bindgroup(
+        engine->ubo.view, ViewUBO_View, &mvp_layout, SCENE_GROUP);
   }
+  material_manager_init(&engine->materials);
 
   Scene *scene;
   {
     // === Scene and Selection system
     scene = engine_add_scene(engine, &(SceneCreateDescriptor){
-                                         .ubo = ubo,
+                                         .ubo = &engine->ubo,
+                                         .materials = &engine->materials,
                                          .viewport =
                                              &(ViewportCreateDescriptor){
                                                  .fov = 32.0f,
@@ -89,12 +113,17 @@ EngineStatus engine_init(Engine *engine) {
 
     // clang-format off
     renderer_add_draw_callback(renderer,
-                               ubo_draw_callback,
-			       (void *)ubo,
+                               engine_ubo_draw_callback,
+			       (void *)&engine->ubo,
                                RendererDrawMode_All);
 
     renderer_add_draw_callback(renderer,
-			       renderer_draw_layout_callback,
+                               material_manager_draw_callback,
+			       (void *)&engine->materials,
+                               RendererDrawMode_All);
+
+    renderer_add_draw_callback(renderer,
+			       renderer_draw_bucket_callback,
 			       (void *)engine_get_renderer(engine),
 			       RendererDrawMode_All);
 
@@ -110,7 +139,18 @@ EngineStatus engine_init(Engine *engine) {
     // clang-format on
   }
 
-  scene_system_create_grid(scene, engine_get_renderer(engine));
+  Mesh *grid = scene_add_grid(scene);
+  GridMaterialUniform uniform = {
+      .size = 100.0f,
+      .cell_size = 100.0f,
+      .thickness = 44.0f,
+      .color = {0.5f, 0.5f, 0.5f, 1.0f},
+  };
+  const Material *grid_material =
+      engine_new_material(engine, Material_Grid, &uniform);
+
+  engine_mesh_set_material(engine, grid, MeshMaterial_Texture, grid_material);
+
   engine_scene_add_mesh(engine, scene->grid, NULL,
                         EngineAddFlag_Unselectable | EngineAddFlag_TreeHide);
 
@@ -135,11 +175,58 @@ EngineStatus engine_init(Engine *engine) {
   return EngineStatus_Success;
 }
 
+EngineStatus engine_destroy(Engine *engine) {
+
+  // TODO
+  ubo_destroy(engine->ubo.environment);
+  ubo_destroy(engine->ubo.view);
+  ubo_destroy(engine->ubo.mesh);
+
+  for (uint8_t i = 0; i < engine->scenes.count; i++)
+    scene_destroy(engine->scenes.entries[i]);
+
+  wgpuBindGroupRelease(engine->views_bindgroup);
+  wgpuBindGroupRelease(engine->environment_bindgroup);
+
+  memset(engine, 0, sizeof(*engine));
+
+  return EngineStatus_Success;
+}
+
 EngineStatus engine_set_active_scene(Engine *engine, Scene *scene) {
 
   for (uint8_t i = 0; i < engine->scenes.count; i++) {
     if (engine->scenes.entries[i] == scene) {
       engine->scenes.active = scene;
+      engine_update_environment_bindgroup(engine, scene);
+
+      // bind scene view and environment to render passes
+      Scene *active_scene = engine_get_active_scene(engine);
+
+      const UBOSlot *view_slot = &active_scene->view;
+      const uint32_t view_offset =
+          ubo_offset(engine->ubo.view, ViewUBO_View, view_slot->id);
+
+      const UBOSlot *env_slot = &active_scene->environment.ubo_slot;
+
+      Renderer *renderer = engine_get_renderer(engine);
+
+      for (RendererDrawMode m = 0; m < RendererDrawMode_COUNT; m++) {
+        RenderPassList *render_pass_list = &renderer->mesh_pass[m];
+
+        for (uint8_t l = 0; l < render_pass_list->count; l++) {
+          RenderPass *render_pass = &render_pass_list->layers[l];
+
+          render_pass_set_bindgroup(render_pass, SCENE_GROUP,
+                                    engine->views_bindgroup, &view_offset, 1);
+
+          render_pass_set_bindgroup(render_pass, ENVIRONMENT_GROUP,
+                                    engine->environment_bindgroup, NULL, 0);
+
+          // if ((1 << m) == RendererDrawMode_Texture) {          }
+        }
+      }
+
       return EngineStatus_Success;
     }
   }
@@ -150,21 +237,125 @@ EngineStatus engine_set_active_scene(Engine *engine, Scene *scene) {
   return EngineStatus_UnfoundEntity;
 }
 
+void engine_update_environment_bindgroup(Engine *engine, Scene *scene) {
+
+  ShadowMap *shadow_map = &engine_get_renderer(engine)->shadow_map;
+  UBO *environment = scene->ubo->environment;
+
+  WGPUBuffer env_buffer =
+      ubo_buffer_handle(engine->ubo.environment, EnvironmentUBO_Environment);
+
+  uint32_t env_offset =
+      ubo_offset(engine->ubo.environment, EnvironmentUBO_Environment,
+                 scene->environment.ubo_slot.id);
+
+  WGPUBuffer light_buffer =
+      ubo_buffer_handle(engine->ubo.environment, EnvironmentUBO_LightList);
+
+  WGPUBuffer probe_buffer =
+      ubo_buffer_handle(engine->ubo.environment, EnvironmentUBO_ProbeList);
+
+  WGPUTextureView skybox = scene->environment.skybox.view;
+
+  // TODO make a method for attachvement view getter
+  WGPUTextureView reflection_plane =
+      scene->probes.reflection_plane.pass.color.attachment.view;
+  WGPUTextureView reflection_probe =
+      scene->probes.reflection_probe.pass.color.attachment.view;
+
+#ifdef RENDER_SHADOW_AS_COLOR
+  WGPUTextureView shadow_map_point =
+      shadow_map_color_view(shadow_map, ShadowMapLightType_Point);
+  WGPUTextureView shadow_map_directional =
+      shadow_map_color_view(shadow_map, ShadowMapLightType_Directional);
+#else
+  WGPUTextureView shadow_map_point =
+      shadow_map_depth_view(shadow_map, ShadowMapLightType_Point);
+
+  WGPUTextureView shadow_map_directional =
+      shadow_map_depth_view(shadow_map, ShadowMapLightType_Directional);
+#endif
+
+  WGPUBindGroupLayout layout = wgpuDeviceCreateBindGroupLayout(
+      context_device(), &pbr_lighting_bind_group);
+
+  engine->environment_bindgroup = wgpuDeviceCreateBindGroup(
+      context_device(),
+      &(WGPUBindGroupDescriptor){
+          .label = "Engine Environment Bindgroup",
+          .layout = layout,
+          .entryCount = 10,
+          .entries =
+              (WGPUBindGroupEntry[]){
+                  {
+                      .binding = 0,
+                      .buffer = env_buffer,
+                      .offset = env_offset,
+                      .size = sizeof(SceneEnvironmentUniform),
+                  },
+                  {
+                      .binding = 1,
+                      .buffer = light_buffer,
+                      .offset = 0,
+                      .size = sizeof(LightListUniform),
+                  },
+                  {
+                      .binding = 2,
+                      .buffer = probe_buffer,
+                      .offset = 0,
+                      .size = sizeof(ProbeListUniform),
+                  },
+                  {
+                      .binding = 3,
+                      .textureView = std_texture_view(TextureViewType_DepthCubeArray),
+                  },
+                  {
+                      .binding = 4,
+                      .textureView = std_texture_view(TextureViewType_Depth2DArray),
+                  },
+                  {
+                      .binding = 5,
+                      .sampler = std_sampler(SamplerType_Depth),
+                  },
+                  {
+                      .binding = 6,
+                      .textureView = std_texture_view(TextureViewType_Float2DArray),
+                  },
+                  {
+                      .binding = 7,
+                      .textureView = std_texture_view(TextureViewType_FloatCubeArray),
+                  },
+                  {
+                      .binding = 8,
+                      .textureView = std_texture_view(TextureViewType_FloatCube),
+                  },
+                  {
+                      .binding = 9,
+                      .sampler = std_sampler(SamplerType_Linear),
+                  },
+              },
+      });
+
+  wgpuBindGroupLayoutRelease(layout);
+}
+
 void engine_init_reflection_pass(ProbeList *list, Renderer *renderer,
                                  Scene *scene) {
-
   const MeshRefList *reflective_mesh_lists;
   scene_mesh_query_from_pipeline(scene, RenderPipelineType_Reflection,
                                  &reflective_mesh_lists);
 
-  RenderPassLayoutListDescriptor reflection_draw_list = {
+  RenderPassBucketListDescriptor reflection_draw_list = {
       .count = reflective_mesh_lists->count,
   };
 
   for (uint8_t i = 0; i < reflective_mesh_lists->count; i++)
-    reflection_draw_list.entries[i] = (RenderPassLayoutDescriptor){
-        .shader = MeshShader_Reflection,
-        .topology_callback = mesh_topology_base,
+    reflection_draw_list.entries[i] = (RenderPassBucketDescriptor){
+        .pipeline = RenderPipelineType_Reflection,
+        .topology = MeshTopologyType_Base,
+        .type = RenderPassBucketType_Material,
+        .material = MeshMaterial_Texture,
+        .any_pipeline = true, // every textured mesh is reflected
     };
 
   // grid reflection
@@ -200,7 +391,6 @@ void engine_init_reflection_pass(ProbeList *list, Renderer *renderer,
 
 // Create transform gizmos and add them to editor gizmo
 void engine_init_gizmo(Engine *engine, Gizmo *gizmo) {
-
   Scene *scene = engine_get_active_scene(engine);
 
   gizmo_create(gizmo, &(GizmoCreateDescriptor){

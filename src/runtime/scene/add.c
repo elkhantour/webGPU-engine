@@ -5,6 +5,7 @@
 
 #include "backend/logger.h"
 #include "backend/registry.h"
+#include "backend/resource_manager.h"
 #include "backend/shaders/core.h"
 #include "backend/ubo.h"
 #include "core.h"
@@ -27,6 +28,7 @@
 #include "runtime/probe/reflection/probe.h"
 #include "runtime/probe/uniform.h"
 #include "runtime/scene/editor_mesh/camera/camera.h"
+#include "runtime/scene/editor_mesh/grid/grid.h"
 #include "runtime/scene/editor_mesh/light/ambient.h"
 #include "runtime/scene/editor_mesh/light/point.h"
 #include "runtime/scene/editor_mesh/light/spot.h"
@@ -80,21 +82,20 @@ SceneEditorMeshList *scene_add_point_light(Scene *scene,
   SEMCreateDescriptor sem_desc = {
       .camera = scene->active_camera,
       .viewport = &scene->viewport,
+      .icon_material = scene_icon_material(scene),
       .target_list_index = list->count - 1,
   };
 
   if (flag & LightCreateFlag_Shadow) {
 
     for (uint8_t i = 0; i < PROJECTION_VIEW_COUNT; i++)
-      light->ubo_projection[i] =
-          ubo_new_entry(scene->ubo, UBOType_ViewProjection);
+      light->ubo_projection[i] = ubo_new_entry(scene->ubo->view, ViewUBO_View);
 
     point_light_projection_update(light);
 
     for (uint8_t i = 0; i < PROJECTION_VIEW_COUNT; i++)
-      ubo_upload_entry(scene->ubo, UBOType_ViewProjection,
+      ubo_upload_entry(scene->ubo->view, ViewUBO_View,
                        &light->ubo_projection[i]);
-
 
     sem_point_light_shadow_create(sem, light, &sem_desc);
   } else {
@@ -102,7 +103,8 @@ SceneEditorMeshList *scene_add_point_light(Scene *scene,
   }
 
   light_list_uniform_update(&scene->lights);
-  ubo_upload_entry(scene->ubo, UBOType_LightList, &scene->lights.ubo_slot);
+  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_LightList,
+                   &scene->lights.ubo_slot);
 
   return sem;
 }
@@ -138,16 +140,16 @@ SceneEditorMeshList *scene_add_spot_light(Scene *scene,
   SEMCreateDescriptor sem_desc = {
       .camera = scene->active_camera,
       .viewport = &scene->viewport,
+      .icon_material = scene_icon_material(scene),
       .target_list_index = list->count - 1,
   };
 
   if (flag & LightCreateFlag_Shadow) {
 
-    light->ubo_projection = ubo_new_entry(scene->ubo, UBOType_ViewProjection);
+    light->ubo_projection = ubo_new_entry(scene->ubo->view, ViewUBO_View);
 
     spot_light_projection_update(light);
-    ubo_upload_entry(scene->ubo, UBOType_ViewProjection,
-                     &light->ubo_projection);
+    ubo_upload_entry(scene->ubo->view, ViewUBO_View, &light->ubo_projection);
 
     sem_spot_light_shadow_create(sem, light, &sem_desc);
   } else {
@@ -156,7 +158,8 @@ SceneEditorMeshList *scene_add_spot_light(Scene *scene,
 
   // update UBO
   light_list_uniform_update(&scene->lights);
-  ubo_upload_entry(scene->ubo, UBOType_LightList, &scene->lights.ubo_slot);
+  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_LightList,
+                   &scene->lights.ubo_slot);
 
   return sem;
 }
@@ -193,11 +196,13 @@ SceneEditorMeshList *scene_add_ambient_light(Scene *scene,
                            &(SEMCreateDescriptor){
                                .camera = scene->active_camera,
                                .viewport = &scene->viewport,
+                               .icon_material = scene_icon_material(scene),
                                .target_list_index = list->count - 1,
                            });
 
   light_list_uniform_update(&scene->lights);
-  ubo_upload_entry(scene->ubo, UBOType_LightList, &scene->lights.ubo_slot);
+  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_LightList,
+                   &scene->lights.ubo_slot);
 
   return sem;
 }
@@ -233,16 +238,16 @@ SceneEditorMeshList *scene_add_sun_light(Scene *scene, SunLightDescriptor *desc,
   SEMCreateDescriptor sem_desc = {
       .camera = scene->active_camera,
       .viewport = &scene->viewport,
+      .icon_material = scene_icon_material(scene),
       .target_list_index = list->count - 1, // DEBUG UNSURE,
   };
 
   if (flag & LightCreateFlag_Shadow) {
 
-    light->ubo_projection = ubo_new_entry(scene->ubo, UBOType_ViewProjection);
+    light->ubo_projection = ubo_new_entry(scene->ubo->view, ViewUBO_View);
 
     sun_light_projection_update(light);
-    ubo_upload_entry(scene->ubo, UBOType_ViewProjection,
-                     &light->ubo_projection);
+    ubo_upload_entry(scene->ubo->view, ViewUBO_View, &light->ubo_projection);
 
     sem_sun_light_shadow_create(sem, light, &sem_desc);
 
@@ -251,7 +256,8 @@ SceneEditorMeshList *scene_add_sun_light(Scene *scene, SunLightDescriptor *desc,
   }
 
   light_list_uniform_update(&scene->lights);
-  ubo_upload_entry(scene->ubo, UBOType_LightList, &scene->lights.ubo_slot);
+  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_LightList,
+                   &scene->lights.ubo_slot);
 
   return sem;
 }
@@ -295,6 +301,7 @@ SceneEditorMeshList *scene_add_camera(Scene *scene,
                     &(SEMCreateDescriptor){
                         .camera = scene->active_camera,
                         .viewport = &scene->viewport,
+                        .icon_material = scene_icon_material(scene),
                         .target_list_index = scene->cameras.count - 1,
                     });
 
@@ -319,17 +326,18 @@ scene_add_probe_reflection_grid(Scene *scene,
       &scene->editor_meshes,
       RegEntryType_SceneEditorMeshList_ProbeReflectionGrid);
 
-  sem_probe_reflection_grid_create(sem_grid, new_grid,
-                                   &(SEMCreateDescriptor){
-                                       .camera = scene->active_camera,
-                                       .viewport = &scene->viewport,
-                                       .target_list_index = 0,
-                                   });
+  sem_probe_reflection_grid_create(
+      sem_grid, new_grid,
+      &(SEMCreateDescriptor){
+          .camera = scene->active_camera,
+          .viewport = &scene->viewport,
+          .icon_material = scene_icon_material(scene),
+          .target_list_index = 0,
+      });
 
   // add probes to ubo list
   for (uint16_t i = 0; i < new_grid->probes.count; i++) {
     ProbeReflection *probe = new_grid->probes.entries[i];
-    UBOManager *ubo = scene->ubo;
 
     {
       probe->ubo_uniform = probe_list_uniform_new_entry(
@@ -340,14 +348,19 @@ scene_add_probe_reflection_grid(Scene *scene,
     {
       // add each views
       for (uint8_t v = 0; v < PROBE_REFLECTION_VIEW_COUNT; v++)
-        probe->ubo_camera[v] = ubo_new_entry(scene->ubo, UBOType_Camera);
+        probe->ubo_camera[v] = ubo_new_entry(scene->ubo->view, ViewUBO_View);
+
       probe_reflection_update_camera(probe);
+
+      for (uint8_t v = 0; v < PROBE_REFLECTION_VIEW_COUNT; v++)
+        ubo_upload_entry(scene->ubo->view, ViewUBO_View, &probe->ubo_camera[v]);
     }
   }
 
   // update UBO for probe count
   probe_list_update_uniform(&scene->probes);
-  ubo_upload_entry(scene->ubo, UBOType_ProbeList, &scene->probes.ubo_slot);
+  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_ProbeList,
+                   &scene->probes.ubo_slot);
 
   return sem_grid;
 }
@@ -363,8 +376,6 @@ scene_add_probe_reflection_plane(Scene *scene,
   if (dest)
     *dest = probe;
 
-  probe_reflection_plane_create(probe, desc);
-
   // create scene object
   SceneEditorMeshList *sem = sem_list_array_new_entry(
       &scene->editor_meshes,
@@ -377,12 +388,11 @@ scene_add_probe_reflection_plane(Scene *scene,
       &(SEMCreateDescriptor){
           .camera = scene->active_camera,
           .viewport = &scene->viewport,
+          .icon_material = scene_icon_material(scene),
           .target_list_index = SCENE_EDITOR_MESH_TARGET_UNDEFINED,
       });
 
   // add probes to ubo list
-  UBOManager *ubo = scene->ubo;
-
   {
     probe->ubo_uniform = probe_list_uniform_new_entry(
         scene->probes.ubo_slot.uniform, ProbeType_ReflectionPlane);
@@ -390,13 +400,15 @@ scene_add_probe_reflection_plane(Scene *scene,
   }
 
   {
-    probe->ubo_camera = ubo_new_entry(scene->ubo, UBOType_Camera);
+    probe->ubo_camera = ubo_new_entry(scene->ubo->view, ViewUBO_View);
     probe_reflection_plane_update_camera(probe);
+    ubo_upload_entry(scene->ubo->view, ViewUBO_View, &probe->ubo_camera);
   }
 
   // update Probe List UBO for probe count
   probe_list_update_uniform(&scene->probes);
-  ubo_upload_entry(scene->ubo, UBOType_ProbeList, &scene->probes.ubo_slot);
+  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_ProbeList,
+                   &scene->probes.ubo_slot);
 
   return sem;
 }
@@ -411,11 +423,8 @@ scene_add_probe_reflection_plane(Scene *scene,
 
 SceneStatus scene_add_mesh(Scene *scene, Mesh *mesh, const char *layer) {
 
-  // bind new mesh uniform to UBO and copy previous mesh uniform data
+  // per-mesh GPU data now lives in the render bucket instances
   mesh_ref_list_insert(&scene->meshes, mesh);
-  mesh->ubo_slot = ubo_new_entry(scene->ubo, UBOType_Mesh);
-  mesh_uniform_update(mesh);
-  ubo_upload_entry(scene->ubo, UBOType_Mesh, &mesh->ubo_slot);
 
   return SceneStatus_Success;
 }
@@ -429,4 +438,21 @@ void scene_add_mesh_ref_list(Scene *scene, MeshRefList *list,
                              const char *layer) {
   for (size_t i = 0; i < list->count; i++)
     scene_add_mesh(scene, list->entries[i], layer);
+}
+
+// TODO is it necessary to have one grid per scene ? Maybe just move it to the
+// engine itself?
+Mesh *scene_add_grid(Scene *scene) {
+
+  Mesh *grid = rem_new_mesh();
+  sem_grid_create(grid, &(GridUniform){
+                            .size = 100.0f,
+                            .cell_size = 100.0f,
+                            .thickness = 44.0f,
+                            .color = {0.5f, 0.5f, 0.5f, 1.0f},
+                        });
+
+  scene->grid = grid;
+
+  return grid;
 }

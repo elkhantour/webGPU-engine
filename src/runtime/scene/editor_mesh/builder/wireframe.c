@@ -1,7 +1,11 @@
 #include "wireframe.h"
 
+#include <string.h>
+
 #include "backend/shaders/core.h"
 #include "runtime/geometry/line/core.h"
+#include "backend/shaders/include/bind_layouts.h"
+#include "runtime/material/uniform.h"
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/shader/core.h"
 #include "runtime/mesh/topology/core.h"
@@ -44,12 +48,10 @@ void sem_create_wireframe(Mesh *mesh,
                 .pipeline = std_render_pipeline(RenderPipelineType_Line),
             });
 
-  const float line_thickness = LINE_THICKNESS_BASE;
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 1, 1,
-                             (void *)&line_thickness, ShaderUpdateFlag_None);
-
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 1, 0,
-                             desc->color, ShaderUpdateFlag_None);
+  WireframeMaterialUniform line = {.thickness = LINE_THICKNESS_BASE};
+  memcpy(line.color, desc->color, sizeof(vec4));
+  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture),
+                             MATERIAL_GROUP, 0, &line, ShaderUpdateFlag_None);
 
   // set override topology and shader as wireframe
   mesh_topology_set_override(mesh, mesh_topology_wireframe(mesh));
@@ -60,22 +62,24 @@ void sem_create_wireframe(Mesh *mesh,
  */
 void sem_wireframe_select_callback(SEMHighlightCallback *desc) {
 
-  Shader *shader = mesh_shader(desc->sem->mesh, MeshShader_Texture);
+  Shader *shader = mesh_shader(desc->sem->mesh, MeshShaderType_Texture);
 
-  const float line_thickness = LINE_THICKNESS_STRONG;
-  shader_update_uniform_data(shader, 1, 1, (void *)&line_thickness,
-                             ShaderUpdateFlag_None);
-  shader_update_uniform_data(shader, 1, 0, &(color){1.0f, 0.0f, 0.0f, 1.0f},
+  WireframeMaterialUniform line = {
+      .color = {1.0f, 0.0f, 0.0f, 1.0f},
+      .thickness = LINE_THICKNESS_STRONG,
+  };
+  shader_update_uniform_data(shader, MATERIAL_GROUP, 0, &line,
                              ShaderUpdateFlag_None);
 }
 
 void sem_wireframe_deselect_callback(SEMHighlightCallback *desc) {
 
-  Shader *shader = mesh_shader(desc->sem->mesh, MeshShader_Texture);
+  Shader *shader = mesh_shader(desc->sem->mesh, MeshShaderType_Texture);
 
-  const float line_thickness = LINE_THICKNESS_BASE;
-  shader_update_uniform_data(shader, 1, 1, (void *)&line_thickness,
-                             ShaderUpdateFlag_None);
-  shader_update_uniform_data(shader, 1, 0, &(color){0.0f, 0.0f, 0.0f, 1.0f},
+  WireframeMaterialUniform line = {
+      .color = {0.0f, 0.0f, 0.0f, 1.0f},
+      .thickness = LINE_THICKNESS_BASE,
+  };
+  shader_update_uniform_data(shader, MATERIAL_GROUP, 0, &line,
                              ShaderUpdateFlag_None);
 }

@@ -3,7 +3,9 @@
 #include "backend/context.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
+#include "backend/instances.h"
 #include "backend/shaders/core.h"
+#include "runtime/mesh/ubo.h"
 #include "webgpu/webgpu.h"
 #include <math.h>
 #include <stdint.h>
@@ -43,7 +45,8 @@ void frustum_planes_from_matrix(FrustumPlanes *out, const mat4 m) {
 FrustumStatus compute_pass_frustum_create(FrustumPass *pass,
                                           const FrustumPassDescriptor *desc) {
 
-  if (!desc->bounds || !desc->batches || desc->batch_count == 0 ||
+  if (!desc->meshes || !desc->instances || !desc->batches ||
+      desc->batch_count == 0 ||
       desc->batch_count > FRUSTUM_BATCH_CAPACITY) {
     logger_add(
         LoggerFlag_Error,
@@ -54,7 +57,9 @@ FrustumStatus compute_pass_frustum_create(FrustumPass *pass,
 
   memset(pass, 0, sizeof(*pass));
   pass->label = desc->label;
-  pass->bounds = desc->bounds;
+  pass->meshes = desc->meshes;
+  pass->mesh_capacity = desc->mesh_capacity;
+  pass->instances = desc->instances;
   pass->instance_capacity = desc->instance_capacity;
   pass->batch_count = desc->batch_count;
 
@@ -83,48 +88,70 @@ FrustumStatus compute_pass_frustum_create(FrustumPass *pass,
   }
   pass->visible_capacity = cursor;
 
-  pass->buffers[FRUSTUM_BUFFER_UNIFORM] =
-      rem_new_buffer(&(WGPUBufferDescriptor){
-          .label = "Frustum Pass Uniform",
-          .usage = WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst,
-          .size = sizeof(FrustumUniform),
-      });
+  const uint64_t args_size = (uint64_t)desc->batch_count * FRUSTUM_ARGS_STRIDE;
+  const uint64_t offsets_size = (uint64_t)desc->batch_count * sizeof(uint32_t);
 
-  pass->buffers[FRUSTUM_BUFFER_VISIBLE] =
-      rem_new_buffer(&(WGPUBufferDescriptor){
-          .label = "Frustum Pass Visible Indices",
-          .usage = WGPUBufferUsage_Storage,
-          .size = (uint64_t)cursor * sizeof(uint32_t),
-      });
+  const struct {
+    size_t index; // slot in pass->buffers
+    const char *label;
+    WGPUBufferUsage usage;
+    uint64_t size;
+    void *data;
+  } buffers[] = {
+      {
+          FRUSTUM_BUFFER_UNIFORM,
+          "Frustum Pass Uniform",
+          WGPUBufferUsage_Uniform | WGPUBufferUsage_CopyDst,
+          sizeof(FrustumUniform),
+          &pass->uniform,
+      },
 
-  pass->buffers[FRUSTUM_BUFFER_DRAW_ARGS] =
-      rem_new_buffer(&(WGPUBufferDescriptor){
-          .label = "Frustum Pass Draw Args",
-          .usage = WGPUBufferUsage_Storage | WGPUBufferUsage_Indirect |
-                   WGPUBufferUsage_CopyDst,
-          .size = (uint64_t)desc->batch_count * FRUSTUM_ARGS_STRIDE,
-      });
+      {
+          FRUSTUM_BUFFER_VISIBLE,
+          "Frustum Pass Visible Indices",
+          WGPUBufferUsage_Storage,
+          (uint64_t)cursor * sizeof(uint32_t),
+          NULL,
+      },
 
-  pass->buffers[FRUSTUM_BUFFER_ARGS_INIT] =
-      rem_new_buffer(&(WGPUBufferDescriptor){
-          .label = "Frustum Pass Draw Args Template",
-          .usage = WGPUBufferUsage_CopySrc | WGPUBufferUsage_CopyDst,
-          .size = (uint64_t)desc->batch_count * FRUSTUM_ARGS_STRIDE,
-      });
+      {
+          FRUSTUM_BUFFER_DRAW_ARGS,
+          "Frustum Pass Draw Args",
+          WGPUBufferUsage_Storage | WGPUBufferUsage_Indirect |
+              WGPUBufferUsage_CopyDst,
+          args_size,
+          NULL,
+      },
 
-  pass->buffers[FRUSTUM_BUFFER_BATCH_OFFSETS] =
-      rem_new_buffer(&(WGPUBufferDescriptor){
-          .label = "Frustum Pass Batch Offsets",
-          .usage = WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst,
-          .size = (uint64_t)desc->batch_count * sizeof(uint32_t),
-      });
+      {
+          FRUSTUM_BUFFER_ARGS_INIT,
+          "Frustum Pass Draw Args Template",
+          WGPUBufferUsage_CopySrc | WGPUBufferUsage_CopyDst,
+          args_size,
+          args,
+      },
 
-  rem_write_buffer(pass->buffers[FRUSTUM_BUFFER_ARGS_INIT], 0, args,
-                   desc->batch_count * FRUSTUM_ARGS_STRIDE, REMWriteFlag_None);
-  rem_write_buffer(pass->buffers[FRUSTUM_BUFFER_BATCH_OFFSETS], 0, offsets,
-                   desc->batch_count * sizeof(uint32_t), REMWriteFlag_None);
-  rem_write_buffer(pass->buffers[FRUSTUM_BUFFER_UNIFORM], 0, &pass->uniform,
-                   sizeof(FrustumUniform), REMWriteFlag_None);
+      {
+          FRUSTUM_BUFFER_BATCH_OFFSETS,
+          "Frustum Pass Batch Offsets",
+          WGPUBufferUsage_Storage | WGPUBufferUsage_CopyDst,
+          offsets_size,
+          offsets,
+      },
+  };
+
+  static const uint8_t BUFFER_COUNT = sizeof(buffers) / sizeof(buffers[0]);
+  for (size_t i = 0; i < BUFFER_COUNT; i++) {
+    pass->buffers[buffers[i].index] = rem_new_buffer(&(WGPUBufferDescriptor){
+        .label = buffers[i].label,
+        .usage = buffers[i].usage,
+        .size = buffers[i].size,
+    });
+
+    if (buffers[i].data)
+      rem_write_buffer(pass->buffers[buffers[i].index], 0, buffers[i].data,
+                       buffers[i].size, REMWriteFlag_None);
+  }
 
   compute_pass_frustum_cache_resources(pass);
 
@@ -140,7 +167,7 @@ void compute_pass_frustum_destroy(FrustumPass *pass) {
     wgpuBindGroupRelease(pass->bindgroup);
     pass->bindgroup = NULL;
   }
-  // pass->bounds is borrowed, not destroyed here
+  // meshes / instances are borrowed, not destroyed here
 }
 
 /* ------------------------------------------------------------- resources -- */
@@ -166,43 +193,48 @@ static void compute_pass_frustum_cache_resources(FrustumPass *pass) {
       },
       {
           .binding = 1,
-          .buffer = pass->bounds,
-          .size = (uint64_t)pass->instance_capacity * sizeof(FrustumAABB),
+          .buffer = pass->meshes,
+          .size = (uint64_t)pass->mesh_capacity * sizeof(MeshUniform),
       },
       {
           .binding = 2,
+          .buffer = pass->instances,
+          .size = (uint64_t)pass->instance_capacity * sizeof(InstanceRef),
+      },
+      {
+          .binding = 3,
           .buffer = pass->buffers[FRUSTUM_BUFFER_VISIBLE],
           .size = (uint64_t)pass->visible_capacity * sizeof(uint32_t),
       },
       {
-          .binding = 3,
+          .binding = 4,
           .buffer = pass->buffers[FRUSTUM_BUFFER_DRAW_ARGS],
           .size = (uint64_t)pass->batch_count * FRUSTUM_ARGS_STRIDE,
       },
       {
-          .binding = 4,
+          .binding = 5,
           .buffer = pass->buffers[FRUSTUM_BUFFER_BATCH_OFFSETS],
-          .size = (uint64_t)pass->batch_count * sizeof(uint32_t), 
+          .size = (uint64_t)pass->batch_count * sizeof(uint32_t),
       },
   };
 
-  const int entries_count = sizeof(entries) / sizeof(entries[0]);
+  static const int ENTRIES_COUNT = sizeof(entries) / sizeof(entries[0]);
 
   pass->bindgroup = wgpuDeviceCreateBindGroup(
       context_device(), &(WGPUBindGroupDescriptor){
                             .label = "Frustum Pass Bind Group",
                             .layout = bind_group_layout,
-                            .entryCount = entries_count,
+                            .entryCount = ENTRIES_COUNT,
                             .entries = entries,
                         });
 
   wgpuBindGroupLayoutRelease(bind_group_layout);
 }
 
-FrustumStatus compute_pass_frustum_set_bounds(FrustumPass *pass,
-                                              WGPUBuffer bounds,
-                                              uint32_t instance_capacity) {
-  pass->bounds = bounds;
+FrustumStatus compute_pass_frustum_set_instances(FrustumPass *pass,
+                                                 WGPUBuffer instances,
+                                                 uint32_t instance_capacity) {
+  pass->instances = instances;
   pass->instance_capacity = instance_capacity;
   if (pass->instance_count > instance_capacity)
     pass->instance_count = instance_capacity;

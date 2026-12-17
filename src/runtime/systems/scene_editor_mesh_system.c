@@ -1,8 +1,10 @@
 #include "scene_editor_mesh_system.h"
 #include "backend/shadow_map/core.h"
 #include "backend/shadow_map/draw.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/light/list.h"
 #include "runtime/light/uniform.h"
+#include "runtime/mesh/uniform.h"
 #include "runtime/probe/core.h"
 #include "runtime/probe/uniform.h"
 #include "runtime/scene/editor_mesh/core.h"
@@ -52,6 +54,21 @@ void sem_list_system_toggle_visibility(SceneEditorMeshListArray *array,
 
  */
 
+/* upload queues (CPU entries are already written by the caller) */
+static inline void queue_light_list(const SEMTransform *desc) {
+  ubo_update_queue_insert(&desc->ubo->environment, EnvironmentUBO_LightList,
+                          desc->light_list->ubo_slot.id);
+}
+
+static inline void queue_probe_list(const SEMTransform *desc) {
+  ubo_update_queue_insert(&desc->ubo->environment, EnvironmentUBO_ProbeList,
+                          desc->probe_list->ubo_slot.id);
+}
+
+static inline void queue_view(const SEMTransform *desc, const UBOSlot *slot) {
+  ubo_update_queue_insert(&desc->ubo->view, ViewUBO_View, slot->id);
+}
+
 // Base transform
 
 #define _(Type, Label)                                                         \
@@ -62,10 +79,10 @@ void sem_list_system_toggle_visibility(SceneEditorMeshListArray *array,
     glm_vec3_copy((float *)desc->value, light->position);                      \
                                                                                \
     Label##_uniform_update(light);                                             \
-    mesh_set_position(desc->sem->mesh, desc->value);                           \
+    queue_light_list(desc);                                                    \
                                                                                \
-    ubo_update_queue_insert(desc->ubo, UBOType_LightList,                      \
-                            desc->light_list->ubo_slot.id);                    \
+    /* the icon mesh queues its own mesh pool entry */                         \
+    mesh_set_position(desc->sem->mesh, desc->value);                           \
   }                                                                            \
                                                                                \
   void sem_system_##Label##_set_rotation(const SEMTransform *desc) {}          \
@@ -98,18 +115,15 @@ static inline void sem_system_sun_light_update_shadow(const SEMTransform *);
 void sem_system_point_light_update_shadow(const SEMTransform *desc) {
 
   PointLight *light = (PointLight *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
   Renderer *renderer = desc->renderer;
 
   if (renderer_draw_mode(desc->renderer) == RendererDrawMode_Texture) {
 
-    // update light views properties (CPU) + update UBO entries
+    // light views (CPU) -> View entries, then queue them
     point_light_projection_update(light);
 
-    // add to write queue (CPU > GPU)
     for (uint8_t i = 0; i < PROJECTION_VIEW_COUNT; i++)
-      ubo_update_queue_insert(ubo, UBOType_ViewProjection,
-                              light->ubo_projection[i].id);
+      queue_view(desc, &light->ubo_projection[i]);
 
     ShadowMap *sm = &renderer->shadow_map;
     const size_t caster_index = shadow_map_point_light_index(sm, light);
@@ -121,15 +135,12 @@ void sem_system_point_light_update_shadow(const SEMTransform *desc) {
 void sem_system_spot_light_update_shadow(const SEMTransform *desc) {
 
   SpotLight *light = (SpotLight *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
   Renderer *renderer = desc->renderer;
 
   if (renderer_draw_mode(desc->renderer) == RendererDrawMode_Texture) {
 
     spot_light_projection_update(light);
-
-    ubo_update_queue_insert(ubo, UBOType_ViewProjection,
-                            light->ubo_projection.id);
+    queue_view(desc, &light->ubo_projection);
 
     ShadowMap *sm = &renderer->shadow_map;
     const size_t caster_index = shadow_map_spot_light_index(sm, light);
@@ -141,15 +152,12 @@ void sem_system_spot_light_update_shadow(const SEMTransform *desc) {
 void sem_system_sun_light_update_shadow(const SEMTransform *desc) {
 
   SunLight *light = (SunLight *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
   Renderer *renderer = desc->renderer;
 
   if (renderer_draw_mode(desc->renderer) == RendererDrawMode_Texture) {
 
     sun_light_projection_update(light);
-
-    ubo_update_queue_insert(ubo, UBOType_ViewProjection,
-                            light->ubo_projection.id);
+    queue_view(desc, &light->ubo_projection);
 
     ShadowMap *sm = &renderer->shadow_map;
     const size_t caster_index = shadow_map_sun_light_index(sm, light);
@@ -162,13 +170,11 @@ void sem_system_sun_light_update_shadow(const SEMTransform *desc) {
 void sem_system_point_light_shadow_set_position(const SEMTransform *desc) {
 
   PointLight *light = (PointLight *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
-  LightList *lights = desc->light_list;
 
   glm_vec3_copy((float *)desc->value, light->position);
 
   point_light_uniform_update(light);
-  ubo_update_queue_insert(ubo, UBOType_LightList, lights->ubo_slot.id);
+  queue_light_list(desc);
 
   mesh_set_position(desc->sem->mesh, desc->value);
   sem_system_point_light_update_shadow(desc);
@@ -177,13 +183,11 @@ void sem_system_point_light_shadow_set_position(const SEMTransform *desc) {
 void sem_system_spot_light_shadow_set_position(const SEMTransform *desc) {
 
   SpotLight *light = (SpotLight *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
-  LightList *lights = desc->light_list;
 
   glm_vec3_copy((float *)desc->value, light->position);
 
   spot_light_uniform_update(light);
-  ubo_update_queue_insert(ubo, UBOType_LightList, lights->ubo_slot.id);
+  queue_light_list(desc);
 
   mesh_set_position(desc->sem->mesh, desc->value);
   sem_system_spot_light_update_shadow(desc);
@@ -192,13 +196,11 @@ void sem_system_spot_light_shadow_set_position(const SEMTransform *desc) {
 void sem_system_sun_light_shadow_set_position(const SEMTransform *desc) {
 
   SunLight *light = (SunLight *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
-  LightList *lights = desc->light_list;
 
   glm_vec3_copy((float *)desc->value, light->position);
 
   sun_light_uniform_update(light);
-  ubo_update_queue_insert(ubo, UBOType_LightList, lights->ubo_slot.id);
+  queue_light_list(desc);
 
   mesh_set_position(desc->sem->mesh, desc->value);
   sem_system_sun_light_update_shadow(desc);
@@ -272,7 +274,6 @@ void sem_system_camera_set_position(const SEMTransform *desc) {
 void sem_system_probe_reflection_grid_bound_set_position(
     const SEMTransform *desc) {
 
-  ProbeReflectionGrid *grid = (ProbeReflectionGrid *)desc->sem->target;
   mesh_set_position(desc->sem->mesh, desc->value);
 }
 
@@ -288,25 +289,19 @@ void sem_system_probe_reflection_grid_set_position(const SEMTransform *desc) {
   ProbeReflection *probe = (ProbeReflection *)desc->sem->target;
   glm_vec3_copy(desc->sem->mesh->position, probe->position);
 
-  ProbeList *probes = desc->probe_list;
-
-  // update uniform cpu side
+  // probe list entry
   probe_reflection_update_uniform(probe);
+  queue_probe_list(desc);
 
-  // add to upload queue
-  ubo_update_queue_insert(desc->ubo, UBOType_ProbeList, probes->ubo_slot.id);
-
-  // update view cpu side
+  // 6 face views
   probe_reflection_update_camera(probe);
-
-  // add to upload queue
   for (uint8_t i = 0; i < PROBE_REFLECTION_VIEW_COUNT; i++)
-    ubo_update_queue_insert(desc->ubo, UBOType_Camera, probe->ubo_camera[i].id);
+    queue_view(desc, &probe->ubo_camera[i]);
 }
 
 void sem_system_probe_reflection_grid_set_rotation(const SEMTransform *desc) {}
 
-void sem_system_probe_reflection_grid_set_scale_(const SEMTransform *desc) {
+void sem_system_probe_reflection_grid_set_scale(const SEMTransform *desc) {
   // print_vec3(desc->offset);
 }
 
@@ -346,32 +341,29 @@ void sem_system_probe_reflection_grid_set_scale_(const SEMTransform *desc) {
 void sem_system_probe_reflection_plane_update_mesh_uniform(
     const SEMTransform *desc) {
 
-  MeshRefList reflection_meshes;
+  MeshRefList reflection_meshes = {0};
   // FIXME
   // renderer_query_meshes_with_flags(&desc->renderer->batches,
   //                                RendererMeshFlag_Reflection,
   //                                &reflection_meshes);
 
   ProbeReflectionPlane *probe = (ProbeReflectionPlane *)desc->sem->target;
-  UBOManager *ubo = desc->ubo;
-  ProbeList *probes = desc->probe_list;
-
   probe_reflection_plane_update_boundbox(probe);
 
   for (uint8_t i = 0; i < reflection_meshes.count; i++) {
 
     Mesh *mesh = reflection_meshes.entries[i];
 
-    MeshUniform *uniform = mesh_uniform(mesh);
-    bool intersect =
+    const bool intersect =
         aabb_intersect(&probe->boundbox, &mesh->topology.boundbox.world);
 
+    // the setters write the mesh pool entry themselves
     if (intersect) {
-      mesh_uniform_set_probe_reflection_plane(mesh, ubo);
+      mesh_set_probe_reflection_plane(mesh, (uint32_t)probe->ubo_uniform.id);
       // FIXME mesh_route_system_hide_mesh(desc->, desc->renderer,
       // pipeline_mesh);
     } else {
-      mesh_uniform_clear_probe_reflection_plane(mesh, ubo);
+      mesh_clear_probe_reflection_plane(mesh);
       // FIXME render_pass_enable_mesh(&probes->reflection_plane.pass,
       // pipeline_mesh);
     }
@@ -385,19 +377,14 @@ void sem_system_probe_reflection_plane_set_position(const SEMTransform *desc) {
   ProbeReflectionPlane *probe = (ProbeReflectionPlane *)desc->sem->target;
   glm_vec3_copy(desc->sem->mesh->position, probe->position);
   probe->signed_distance = glm_dot(probe->normal, probe->position);
+  probe_reflection_plane_update_boundbox(probe);
 
-  // update uniform cpu side
-  probe_reflection_plane_update_uniform(probe);
-
-  // add to upload queue
-  ubo_update_queue_insert(desc->ubo, UBOType_ProbeList,
-                          desc->probe_list->ubo_slot.id);
-
-  // update view cpu side
+  // mirrored view first: the plane uniform copies its view matrix
   probe_reflection_plane_update_camera(probe);
+  queue_view(desc, &probe->ubo_camera);
 
-  // add to upload queue
-  ubo_update_queue_insert(desc->ubo, UBOType_Camera, probe->ubo_camera.id);
+  probe_reflection_plane_update_uniform(probe);
+  queue_probe_list(desc);
 }
 
 void sem_system_probe_reflection_plane_set_rotation(const SEMTransform *desc) {}

@@ -13,11 +13,12 @@ void UI::InspectorMesh::transform_update_callback(Scene *scene,
                                                   Renderer *renderer,
                                                   void *user_data) {
 
-  ubo_update_queue_insert(scene->ubo, UBOType_Mesh,
-                          ((Mesh *)user_data)->ubo_slot.id);
+  // TODO Not sure if we want the mesh uniform to own the pool
+  // ubo_update_queue_insert(scene->ubo, UBOType_Mesh,
+  //                         ((Mesh *)user_data)->ubo_slot.id);
 
   selection_system_update_gizmo_pos_to_selection(&scene->gizmo,
-                                                 &scene->selection, scene->ubo);
+                                                 &scene->selection);
 }
 
 void UI::InspectorMesh::draw() {

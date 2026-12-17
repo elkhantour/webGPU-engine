@@ -1,3 +1,4 @@
+#include "include/bind_layouts.h"
 import core.types;
 import core.math;
 import core.transform;
@@ -14,7 +15,7 @@ struct GridData
     float  _padding;
 };
 
-[[vk::binding(0, 1)]] ConstantBuffer<GridData> uGrid;
+[[vk::binding(0, MATERIAL_GROUP)]] ConstantBuffer<GridData> uGrid;
 
 struct VertexOut
 {
@@ -24,21 +25,20 @@ struct VertexOut
 };
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input)
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID)
 {
-    Mesh mesh = uMesh;
-    Camera camera = uCamera;
-    Viewport viewport = uViewport;
+    RenderObject obj = instance_object(instance_id);
+    View view = uView;
 
     // Keep the grid below the camera's look-at point
-    float2 offset = float2(camera.lookat.x, camera.lookat.z);
+    float2 offset = float2(view.lookat.x, view.lookat.z);
     float4x4 translate = translation_matrix(float3(offset.x, 0.0, offset.y));
 
     VertexOut output;
-    output.Position = mul(viewport.projection,
-                      mul(camera.view,
+    output.Position = mul(view.projection,
+                      mul(view.view,
                       mul(translate,
-                      mul(mesh.model, float4(input.aPos, 1.0)))));
+                      mul(obj.world_transform, float4(input.aPos, 1.0)))));
     output.vCol = input.aCol;
     output.vUv  = input.aUv;
     return output;
@@ -47,9 +47,9 @@ VertexOut vs_main(VertexIn input)
 [shader("fragment")]
 float4 fs_main(VertexOut input) : SV_Target
 {
-    Camera camera = uCamera;
+    View view = uView;
     float2 vUv = input.vUv;
-    float2 offset = float2(camera.lookat.x, camera.lookat.z);
+    float2 offset = float2(view.lookat.x, view.lookat.z);
 
     // Setup grid
     float patternSize = 1.0 / uGrid.division;       // size of the tile

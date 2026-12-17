@@ -1,13 +1,13 @@
 #include "inspector.render.hpp"
 #include "backend/postfx/core.h"
-#include "backend/renderer/core.h"
 #include "backend/render_pass/core.h"
+#include "backend/renderer/core.h"
 #include "backend/shaders/core.h"
 #include "imgui/imgui.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/gui/components/input.hpp"
 #include "runtime/gui/components/tree_item.hpp"
 #include "runtime/gui/core.h"
-#include "runtime/mesh/draw.h"
 #include "runtime/mesh/shader/core.h"
 #include "runtime/systems/scene_system.h"
 #include <stdint.h>
@@ -35,8 +35,8 @@ void UI::RenderTab::draw() {
         {
           viewport_set_width(&scene->viewport, width);
           viewport_uniform_update(&scene->viewport);
-          ubo_update_queue_insert(scene->ubo, UBOType_Viewport,
-                                  ubo_slot_id(&scene->viewport.ubo_slot));
+          ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+                                  ubo_slot_id(&scene->view));
         }
         // update scene render texture
         renderer_update_pass_texture(renderer, width, height, multisample, dpi);
@@ -52,8 +52,8 @@ void UI::RenderTab::draw() {
         {
           viewport_set_height(&scene->viewport, height);
           viewport_uniform_update(&scene->viewport);
-          ubo_update_queue_insert(scene->ubo, UBOType_Viewport,
-                                  ubo_slot_id(&scene->viewport.ubo_slot));
+          ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+                                  ubo_slot_id(&scene->view));
         }
         // update scene render texture
         renderer_update_pass_texture(renderer, width, height, multisample, dpi);
@@ -109,8 +109,8 @@ void UI::RenderTab::draw() {
       if (UI::DragFloat(gui, "FOV", &style, &fov, 1.0f, 10.0f, 179.9f).draw()) {
         viewport_set_fov(&scene->viewport, fov);
         viewport_uniform_update(&scene->viewport);
-        ubo_update_queue_insert(scene->ubo, UBOType_Viewport,
-                                ubo_slot_id(&scene->viewport.ubo_slot));
+        ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+                                ubo_slot_id(&scene->view));
       }
     }
 
@@ -121,8 +121,8 @@ void UI::RenderTab::draw() {
               .draw()) {
         viewport_set_near_clip(&scene->viewport, near_clip);
         viewport_uniform_update(&scene->viewport);
-        ubo_update_queue_insert(scene->ubo, UBOType_Viewport,
-                                ubo_slot_id(&scene->viewport.ubo_slot));
+        ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+                                ubo_slot_id(&scene->view));
       }
     }
 
@@ -134,8 +134,8 @@ void UI::RenderTab::draw() {
 
         viewport_set_far_clip(&scene->viewport, far_clip);
         viewport_uniform_update(&scene->viewport);
-        ubo_update_queue_insert(scene->ubo, UBOType_Viewport,
-                                ubo_slot_id(&scene->viewport.ubo_slot));
+        ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+                                ubo_slot_id(&scene->view));
       }
     }
     ImGui::TreePop();

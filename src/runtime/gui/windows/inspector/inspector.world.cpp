@@ -109,7 +109,7 @@ void UI::WorldTab::on_resolution_change_point_light(
   // update each mesh bound shadow view
   for (size_t j = 0; j < shadow_meshes->count; j++) {
     Mesh *mesh = shadow_meshes->entries[j];
-    Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+    Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
     const PipelineBindingLightList *binding =
         shader_pipeline(shader)->bindings.light_list;
 
@@ -141,7 +141,7 @@ void UI::WorldTab::on_resolution_change_dir_light(
   // update each mesh bound shadow view
   for (size_t j = 0; j < shadow_meshes->count; j++) {
     Mesh *mesh = shadow_meshes->entries[j];
-    Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+    Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
     const PipelineBindingLightList *binding =
         shader_pipeline(shader)->bindings.light_list;
 
@@ -173,7 +173,7 @@ void UI::WorldTab::on_resolution_change_plane_reflection(
 
   for (size_t k = 0; k < reflection_meshes->count; k++) {
     Mesh *mesh = reflection_meshes->entries[k];
-    Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+    Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
     const PipelineBindingProbe *binding =
         shader_pipeline(shader)->bindings.probe;
 

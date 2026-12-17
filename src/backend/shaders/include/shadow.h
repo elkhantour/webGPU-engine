@@ -11,11 +11,12 @@
 
 #include <webgpu/webgpu.h>
 
+// group 0: the light's View (mvp_layout), group 1: instances
 static const PipelineBindingMVP shadow_mvp = {
-    .group = 0,
-    .projection = 0,
-    .view = 1,
-    .model = 2,
+    .group = SCENE_GROUP,
+    .projection = PIPELINE_BINDING_UNDEFINED,
+    .view = SCENE_VIEW_BINDING,
+    .model = PIPELINE_BINDING_UNDEFINED,
 };
 
 static const WGPUMultisampleState shadow_multisample = {
@@ -34,8 +35,8 @@ static const WGPUDepthStencilState shadow_stencil = {
 static const RenderPipelineStateObject layout_shadow = {
     .label = "Pipeline Bind Groups - Shadow",
     .shader_path = PATH_SHADER("shadow/shadow.wgsl"),
-    .bind_groups_count = 1,
-    .bind_groups = {&mp_layout},
+    .bind_groups_count = 2,
+    .bind_groups = {&mvp_layout, &instance_layout},
     .pipeline_attributes =
         {
             .multisample_state = &shadow_multisample,

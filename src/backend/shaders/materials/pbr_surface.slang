@@ -23,23 +23,22 @@ public struct PbrVertexOut {
 //   true  -> tangent is rotated by the model matrix (correct for rotated
 //   meshes) false -> tangent is passed through in object space (what pbr.wgsl
 //   did)
-public PbrVertexOut pbr_vertex(VertexIn input, Mesh mesh, Camera camera,
-                               Viewport viewport) {
+public PbrVertexOut pbr_vertex(VertexIn input, RenderObject obj, View view) {
 
-  float3 normal = normalize(mul((float3x3)mesh.modelInvTranspose, input.aNorm));
-  float3 tangent =
-      normalize(mul((float3x3)mesh.modelInvTranspose, input.aTan.xyz));
+  // upper 3x3 of the world transform (uniform scale, see local_to_world_dir)
+  float3 normal = normalize(local_to_world_dir(obj, input.aNorm));
+  float3 tangent = normalize(local_to_world_dir(obj, input.aTan.xyz));
 
-  // float3 tangent = normalize(mul((float3x3)mesh.model, input.aTan.xyz));
   tangent = normalize(tangent - normal * dot(normal, tangent));
   // re - orthogonalize
 
   float3 bitangent = input.aTan.w * cross(normal, tangent);
 
-  float4 world = local_to_world(mesh, input.aPos);
+  float4 world = local_to_world(obj, input.aPos);
 
   PbrVertexOut output;
-  output.vPosition = world_to_clip(viewport, camera, world);
+
+  output.vPosition = world_to_clip(view, world);
   output.vNormal = normal;
   output.vTangent = tangent;
   output.vBitangent = bitangent;

@@ -31,8 +31,8 @@ static const WGPUDepthStencilState selectable_stencil = {
 static const RenderPipelineStateObject layout_stencil = {
     .label = "Pipeline Bind Groups - Stencil",
     .shader_path = PATH_SHADER("stencil/stencil.wgsl"),
-    .bind_groups_count = 1,
-    .bind_groups = {&mvp_layout},
+    .bind_groups_count = 2,
+    .bind_groups = {&mvp_layout, &instance_layout},
     .bindings = {.mvp = &mvp_binding},
     .pipeline_attributes = {.stencil_state = &selectable_stencil},
 };

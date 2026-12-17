@@ -31,7 +31,8 @@ typedef struct {
   float _pad[56];
 } SceneEnvironmentUniform;
 
-void scene_environment_init(SceneEnvironment *);
+void scene_environment_init(SceneEnvironment *, UBO *);
+void scene_environment_destroy(SceneEnvironment *);
 
 void scene_environment_set_skybox(SceneEnvironment *, WGPUTexture,
                                   WGPUTextureView);

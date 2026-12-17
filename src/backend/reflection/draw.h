@@ -68,9 +68,9 @@ static inline void renderer_draw_plane_reflection(void *data) {
           rem_new_view(list->pass.depth.texture, &target_depth_desc);
 
       // update each mesh views/projections matrix
-      ProbeReflectionListPreprocessorData preprocessor_data = {
-          .camera_offset = probe->ubo_camera.id,
-      };
+      // FIXME ProbeReflectionListPreprocessorData preprocessor_data = {
+      //    .camera_offset = probe->ubo_camera.id,
+      //};
       // FIXME render_pass_update_all_preprocessor_data(&list->pass, &preprocessor_data);
 
       // draw pass
@@ -158,11 +158,11 @@ static inline void probe_reflection_grid_list_draw(Renderer *renderer,
           WGPUTextureView target_depth =
               rem_new_view(list->pass.depth.texture, &depth_view_desc);
 
-          ProbeReflectionListPreprocessorData preprocessor_data = {
-              .camera_offset = probe->ubo_camera[k].id};
+	  //FIXME  ProbeReflectionListPreprocessorData preprocessor_data = {
+	  //     .camera_offset = probe->ubo_camera[k].id};
 
           // update each mesh views/projections matrix
-          // FIXMErender_pass_update_all_preprocessor_data(&list->pass,
+          // FIXME render_pass_update_all_preprocessor_data(&list->pass,
           //                                         &preprocessor_data);
 
           // draw pass

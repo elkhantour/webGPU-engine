@@ -6,20 +6,22 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
+#include "backend/mesh_config.h"
 #include "backend/postfx/core.h"
-#include "backend/renderer/mesh_config.h"
+#include "backend/registry.h"
 #include "backend/shaders/core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/draw.h"
 #include "runtime/mesh/mesh.h"
 #include "runtime/pipeline/render.h"
+#include "utils/dyli.h"
 #include "utils/stli.h"
+
+#include "bucket.h"
 
 #define RENDER_PASS_VIEW_UNDEFINED 0
 #define RENDER_PASS_VIEW_OVERRIDE_NONE 0
 
 enum {
-  RENDER_PASS_MAX_DRAW_LIST = 32,
   RENDER_PASS_COUNT = 2,
   RENDER_PASS_VIEW_CAPACITY = 256,
 };
@@ -39,73 +41,12 @@ typedef void (*render_pass_list_draw_callback)(RenderPassList *);
 typedef enum {
   RenderPassStatus_Success,
   RenderPassStatus_OutOfBoundDrawIndex,
-  RenderPassStatus_LayoutUnfound,
+  RenderPassStatus_BucketUnfound,
   RenderPassStatus_DrawListUpdateError,
   RenderPassStatus_MeshAlreadyEnabled,
+  RenderPassStatus_AllocFail,
   RenderPassStatus_UndefError,
 } RenderPassStatus;
-
-typedef enum {
-  RenderPassLayoutAcceptStatus_Accepted,
-  RenderPassLayoutAcceptStatus_Hidden,
-  RenderPassLayoutAcceptStatus_Unmatch_DrawMode,
-  RenderPassLayoutAcceptStatus_Unmatch_Layer,
-  RenderPassLayoutAcceptStatus_Unmatch_Pipeline,
-  RenderPassLayoutAcceptStatus_Undefined_Shader,
-  RenderPassLayoutAcceptStatus_Outline,
-} RenderPassLayoutAcceptStatus;
-
-/**
-   Since the priority for hot path (draw loop) is cache hit, we reorganise the
-   data read the draw loop in a compact way (reducing spatial proximity).
-   We will define "Packet" as a keyword for every struct that serve this
-   purpose.
-
-        COLD PATH                                         HOT PATH
-            |------------------------------------------------|
-       Base Struct                                        Packet
-   .--------------------.                          .-------------------.
-   | Mesh               |                          | Mesh Draw Packet  |
-   |  + …               |                          |  + v attr         |
-   |  + …               |                          |  + i attr         |
-   |  + v attr          |   ====[ FILTER ]====>    |  + bindgroup      |
-   |  + i attr          |                          |  + pipeline       |
-   |  + …               |                          |  --- extras ---   |
-   |  + Shader          |                          |  + shader name    |
-   |     + …            |                          |  + mesh id        |
-   |     + bindgroup    |                          '-------------------'
-   |     + pipeline     |
-   |     + …            |
-   |  +…                |
-   |                    |
-   '--------------------'
-
-   Structured for human                            Structured for cache
-   readibility.                                    efficiency.
-
- */
-
-typedef struct {
-  MeshShader shader;
-  RenderPipelineType pipeline;
-  mesh_get_topology_callback topology_callback;
-  MeshDrawPacketList
-      drawn_meshes; // Compact and cache friendly data from mesh and shader
-} RenderPassLayout;
-
-typedef STATIC_LIST(RenderPassLayout,
-                    RENDER_PASS_MAX_DRAW_LIST) RenderPassLayoutList;
-
-typedef struct {
-  MeshShader shader;
-  RenderPipelineType pipeline;
-  mesh_get_topology_callback topology_callback;
-} RenderPassLayoutDescriptor;
-
-typedef struct {
-  RenderPassLayoutDescriptor entries[RENDER_PASS_MAX_DRAW_LIST];
-  size_t count;
-} RenderPassLayoutListDescriptor;
 
 // Descriptor
 typedef struct {
@@ -116,6 +57,25 @@ typedef struct {
   WGPURenderPassColorAttachment attachment;
 } RenderPassColor;
 
+enum {
+  RENDER_PASS_MAX_BINDGROUPS = 4,      // WebGPU default maxBindGroups
+  RENDER_PASS_MAX_DYNAMIC_OFFSETS = 4, // per bind group
+};
+
+/* one bind group the pass binds for all its buckets (scene, environment...) */
+typedef struct {
+  WGPUBindGroup handle;
+  uint32_t index; // group slot in the pipelines of this pass
+  uint32_t offsets[RENDER_PASS_MAX_DYNAMIC_OFFSETS];
+  uint32_t offset_count; // 0 = no dynamic offset
+} RenderPassBindGroup;
+
+/* compact: [0, count) are all set, no holes, no per-entry check at draw */
+typedef struct {
+  RenderPassBindGroup entries[RENDER_PASS_MAX_BINDGROUPS];
+  uint32_t count;
+} RenderPassBindGroupList;
+
 typedef struct {
   WGPUTexture texture;
   STATIC_LIST(WGPUTextureView, RENDER_PASS_VIEW_CAPACITY) views;
@@ -124,7 +84,7 @@ typedef struct {
 
 /**
    Basically a RenderPass is just a config with a color, depth attachment and a
-   builtin encoder to render layouts from the render layout.
+   builtin encoder to render buckets from the render bucket.
 */
 struct RenderPass {
   const char *label;
@@ -133,10 +93,17 @@ struct RenderPass {
   RenderPassDepth depth;
   RenderPipelineMultisampleCount multisample;
 
-  RenderPassLayoutList layouts;
+  RenderPassBucketList buckets;
 
   render_pass_draw_callback draw_callback;
   WGPUCommandEncoder command_encoder;
+
+  // Pass-level bind groups (scene / view, environment...): bound once, right
+  // after BeginRenderPass, and kept across every bucket's pipeline change.
+  // Change one between draws (per light, per probe face) with
+  // render_pass_set_bindgroup: no batch or bucket is touched.
+  RenderPassBindGroupList bindgroups;
+
   PostFx post_fx;
 };
 
@@ -187,7 +154,7 @@ typedef struct {
   int width;
   int height;
   RenderPipelineMultisampleCount multisample;
-  const RenderPassLayoutListDescriptor *draw_list;
+  const RenderPassBucketListDescriptor *draw_list;
 } RenderPassCreateDescriptor;
 
 struct RenderPassDrawOptions {
@@ -204,17 +171,26 @@ RenderPass *render_pass_list_insert_pass(RenderPassList *,
 
 void render_pass_list_update_child_passes_callback(RenderPassList *);
 
+/* frustum planes from the camera, applied to every bucket of every pass */
+void render_pass_list_set_view(RenderPassList *, const mat4 view_proj);
+
 static inline RenderPass *render_pass_list_last_layer(RenderPassList *list) {
   return &list->layers[list->count - 1];
 }
 
 /* === Pass === */
 
-void render_pass_draw_list_copy(const RenderPassLayoutListDescriptor *,
-                                RenderPassLayoutList *);
-
 void render_pass_create(RenderPass *, const RenderPassCreateDescriptor *);
 void render_pass_destroy(RenderPass *);
+
+/* push pending bucket changes to the GPU. Call before recording the frame
+   (render_pass_list_draw does it for you). */
+void render_pass_sync(RenderPass *);
+void render_pass_set_view(RenderPass *, const mat4 view_proj);
+
+void render_pass_set_bindgroup(RenderPass *, uint32_t index, WGPUBindGroup,
+                               const uint32_t *offsets, uint32_t offset_count);
+void render_pass_remove_bindgroup(RenderPass *, uint32_t index);
 
 StaticListStatus render_pass_view_color_insert(RenderPass *, WGPUTextureView);
 StaticListStatus render_pass_view_depth_insert(RenderPass *, WGPUTextureView);
@@ -224,20 +200,6 @@ StaticListStatus render_pass_view_depth_remove(RenderPass *, WGPUTextureView);
 
 WGPUTextureView render_pass_view_color(RenderPass *, size_t);
 WGPUTextureView render_pass_view_depth(RenderPass *, size_t);
-
-void render_pass_sync_drawn_layouts(RenderPass *);
-
-/* === Layout === */
-
-RenderPassLayoutAcceptStatus
-render_pass_layout_accepts(Mesh *mesh, const RenderPassLayout *layout,
-                           const RendererDrawMode mode, const size_t layer);
-
-bool render_pass_layout_add_mesh(RenderPassLayout *layout, Mesh *mesh);
-
-bool render_pass_layout_toggle_mesh(RenderPassLayout *layout, Mesh *mesh,
-                                    RendererDrawMode mode, RendererLayer layer,
-                                    bool remove_all);
 
 EXTERN_C_END
 

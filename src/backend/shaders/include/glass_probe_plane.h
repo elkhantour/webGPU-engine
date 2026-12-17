@@ -11,12 +11,18 @@
 #include "runtime/viewport/viewport.h"
 #include "utils/path.h"
 
+#include "commons.h"
+#include "runtime/material/uniform.h"
+#include "pbr.h"
+
 #include <webgpu/webgpu.h>
 
 
-static const WGPUBindGroupLayoutDescriptor glass_probe_plane_bind_group = {
-    .label = "Group 1 (Glass + Environment + Probes)",
-    .entryCount = 6,
+/* Group 2: glass material. Environment, probes and skybox moved to the
+ * shared environment group (3, pbr_lighting_bind_group). */
+static const WGPUBindGroupLayoutDescriptor glass_material_bind_group = {
+    .label = "Group 2 (Glass Material)",
+    .entryCount = 1,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
             {
@@ -26,85 +32,23 @@ static const WGPUBindGroupLayoutDescriptor glass_probe_plane_bind_group = {
                     (WGPUBufferBindingLayout){
                         .type = WGPUBufferBindingType_Uniform,
                         .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(GlassUniform),
-                    },
-            },
-            {
-                .binding = 1, // uEnvironment
-                .visibility = WGPUShaderStage_Fragment,
-                .buffer =
-                    (WGPUBufferBindingLayout){
-                        .type = WGPUBufferBindingType_Uniform,
-                        .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(SceneEnvironmentUniform),
-                    },
-            },
-            {
-                .binding = 2, // uProbes
-                .visibility = WGPUShaderStage_Fragment,
-                .buffer =
-                    (WGPUBufferBindingLayout){
-                        .type = WGPUBufferBindingType_Uniform,
-                        .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(ProbeListUniform),
-                    },
-            },
-            {
-                .binding = 3, // probe_reflection_maps
-                .visibility = WGPUShaderStage_Fragment,
-                .texture =
-                    (WGPUTextureBindingLayout){
-                        .sampleType = WGPUTextureSampleType_Float,
-                        .viewDimension = WGPUTextureViewDimension_2DArray,
-                        .multisampled = false,
-                    },
-            },
-            {
-                .binding = 4, // skybox_map
-                .visibility = WGPUShaderStage_Fragment,
-                .texture =
-                    (WGPUTextureBindingLayout){
-                        .sampleType = WGPUTextureSampleType_Float,
-                        .viewDimension = WGPUTextureViewDimension_Cube,
-                        .multisampled = false,
-                    },
-            },
-            {
-                .binding = 5, // linear_sampler
-                .visibility = WGPUShaderStage_Fragment,
-                .sampler =
-                    (WGPUSamplerBindingLayout){
-                        .type = WGPUSamplerBindingType_Filtering,
+                        .minBindingSize = sizeof(GlassMaterialUniform),
                     },
             },
         },
 };
 
-static const PipelineBindingProbe glass_probe_plane = {
-    .group = 1,
-    .list = 2,
-    .reflection_plane_texture = 3,
-    .reflection_grid_texture = PIPELINE_BINDING_UNDEFINED,
-    .irradiance_texture = PIPELINE_BINDING_UNDEFINED,
-    .skybox_texture = 4,
-    .sampler = 5,
-};
-
-static const PipelineBindingEnvironment glass_env_plane = {
-    .group = 1,
-    .environment = 1,
-};
-
 static const RenderPipelineStateObject layout_glass_probe_plane = {
     .label = "Pipeline Bind Groups - Glass Probe Plane",
     .shader_path = PATH_SHADER("glass_probe_plane/glass_probe_plane.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&mvp_layout, &glass_probe_plane_bind_group},
+    .bind_groups_count = 4,
+    .bind_groups = {&mvp_layout, &instance_layout, &glass_material_bind_group,
+                    &pbr_lighting_bind_group},
     .bindings =
         {
             .mvp = &mvp_binding,
-            .probe = &glass_probe_plane,
-            .environment = &glass_env_plane,
+            .probe = &pbr_probe,
+            .environment = &pbr_env,
         },
 };
 

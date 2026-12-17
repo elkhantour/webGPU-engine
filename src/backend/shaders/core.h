@@ -9,6 +9,20 @@
 // Standards pipelines
 #define RENDER_PIPELINE_UNDEFINED UINT32_MAX
 
+enum {
+  RENDER_PIPELINE_BINDGROUP_INSTANCE = 0,
+  RENDER_PIPELINE_BINDGROUP_MATERIAL,
+  RENDER_PIPELINE_BINDGROUP_SCENE,
+  RENDER_PIPELINE_BINDGROUP_ENVIRONMENT,
+  RENDER_PIPELINE_BINDGROUP_COUNT,
+};
+
+// drawIndexedIndirect args per batch (written by compute/frustum.slang):
+// indexCount, instanceCount (atomic), firstIndex, baseVertex, firstInstance.
+// firstInstance = batch start in the visible buffer
+// (requires WGPUFeatureName_IndirectFirstInstance).
+#define INSTANCES_INDIRECT_ARGS_SIZE (5u * sizeof(uint32_t))
+
 // clang-format off
 #define STD_RENDER_PIPELINES(_)                                                \
   _( Billboard        )                                                        \

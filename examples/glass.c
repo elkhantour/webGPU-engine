@@ -1,8 +1,8 @@
 #include "glass.h"
 
-#include "../include/resource_manager.h"
-#include "../include/reflection.h"
 #include "../include/mesh.h"
+#include "../include/reflection.h"
+#include "../include/resource_manager.h"
 
 void example_glass_probe_grid(Engine *engine, bool debug) {
 
@@ -41,7 +41,7 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
   // TODO: Put this in the scene build for automation ?
 
   // link glass settings
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 1, 0,
+  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
                              &(GlassUniform){
                                  .color = {1.0f, 1.0f, 1.0f, 1.0f},
                                  .frost_scale = 80.0f,
@@ -51,16 +51,17 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
                              ShaderUpdateFlag_None);
 
   // link probe lists (position, radius)
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
-  shader_update_uniform_buffer(shader,
-                               shader_pipeline(shader)->bindings.probe->group,
-                               shader_pipeline(shader)->bindings.probe->list,
-                               ubo_buffer_handle(scene->ubo, UBOType_ProbeList),
-                               0, ShaderUpdateFlag_ReleasePrevious);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  // FIXME shader_update_uniform_buffer(shader,
+  //                             shader_pipeline(shader)->bindings.probe->group,
+  //                             shader_pipeline(shader)->bindings.probe->list,
+  //                             ubo_buffer_handle(scene->ubo,
+  //                             UBOType_ProbeList), 0,
+  //                             ShaderUpdateFlag_ReleasePrevious);
 
   // link probe color texture
   shader_update_texture_view(
-      mesh_shader(mesh, MeshShader_Texture),
+      mesh_shader(mesh, MeshShaderType_Texture),
       shader_pipeline(shader)->bindings.probe->group,
       shader_pipeline(shader)->bindings.probe->reflection_grid_texture,
       scene->probes.reflection_probe.pass.color.attachment.view,
@@ -68,7 +69,7 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
 
   // DELETEME (linked in scene add directly ??)
   shader_update_texture_view(
-      mesh_shader(mesh, MeshShader_Texture),
+      mesh_shader(mesh, MeshShaderType_Texture),
       shader_pipeline(shader)->bindings.probe->group,
       shader_pipeline(shader)->bindings.probe->skybox_texture,
       scene_environment_skybox(&scene->environment)->view,
@@ -122,7 +123,7 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
   engine_scene_add_mesh(engine, mesh, NULL, EngineAddFlag_None);
 
   // link glass settings
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 1, 0,
+  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
                              &(GlassUniform){
                                  .color = {1.0f, 1.0f, 1.0f, 1.0f},
                                  .frost_scale = 20.0f,
@@ -131,14 +132,14 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
                              },
                              ShaderUpdateFlag_None);
   // link UBO
-  Shader *shader = mesh_shader(mesh, MeshShader_Texture);
-  shader_update_uniform_buffer(
-      shader, shader_pipeline(shader)->bindings.probe->group,
-      shader_pipeline(shader)->bindings.probe->list,
-      ubo_buffer_handle(engine_get_active_scene(engine)->ubo,
-                        UBOType_ProbeList),
-      0, ShaderUpdateFlag_ReleasePrevious);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
+  // FIXME shader_update_uniform_buffer(
+  //    shader, shader_pipeline(shader)->bindings.probe->group,
+  //    shader_pipeline(shader)->bindings.probe->list,
+  //    ubo_buffer_handle(engine_get_active_scene(engine)->ubo,
+  //                      UBOType_ProbeList),
+  //    0, ShaderUpdateFlag_ReleasePrevious);
 
-  mesh_shader_texture_bind_probe(mesh, plane,
-                                 engine_get_active_scene(engine)->ubo);
+  // FIXME mesh_shader_texture_bind_probe(mesh, plane,
+  //                               engine_get_active_scene(engine)->ubo);
 }

@@ -1,7 +1,7 @@
 #ifndef _ENGINE_ADD_H_
 #define _ENGINE_ADD_H_
 
-#include "backend/renderer/mesh_config.h"
+#include "backend/mesh_config.h"
 #include "core.h"
 #include "runtime/light/list.h"
 

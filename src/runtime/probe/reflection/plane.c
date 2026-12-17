@@ -156,12 +156,21 @@ void probe_reflection_plane_update_camera(ProbeReflectionPlane *probe) {
   glm_lookat(probe->camera.position, probe->camera.target, probe->camera.up,
              probe->camera.view);
 
-  camera_uniform_update(&probe->camera);
+  // View entry: mirrored camera + the reference view's projection
+  ViewUniform *view = (ViewUniform *)probe->ubo_camera.uniform;
+  probe->camera.uniform = view;
+  if (!view)
+    return;
 
-  // transfert attribute to UBO slot
-  CameraUniform *uniform = camera_uniform(&probe->camera);
-  ubo_slot_set_uniform(&probe->ubo_camera, (void *)uniform,
-                       sizeof(CameraUniform));
+  const ViewUniform *ref = probe->ref_camera->uniform;
+  if (ref) {
+    glm_mat4_copy((vec4 *)ref->projection, view->projection);
+    glm_vec4_copy((float *)ref->size, view->size);
+    view->near_clip = ref->near_clip;
+    view->far_clip = ref->far_clip;
+  }
+
+  camera_uniform_update(&probe->camera); // view, position + view_projection
 }
 
 void probe_reflection_plane_update_boundbox(ProbeReflectionPlane *probe) {
@@ -201,7 +210,7 @@ void probe_reflection_plane_update_boundbox(ProbeReflectionPlane *probe) {
     glm_translate(matrix, probe->position);
 
     glm_vec3_copy((vec3){FLT_MAX, FLT_MAX, FLT_MAX}, probe->boundbox.min);
-    glm_vec3_copy((vec3){FLT_MIN, FLT_MIN, FLT_MIN}, probe->boundbox.max);
+    glm_vec3_copy((vec3){-FLT_MAX, -FLT_MAX, -FLT_MAX}, probe->boundbox.max);
 
     for (uint8_t x = 0; x < 2; x++) {
       for (uint8_t y = 0; y < 2; y++) {
@@ -217,7 +226,7 @@ void probe_reflection_plane_update_boundbox(ProbeReflectionPlane *probe) {
           glm_mat4_mulv3(matrix, local_corner, 1.0f, world_corner);
 
           glm_vec3_minv(probe->boundbox.min, world_corner, probe->boundbox.min);
-          glm_vec3_minv(probe->boundbox.max, world_corner, probe->boundbox.max);
+          glm_vec3_maxv(probe->boundbox.max, world_corner, probe->boundbox.max);
         }
       }
     }

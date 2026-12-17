@@ -2,6 +2,7 @@
 #define _SCENE_EDITOR_OBJECT_H_
 
 #include "backend/renderer/core.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/camera/core.h"
 #include "runtime/gizmo/gizmo.h"
 #include "runtime/light/list.h"
@@ -27,7 +28,7 @@ typedef struct {
 
 typedef struct {
   SceneEditorMesh *sem;
-  UBOManager *ubo;
+  EngineUBO *ubo;
   Renderer *renderer;
   LightList *light_list;
   ProbeList *probe_list;
@@ -36,7 +37,7 @@ typedef struct {
 
 typedef struct {
   SceneEditorMeshList *sem_list;
-  UBOManager *ubo;
+  EngineUBO *ubo;
   Renderer *renderer;
   LightList *light_list;
   ProbeList *probe_list;
@@ -88,6 +89,7 @@ typedef struct {
                             // no need for lookup
   Camera *camera;
   Viewport *viewport;
+  const struct Material *icon_material; // billboard icons (scene_icon_material)
 } SEMCreateDescriptor;
 
 #endif

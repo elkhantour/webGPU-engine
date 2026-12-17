@@ -2,7 +2,7 @@
 #define _MESH_ROUTE_SYSTEM_H_
 
 #include "backend/renderer/core.h"
-#include "backend/renderer/mesh_config.h"
+#include "backend/mesh_config.h"
 #include "runtime/scene/core.h"
 #include "utils/defines.h"
 
@@ -57,7 +57,7 @@ void mesh_route_system_update_mesh_ref_list(Scene *, Renderer *, MeshRefList *);
 // shader were recreated. Call at a sync point, never during the draw loop.
 void mesh_route_system_refresh_mesh(Renderer *, Mesh *);
 
-// Remove the mesh from every layout (call before the mesh is destroyed).
+// Remove the mesh from every bucket (call before the mesh is destroyed).
 void mesh_route_system_unroute_mesh(Scene *, Renderer *, Mesh *);
 
 EXTERN_C_END

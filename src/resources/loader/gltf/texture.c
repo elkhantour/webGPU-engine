@@ -2,11 +2,14 @@
 #include "backend/job_system.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 #include "cgltf/cgltf.h"
 #include "ktx.h"
 #include "resources/loader/gltf/core.h"
 #include "resources/loader/ktx_loader.h"
+#include "runtime/engine/material.h"
+#include "runtime/mesh/core.h"
+#include "runtime/mesh/material.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/shader/bindgroup.h"
 #include "runtime/shader/update.h"
@@ -181,35 +184,14 @@ texture_slot_defer_mesh(LoaderGLTFTexture *texture,
  *               (stbi_image_free, or upload with REMWriteFlag_STBIFreeData).
  */
 
-static void bind_texture(Mesh *mesh, bind_index binding, WGPUTextureView view,
-                         WGPUTextureFormat format) {
-
-  Shader *texture_shader = mesh_shader(mesh, MeshShader_Texture);
-  Shader *reflection_shader = mesh_shader(mesh, MeshShader_Reflection);
-
-  // The mip is shared by every mesh using this texture, so the upload must
-  // not free anything and nothing is destroyed here. The slot owns the
-  // ktx/stbi data until the context is destroyed.
-  ShaderBindGroupTextureEntry *reflection_texture = shader_update_texture_view(
-      texture_shader, SHADER_TEXTURE_BINDGROUP_TEXTURES, binding, view, format,
-      ShaderUpdateFlag_None);
-
-  // share the view with the reflection shader (see ownership note in
-  // original)
-  shader_update_texture_view(
-      reflection_shader, SHADER_TEXTURE_BINDGROUP_TEXTURES, binding,
-      reflection_texture->texture_view, reflection_texture->format,
-      ShaderUpdateFlag_ReleasePrevious);
-}
-
 /* ---------- job system ---------- */
 void loader_gltf_bind_mesh_textures(LoaderGLTFContext *ctx, Engine *engine,
-                                    Mesh *mesh, cgltf_material *material) {
+                                    Mesh *mesh, cgltf_material *gltf_material) {
 
   for (uint8_t texture = 0; texture < TEXTURE_COUNT; texture++) {
 
     cgltf_texture_view view =
-        TEXTURE_ROUTE[texture].texture_callback(*material);
+        TEXTURE_ROUTE[texture].texture_callback(*gltf_material);
     const WGPUTextureView fallback =
         std_texture_view(TEXTURE_ROUTE[texture].fallback_texture);
 
@@ -225,7 +207,14 @@ void loader_gltf_bind_mesh_textures(LoaderGLTFContext *ctx, Engine *engine,
       continue;
 
     if (slot->state == LoaderGLTFTextureState_Loaded) {
-      bind_texture(mesh, texture, slot->view, slot->format);
+
+      const Material *pbr = mesh_material(mesh, MeshMaterial_Texture);
+      engine_material_set_texture(engine, pbr, texture, slot->view);
+
+      // DELETEME reflection_texture = shader_update_texture_view(
+      //      texture_shader, SHADER_TEXTURE_BINDGROUP_TEXTURES, binding,
+      //      fallback, TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_None);
+
     } else {
       // referenced but not loaded yet / failed
       printf("texture '%s' not ready (state %d), using fallback\n",
@@ -236,10 +225,6 @@ void loader_gltf_bind_mesh_textures(LoaderGLTFContext *ctx, Engine *engine,
                                         .mesh = mesh,
                                         .binding = texture,
                                     });
-
-      // DELETEME reflection_texture = shader_update_texture_view(
-      //      texture_shader, SHADER_TEXTURE_BINDGROUP_TEXTURES, binding,
-      //      fallback, TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_None);
     }
   }
 }
@@ -349,7 +334,8 @@ void texture_load_worker_done(void *data) {
 
   for (size_t m = 0; m < slot->waiters.count; m++) {
     LoaderGLTFTextureWaiter *waiter = &slot->waiters.entries[m];
-    bind_texture(waiter->mesh, waiter->binding, slot->view, slot->format);
+    const Material *pbr = mesh_material(waiter->mesh, MeshMaterial_Texture);
+    engine_material_set_texture(job->engine, pbr, waiter->binding, slot->view);
   }
 
   if (--ctx->texture_pending == 0)

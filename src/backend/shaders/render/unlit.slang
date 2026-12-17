@@ -1,9 +1,11 @@
+#include "include/bind_layouts.h"
 import core.types;
+import core.transform;
 import bindings.scene;
 
-[[vk::binding(0, 1)]]
+[[vk::binding(0, MATERIAL_GROUP)]]
 ConstantBuffer<float4> uColor;
-[[vk::binding(1, 1)]]
+[[vk::binding(1, MATERIAL_GROUP)]]
 ConstantBuffer<float> uFixedScale;
 
 struct VertexOut {
@@ -13,25 +15,25 @@ struct VertexOut {
 };
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input) {
-  Mesh mesh = uMesh;
-  Camera camera = uCamera;
-  Viewport viewport = uViewport;
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID) {
+  RenderObject obj = instance_object(instance_id);
+  float4 object_pos = object_position(obj);
+  View view = uView;
 
   float fixed_scale = uFixedScale;
 
-  float4 world_pos = mul(mesh.model, float4(input.aPos, 1.0));
+  float4 world_pos = local_to_world(obj, input.aPos);
 
-  float4 cam_to_mesh = normalize(mesh.position - camera.position);
-  float4 fixed_origin = camera.position + cam_to_mesh * fixed_scale;
-  float4 offset = world_pos - mesh.position;
+  float4 cam_to_mesh = normalize(object_pos - view.position);
+  float4 fixed_origin = view.position + cam_to_mesh * fixed_scale;
+  float4 offset = world_pos - object_pos;
 
   // 0 = world position; 1 = fixed position
   float4 blend_pos =
       lerp(world_pos, fixed_origin + offset, clamp(fixed_scale, 0.0, 1.0));
 
   VertexOut output;
-  output.Position = mul(viewport.projection, mul(camera.view, blend_pos));
+  output.Position = mul(view.projection, mul(view.view, blend_pos));
   output.vCol = input.aCol;
   return output;
 }

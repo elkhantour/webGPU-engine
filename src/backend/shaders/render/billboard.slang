@@ -1,10 +1,19 @@
+#include "include/bind_layouts.h"
 import core.types;
 import core.transform;
 import bindings.scene;
 
-[[vk::binding(0, 1)]] Texture2D<float4>   billboard_texture;
-[[vk::binding(1, 1)]] SamplerState        texture_sampler;
-[[vk::binding(2, 1)]] ConstantBuffer<uint> uScale;   // 0 = constant screen size
+[[vk::binding(0, MATERIAL_GROUP)]] Texture2D<float4>   billboard_texture;
+[[vk::binding(1, MATERIAL_GROUP)]] SamplerState        texture_sampler;
+// C side: BillboardMaterialUniform (runtime/material/uniform.h)
+struct BillboardMaterial
+{
+    uint   size_mode;  // 0: constant screen size, 1: world size
+    float  pixel_size; // screen size mode only
+    float2 _pad;
+};
+
+[[vk::binding(2, MATERIAL_GROUP)]] ConstantBuffer<BillboardMaterial> uBillboard;
 
 struct VertexOut
 {
@@ -14,25 +23,24 @@ struct VertexOut
 };
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input)
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID)
 {
-    Mesh mesh = uMesh;
-    Camera camera = uCamera;
-    Viewport viewport = uViewport;
+    RenderObject obj = instance_object(instance_id);
+    float3 object_pos = object_position(obj).xyz;
+    View view = uView;
 
-    float3 look = normalize(camera.position.xyz - mesh.position.xyz);
+    float3 look = normalize(view.position.xyz - object_pos);
     float3 worldUp = float3(0.0, 1.0, 0.0);
 
-    float3 scale = model_scale(mesh.model);
+    float3 scale = model_scale(obj.world_transform);
     float scale_factor = 1.0;
 
-    if (uScale == 0u)
+    if (uBillboard.size_mode == 0u)
     {
-        float target_pixel = 10.0;
-        float4 view_pos = mul(camera.view, float4(mesh.position.xyz, 1.0));
+        float4 view_pos = mul(view.view, float4(object_pos, 1.0));
 
-        float2 pixel_size_ndc = 2.0 / float2((float)viewport.width, (float)viewport.height);
-        float2 ndc_size = pixel_size_ndc * target_pixel;
+        float2 pixel_size_ndc = 2.0 / float2(view.size.x, view.size.y);
+        float2 ndc_size = pixel_size_ndc * uBillboard.pixel_size;
 
         // convert ndc -> world space scale
         scale_factor = view_pos.z * -ndc_size.y;
@@ -44,10 +52,10 @@ VertexOut vs_main(VertexIn input)
 
     float3 local_position = input.aPos.x * right * scale.x * scale_factor
                           + input.aPos.z * up    * scale.z * scale_factor;
-    float3 world_position = mesh.position.xyz + local_position;
+    float3 world_position = object_pos + local_position;
 
     VertexOut output;
-    output.Position = world_to_clip(viewport, camera, float4(world_position, 1.0));
+    output.Position = world_to_clip(view, float4(world_position, 1.0));
     output.vCol = input.aCol;
     output.vUv  = input.aUv;
     return output;

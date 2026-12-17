@@ -59,11 +59,11 @@ void scene_debug_view_create(SceneDebug *debug, const WGPUTextureView view) {
   mesh_set_position(mesh, new_position);
 
   // bind model matrix
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 0, 0,
-                             mesh_uniform(mesh), ShaderUpdateFlag_None);
+  //FIXME shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 0, 0,
+  //                           mesh_uniform(mesh), ShaderUpdateFlag_None);
 
   // bind texture view
-  shader_update_texture_view(mesh_shader(mesh, MeshShader_Texture), 1, 0, view,
+  shader_update_texture_view(mesh_shader(mesh, MeshShaderType_Texture), 1, 0, view,
                              TEXTURE_FORMAT_OFFSCREEN,
                              ShaderUpdateFlag_ReleasePrevious);
 

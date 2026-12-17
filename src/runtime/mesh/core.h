@@ -5,9 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "backend/mesh_config.h"
 #include "backend/registry.h"
-#include "backend/renderer/mesh_config.h"
-#include "backend/ubo.h"
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/geometry/vertex/index.h"
 #include "runtime/geometry/vertex/vertex.h"
@@ -20,6 +19,7 @@
 #include "topology/core.h"
 #include "topology/topology.h"
 #include "topology/wireframe.h"
+#include "ubo.h"
 #include "utils/defines.h"
 #include "utils/dyli.h"
 #include "utils/name.h"
@@ -31,6 +31,7 @@ enum {
 };
 
 #define MESH_INDEX_FORMAT WGPUIndexFormat_Uint32
+#define MESH_PROBE_NONE UINT32_MAX
 
 typedef struct Mesh Mesh;
 
@@ -56,27 +57,31 @@ typedef struct {
   const char *name;
 } MeshCreatePrimitiveDescriptor;
 
-typedef struct {
-  mat4 model;
-  mat4 model_inv_transpose;
-  vec4 position;
-  uint32_t probe_reflection_plane_count;
-  uint32_t probe_reflection_probe_count;
-  uint32_t _pad[26];
-} __attribute__((aligned(16))) MeshUniform;
-
 typedef void (*mesh_get_transform_attribute)(Mesh *, vec3);
 
+/*
+  Material slots: which shared material each draw mode uses. Pipelines without
+  per-mesh data (solid, shadow, stencil, outline) are drawn by their bucket
+  alone, and reflection reuses the Texture slot.
+*/
 typedef enum {
-  MeshShader_Texture,
-  MeshShader_Shadow,
-  MeshShader_Reflection,
-  MeshShader_Solid,
-  MeshShader_Wireframe,
-  MeshShader_Outline,
-  MeshShader_Stencil,
-  MeshShader_COUNT,
-} MeshShader;
+  MeshMaterial_Undefined = UINT32_MAX,
+  MeshMaterial_Texture = 0, // pbr, glass, unlit... (+ reflection)
+  MeshMaterial_Wireframe,   // line colour / thickness
+  MeshMaterial_COUNT,
+} MeshMaterialSlot;
+
+// DELETEME: kept so older call sites compile, see mesh_shader()
+typedef enum {
+  MeshShaderType_Texture,
+  MeshShaderType_Shadow,
+  MeshShaderType_Reflection,
+  MeshShaderType_Solid,
+  MeshShaderType_Wireframe,
+  MeshShaderType_Outline,
+  MeshShaderType_Stencil,
+  MeshShaderType_COUNT,
+} MeshShaderType;
 
 // Core
 struct Mesh {
@@ -92,7 +97,12 @@ struct Mesh {
   vec3 rotation_euler;
   versor rotation_quat;
 
-  UBOSlot ubo_slot;
+  // reflection assigned to this mesh, written into its MeshUniform
+  uint32_t probe_reflection_probe; // MESH_PROBE_NONE = none
+  uint32_t probe_reflection_plane; // MESH_PROBE_NONE = none
+
+  // entry in the engine mesh pool: world, bounds, probe / plane on the GPU
+  MeshUBOSlot ubo;
 
   // vertex data & buffer topology
   struct mesh_topology {
@@ -102,7 +112,13 @@ struct Mesh {
     MeshTopology override;
   } topology;
 
-  Shader *shader[MeshShader_COUNT];
+  // shared, owned by the engine MaterialManager (never freed by the mesh)
+  const struct Material *material[MeshMaterial_COUNT];
+
+  // TRANSITIONAL: legacy texture shader for pipelines without a material type
+  // yet (unlit, billboard, editor meshes...). Used when material[Texture] is
+  // NULL.
+  Shader *shader;
 
   // hierarchy
   Mesh *parent;

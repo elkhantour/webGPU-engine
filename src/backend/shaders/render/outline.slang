@@ -1,4 +1,5 @@
 import core.types;
+import core.transform;
 import bindings.scene;
 
 struct VertexOut
@@ -8,21 +9,20 @@ struct VertexOut
 };
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input)
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID)
 {
-    Mesh mesh = uMesh;
-    Camera camera = uCamera;
-    Viewport viewport = uViewport;
+    RenderObject obj = instance_object(instance_id);
+    View view = uView;
 
     float thickness = 0.0015;
 
     // world space
-    float4 worldPos  = mul(mesh.model, float4(input.aPos, 1.0));
-    float3 worldNorm = normalize(mul(mesh.model, float4(input.aNorm, 0.0)).xyz);
+    float4 worldPos  = local_to_world(obj, input.aPos);
+    float3 worldNorm = normalize(local_to_world_dir(obj, input.aNorm));
 
     // view space
-    float3 viewPos  = mul(camera.view, worldPos).xyz;
-    float3 viewNorm = normalize(mul(camera.view, float4(worldNorm, 0.0)).xyz);
+    float3 viewPos  = mul(view.view, worldPos).xyz;
+    float3 viewNorm = normalize(mul(view.view, float4(worldNorm, 0.0)).xyz);
 
     // inflate along the view-space normal, scaled by distance so the outline
     // keeps a constant on-screen thickness
@@ -30,7 +30,7 @@ VertexOut vs_main(VertexIn input)
     float3 inflatedViewPos = viewPos + viewNorm * (thickness * dist);
 
     VertexOut output;
-    output.Position = mul(viewport.projection, float4(inflatedViewPos, 1.0));
+    output.Position = mul(view.projection, float4(inflatedViewPos, 1.0));
     output.vCol = input.aCol;
     return output;
 }

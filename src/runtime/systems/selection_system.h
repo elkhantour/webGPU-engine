@@ -62,7 +62,7 @@ void selection_system_callback_mesh_shadow_transform(SceneSelectionTransform *);
 // accordingly. (This process isn't exclusive to selection...)
 void selection_system_callback_mesh_update_probe_uniform(
     Mesh *, ProbeReflectionGridList *, ProbeReflectionPlaneList *,
-    UBOManager *);
+    UBO *);
 
 // === Mouse event ===
 
@@ -99,8 +99,7 @@ void selection_system_callback_key_sequence_transform(KeyRecordSequence *,
                                                       void *);
 
 // === Gizmo ===
-void selection_system_update_gizmo_pos_to_selection(Gizmo *, SceneSelection *,
-                                                    UBOManager *);
+void selection_system_update_gizmo_pos_to_selection(Gizmo *, SceneSelection *);
 
 void selection_system_update_gizmo_raycast_list(Gizmo *, const GizmoMode);
 

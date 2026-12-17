@@ -1,4 +1,5 @@
 #include "grid.h"
+#include "backend/shaders/include/bind_layouts.h"
 
 #include <cglm/types.h>
 
@@ -21,11 +22,11 @@ void sem_grid_create(Mesh *mesh, const GridUniform *uniform) {
                                   .primitive = &plane,
                               });
 
-  mesh_shader_create(
-      mesh, &(ShaderCreateDescriptor){
-                .pipeline = std_render_pipeline(RenderPipelineType_Grid),
-                .name = "grid",
-            });
+  // FIXME mesh_shader_create(
+  //    mesh, &(ShaderCreateDescriptor){
+  //              .pipeline = std_render_pipeline(RenderPipelineType_Grid),
+  //              .name = "grid",
+  //          });
 
   mesh_set_scale(mesh, (vec3){
                            uniform->size,
@@ -33,6 +34,7 @@ void sem_grid_create(Mesh *mesh, const GridUniform *uniform) {
                            uniform->size,
                        });
 
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 1, 0,
-                             (void *)uniform, ShaderUpdateFlag_None);
+  // FIXME shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture),
+  // MATERIAL_GROUP, 0,
+  //                            (void *)uniform, ShaderUpdateFlag_None);
 }

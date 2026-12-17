@@ -8,23 +8,6 @@
 
 #include <stdint.h>
 
-/**
-
-  Initialise the renderer batch hash table based on the configuration above.
-  We also initalise eatch Renderer Batch Bucket's mesh list as to append meshes
-  pointer in it.
-
-  Renderer Batch allows to efficiently group meshes based on their pipeline and
-  properties such as:
-  - allow shadow pass
-  - allow reflection pass
-  - being in absolute front or in backgound
-  - using a fixed render mode
-
-  According to those proerties (defined as flags) as well as targeted render
-  pipeline type we define a hash.
- */
-
 
 const RendererMeshConfig *
 renderer_mesh_config_from_preset(const RendererMeshPreset preset) {

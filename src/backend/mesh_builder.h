@@ -1,9 +1,9 @@
-#ifndef _RENDERER_MESH_BUILD_H_
-#define _RENDERER_MESH_BUILD_H_
+#ifndef _RENDERER_MESH_BUILDER_H_
+#define _RENDERER_MESH_BUILDER_H_
 
 #include "backend/job_system.h"
 #include "backend/renderer/core.h"
-#include "backend/renderer/mesh_config.h"
+#include "backend/mesh_config.h"
 #include "runtime/scene/core.h"
 
 /*

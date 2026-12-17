@@ -11,8 +11,8 @@
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor skybox_layout_bind_group = {
-    // Group 1: Skybox resources (texture, sampler, blur factor)
-    .label = "Group 1 - Skybox Resources",
+    // Group 2: Skybox resources (texture, sampler, blur factor)
+    .label = "Group 2 - Skybox Resources",
     .entryCount = 3,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
@@ -66,8 +66,8 @@ static const WGPUDepthStencilState skybox_stencil = {
 static const RenderPipelineStateObject layout_skybox = {
     .label = "Pipeline Bind Groups - Skybox",
     .shader_path = PATH_SHADER("skybox/skybox.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&mvp_layout, &skybox_layout_bind_group},
+    .bind_groups_count = 3,
+    .bind_groups = {&mvp_layout, &instance_layout, &skybox_layout_bind_group},
     .pipeline_attributes =
         {
             // set cull to front face (inside cube)

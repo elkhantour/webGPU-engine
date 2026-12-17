@@ -11,8 +11,8 @@
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor unlint_layout_bind_group = {
-    // Group 1 (Billboard Material)
-    .label = "Group 1 - Billboard Properties",
+    // Group 2 (Billboard Material)
+    .label = "Group 2 - Billboard Properties",
     .entryCount = 2,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
@@ -65,8 +65,8 @@ static const WGPUDepthStencilState unlit_depth = {
 static const RenderPipelineStateObject layout_unlit_stencil = {
     .label = "Pipeline Bind Groups - Unlit Stencil",
     .shader_path = PATH_SHADER("unlit/unlit.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&mvp_layout, &unlint_layout_bind_group},
+    .bind_groups_count = 3,
+    .bind_groups = {&mvp_layout, &instance_layout, &unlint_layout_bind_group},
     .bindings = {.mvp = &mvp_binding},
     .pipeline_attributes =
         {
@@ -78,8 +78,8 @@ static const RenderPipelineStateObject layout_unlit_stencil = {
 static const RenderPipelineStateObject layout_unlit = {
     .label = "Pipeline Bind Groups - Unlit",
     .shader_path = PATH_SHADER("unlit/unlit.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&mvp_layout, &unlint_layout_bind_group},
+    .bind_groups_count = 3,
+    .bind_groups = {&mvp_layout, &instance_layout, &unlint_layout_bind_group},
     .bindings = {.mvp = &mvp_binding},
     .pipeline_attributes =
         {

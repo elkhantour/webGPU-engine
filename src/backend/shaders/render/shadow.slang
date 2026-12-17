@@ -1,21 +1,22 @@
+#include "include/bind_layouts.h"
 import core.types;
 import core.math;
+import core.transform;
+import bindings.scene;
 
-[[vk::binding(0, 0)]]
-ConstantBuffer<Projection> viewProjection;
-[[vk::binding(1, 0)]]
-ConstantBuffer<Mesh> uMesh;
+// group 0: the light's view (same View struct as every pass),
+// group 1: instances. No material: the layout stops at group 1.
 
 struct VertexOut {
   float4 vPosition : SV_Position;
 };
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input) {
-  float4 model = mul(uMesh.model, float4(input.aPos, 1.0));
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID) {
+  float4 model = local_to_world(instance_object(instance_id), input.aPos);
 
   VertexOut output;
-  output.vPosition = mul(viewProjection.view, model);
+  output.vPosition = mul(uView.view_projection, model);
   return output;
 }
 

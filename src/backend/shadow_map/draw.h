@@ -7,13 +7,13 @@
 
 #include "backend/profiler.h"
 #include "backend/render_pass/core.h"
+#include "backend/render_pass/bucket.h"
 #include "backend/resource_manager.h"
 #include "backend/ubo.h"
 #include "runtime/light/core.h"
 #include "runtime/light/list.h"
 #include "runtime/mesh/core.h"
 
-#include "runtime/mesh/draw.h"
 #include "runtime/mesh/mesh.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/scene/debug/core.h"
@@ -153,18 +153,6 @@ void shadow_map_draw(ShadowMap *sm, const ShadowMapDrawDescriptor *desc) {
       };
 
       render_pass_im_set_views(render_pass, &layer_views);
-
-      // update each mesh shadow uniforms with current light view
-      MeshDrawPacketList *drawn_meshes =
-          &light_group->render_pass.layouts.entries->drawn_meshes;
-
-      for (size_t i = 0; i < drawn_meshes->count; i++) {
-        Mesh *mesh = drawn_meshes->entries[i].mesh;
-        Shader *shadow_shader = mesh_shader(mesh, MeshShader_Shadow);
-        shader_update_bind_group_offset(shadow_shader, 0, 0, desc->ubo_offset,
-                                        ShaderUpdateFlag_None);
-      }
-
       render_pass_im_draw(render_pass);
 
       // set back original view

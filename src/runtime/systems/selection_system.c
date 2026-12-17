@@ -105,8 +105,6 @@ void selection_system_draw_callback(void *data) {
           .renderer = renderer,
       };
       mesh_transform_callback(&transform);
-
-      gizmo_update_ubo(gizmo, scene->ubo);
     }
   }
 }
@@ -146,8 +144,7 @@ void selection_system_toggle_mesh(SceneSelection *selection, Scene *scene,
   Gizmo *gizmo = &scene->gizmo;
 
   if (scene_selection_count(selection) > 0) {
-    selection_system_update_gizmo_pos_to_selection(&scene->gizmo, selection,
-                                                   scene->ubo);
+    selection_system_update_gizmo_pos_to_selection(&scene->gizmo, selection);
 
     mesh_route_system_show_mesh_ref_list(scene, renderer,
                                          &gizmo->handles[gizmo->mode]);
@@ -196,7 +193,7 @@ static bool selection_contains(const SceneSelectionObjectList *list,
 // Line draw modes (wireframe/boundbox) show the selection as a tint on the
 // wireframe shader. Same shader for both modes, so it is written once.
 static void mesh_set_highlight_color(Mesh *mesh, const color *c) {
-  Shader *shader = mesh_shader(mesh, MeshShader_Wireframe);
+  Shader *shader = mesh_shader(mesh, MeshShaderType_Wireframe);
   if (shader)
     shader_update_uniform_data(shader, 1, 0, (void *)c, ShaderUpdateFlag_None);
 }
@@ -310,10 +307,8 @@ selection_system_callback_mesh_transform_core(Mesh *, vec3 *,
  */
 void selection_system_mesh_update_probe_uniform(
     Mesh *mesh, ProbeReflectionGridList *grid_list,
-    ProbeReflectionPlaneList *plane_list, UBOManager *ubo) {
+    ProbeReflectionPlaneList *plane_list, UBO *ubo) {
   size_t i = 0;
-
-  MeshUniform *uniform = mesh_uniform(mesh);
 
   for (i = 0; i < plane_list->count; i++) {
 
@@ -322,9 +317,9 @@ void selection_system_mesh_update_probe_uniform(
         aabb_intersect(&mesh->topology.boundbox.world, &probe->boundbox);
 
     if (intersect)
-      mesh_uniform_set_probe_reflection_plane(mesh, ubo);
+      mesh_set_probe_reflection_plane(mesh, i);
     else
-      mesh_uniform_clear_probe_reflection_plane(mesh, ubo);
+      mesh_clear_probe_reflection_plane(mesh);
   }
 
   for (i = 0; i < grid_list->count; i++) {
@@ -346,9 +341,6 @@ void selection_system_callback_mesh_transform_core(
 
   // transform mesh
   transform_callback_mesh[desc->transform_mode](mesh, offset_attribute);
-
-  mesh_uniform_update(mesh);
-  ubo_update_queue_insert(desc->scene->ubo, UBOType_Mesh, mesh->ubo_slot.id);
 }
 
 /* Mesh based transform */
@@ -411,10 +403,6 @@ void selection_system_sem_transform_core(
       .probe_list = &desc->scene->probes,
       .ubo = desc->scene->ubo,
   });
-
-  mesh_uniform_update(sem->mesh);
-  ubo_update_queue_insert(desc->scene->ubo, UBOType_Mesh,
-                          sem->mesh->ubo_slot.id);
 }
 
 /*
@@ -720,8 +708,8 @@ void selection_system_callback_raycast_gizmo_hover(
 
     gizmo_reset_color_uniform(gizmo);
     // update hovered gizmo color
-    shader_update_uniform_data(mesh_shader(hit->mesh, MeshShader_Texture), 1, 0,
-                               (void *)COLOR_GIZMO_HOVER,
+    shader_update_uniform_data(mesh_shader(hit->mesh, MeshShaderType_Texture),
+                               1, 0, (void *)COLOR_GIZMO_HOVER,
                                ShaderUpdateFlag_None);
   }
 }
@@ -894,8 +882,7 @@ void selection_system_callback_key_sequence_select_all(KeyRecordSequence *seq,
                                          &gizmo->handles[gizmo->mode]);
   } else {
     scene_selection_all(selection);
-    selection_system_update_gizmo_pos_to_selection(gizmo, selection,
-                                                   scene->ubo);
+    selection_system_update_gizmo_pos_to_selection(gizmo, selection);
     mesh_route_system_hide_mesh_ref_list(scene, renderer,
                                          &gizmo->handles[gizmo->mode]);
   }
@@ -935,8 +922,7 @@ void selection_system_callback_key_sequence_set_gizmo_mode(
   // show gizmo if has selection
   if (scene_selection_count(selection)) {
     // update location to selection average
-    selection_system_update_gizmo_pos_to_selection(gizmo, selection,
-                                                   scene->ubo);
+    selection_system_update_gizmo_pos_to_selection(gizmo, selection);
     mesh_route_system_hide_mesh_ref_list(scene, renderer,
                                          &gizmo->handles[gizmo->mode]);
   }
@@ -1015,15 +1001,11 @@ bool selection_system_callback_html_reset(
    Get the selection average position (used to translate the gizmo).
  */
 void selection_system_update_gizmo_pos_to_selection(Gizmo *gizmo,
-                                                    SceneSelection *selection,
-                                                    UBOManager *ubo) {
+                                                    SceneSelection *selection) {
   // get average position
   vec3 position;
   scene_selection_average_position(selection, &position);
   gizmo_set_position(gizmo, position);
-
-  // update ubo matrix buffer
-  gizmo_update_ubo(gizmo, ubo);
 }
 
 /**

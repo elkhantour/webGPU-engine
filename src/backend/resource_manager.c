@@ -3,7 +3,7 @@
 #include "backend/logger.h"
 #include "backend/registry.h"
 #include "backend/renderer/core.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 #include "backend/ubo.h"
 #include "runtime/gui/core.h"
 #include "runtime/light/core.h"

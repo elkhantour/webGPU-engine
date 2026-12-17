@@ -8,7 +8,7 @@
 #include "backend/shaders/core.h"
 #include "backend/shaders/include/bloom.h"
 #include "backend/shaders/include/composite.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/texture/core.h"
 #include "utils/stli.h"

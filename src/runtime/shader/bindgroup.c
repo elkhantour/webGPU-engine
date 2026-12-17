@@ -7,7 +7,7 @@
 #include "add.h"
 #include "backend/context.h"
 #include "backend/logger.h"
-#include "backend/std_texture/core.h"
+#include "backend/std_resources/textures.h"
 #include "core.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/texture/core.h"

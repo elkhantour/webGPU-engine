@@ -6,15 +6,8 @@
 #include <stdint.h>
 
 #include "backend/clock.h"
-#include "backend/ubo.h"
+#include "runtime/view/uniform.h"
 #include "utils/defines.h"
-
-typedef struct {
-  mat4 projection;
-  uint32_t width;
-  uint32_t height;
-  uint32_t _pad[46];
-} ViewportUniform;
 
 typedef struct {
   float fov;
@@ -34,7 +27,7 @@ typedef struct {
   int height;
   mat4 projection;
 
-  UBOSlot ubo_slot;
+  ViewUniform *uniform; // view entry it writes into, NULL = none
 
 } Viewport;
 
@@ -44,7 +37,7 @@ void viewport_create(Viewport *, const ViewportCreateDescriptor *);
 void viewport_update_projection(Viewport *);
 
 void viewport_uniform_update(Viewport *);
-ViewportUniform *viewport_uniform(Viewport *);
+ViewUniform *viewport_uniform(Viewport *);
 
 mat4 *viewport_projection(Viewport *);
 

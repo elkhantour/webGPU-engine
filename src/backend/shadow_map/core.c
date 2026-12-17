@@ -2,13 +2,15 @@
 
 #include "backend/context.h"
 #include "backend/logger.h"
+#include "backend/mesh_config.h"
+#include "backend/render_pass/bucket.h"
 #include "backend/render_pass/core.h"
-#include "backend/renderer/mesh_config.h"
 #include "backend/resource_manager.h"
 #include "runtime/light/core.h"
 #include "runtime/light/list.h"
 #include "runtime/mesh/core.h"
 #include "runtime/mesh/shader/core.h"
+#include "runtime/mesh/topology/core.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/shader/update.h"
 #include "runtime/texture/core.h"
@@ -388,14 +390,16 @@ ShadowMapStatus create_render_pass(ShadowMapLight *light_group,
 
   RenderPass *render_pass = &light_group->render_pass;
 
-  RenderPassLayoutListDescriptor draw_list = {
+  RenderPassBucketListDescriptor draw_list = {
       .count = 1,
       .entries =
           {
               {
-                  .shader = MeshShader_Shadow,
-                  .pipeline = RenderPipelineType_Shadow,
-                  .topology_callback = mesh_topology_base,
+                  .type = RenderPassBucketType_Geometry,
+                  .topology = MeshTopologyType_Base,
+                  .any_pipeline = true,
+                  .material = MeshMaterial_Texture,
+                  .required_flags = RendererMeshFlag_Shadow,
               },
           },
   };
@@ -445,15 +449,15 @@ ShadowMapStatus shadow_map_toggle_mesh(ShadowMap *sm, Mesh *mesh,
     ShadowMapLight *group = &sm->lights[i];
     RenderPass *pass = &group->render_pass;
 
-    for (size_t j = 0; j < pass->layouts.count; j++) {
-      RenderPassLayout *layout = &pass->layouts.entries[j];
+    for (size_t j = 0; j < pass->buckets.count; j++) {
+      RenderPassBucket *bucket = &pass->buckets.entries[j];
 
       bool toggled =
-          render_pass_layout_toggle_mesh(layout, mesh, RendererDrawMode_Texture,
+          render_pass_bucket_toggle_mesh(bucket, mesh, RendererDrawMode_Texture,
                                          RendererLayer_Default, remove_all);
 
       // DEBUG
-      // printf("[%lu] mesh count: %lu \n", i, layout->drawn_meshes.count);
+      // printf("[%lu] mesh count: %lu \n", i, bucket->drawn_meshes.count);
     }
   }
 

@@ -12,8 +12,8 @@
 static const RenderPipelineStateObject layout_default = {
     .label = "Pipeline Bind Groups - Default",
     .shader_path = PATH_SHADER("default/default.wgsl"),
-    .bind_groups_count = 1,
-    .bind_groups = {&mvp_layout},
+    .bind_groups_count = 2,
+    .bind_groups = {&mvp_layout, &instance_layout},
     .bindings = {.mvp = &mvp_binding},
 };
 

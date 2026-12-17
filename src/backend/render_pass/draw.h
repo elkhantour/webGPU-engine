@@ -1,19 +1,17 @@
 #ifndef _RENDER_PASS_DRAW_H_
 #define _RENDER_PASS_DRAW_H_
 
-#include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
-#include "core.h"
-#include "webgpu/webgpu.h"
-
 #include <stddef.h>
 #include <string.h>
 
+#include "backend/compute/frustum.h"
 #include "backend/context.h"
 #include "backend/postfx/core.h"
 #include "backend/render_pass/core.h"
+#include "backend/resource_manager.h"
+#include "backend/shaders/core.h"
+#include "core.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/draw.h"
 #include "runtime/mesh/shader/core.h"
 #include "webgpu/webgpu.h"
 
@@ -28,11 +26,6 @@
 
  */
 
-/**
-   Traverse a specific pass draw list and draw meshes onto the given render pass
-   encoder
- */
-
 // Pass
 static inline void render_pass_draw(RenderPass *);
 static inline void render_pass_draw_callback_resolve_multisample(RenderPass *);
@@ -41,7 +34,6 @@ static inline void render_pass_draw_callback_resolve_monosample(RenderPass *);
 // Pass Immediate mode functions
 static inline WGPUCommandEncoder render_pass_im_begin(RenderPass *);
 static inline void render_pass_im_draw(RenderPass *);
-static inline void render_pass_im_draw_common_pipeline(RenderPass *);
 static inline void render_pass_im_end(RenderPass *);
 static inline void render_pass_im_set_views(RenderPass *,
                                             const RenderPassDrawOptions *);
@@ -54,12 +46,18 @@ static inline void render_pass_list_draw(RenderPassList *);
    ▐▛▀▘ ▐▛▀▜▌ ▝▀▚▖ ▝▀▚▖    ▐▌     █   ▝▀▚▖  █
    ▐▌   ▐▌ ▐▌▗▄▄▞▘▗▄▄▞▘    ▐▙▄▄▖▗▄█▄▖▗▄▄▞▘  █
 
-   Draw the meshes of a given list along with a target topology and shader.
-   The function will be call with attributes coming from the renderer
-   draw_callbacks array.
+   FRAME
 
-   Using topology and shader callbacks allow greater flexibility when it comes
-   to the different display modes.
+     render_pass_list_set_view(list, view_proj)   <- caller, when camera moves
+     render_pass_list_draw(list)
+       ├─ sync every bucket (buffer resizes, frustum rebuilds, uploads)
+       ├─ encoder
+       │   for each pass:
+       │     ├─ cull   : per bucket, frustum compute (copy reset + dispatch)
+       │     └─ render : pass bind groups once (scene, environment...)
+       │                 per bucket: pipeline + instances
+       │                 per batch : (material) + DrawIndexedIndirect
+       └─ submit
 
    For each multisample pass we render to the scene renderer shared color and
    depth textures (accumulate).
@@ -86,14 +84,10 @@ static inline void render_pass_list_draw(RenderPassList *);
 
 void render_pass_list_draw(RenderPassList *list) {
 
-  /*
-    Create 1 command encoder for all the render passes.
-    Encoder records GPU operations such as:
-    - Texture upload
-    - Buffer upload
-    - Render passes
-    - Compute passes
-   */
+  // GPU-side bucket changes first: buffers may be recreated here, so this must
+  // happen before anything references them in the encoder.
+  for (size_t i = 0; i < list->count; i++)
+    render_pass_sync(&list->layers[i]);
 
   WGPUCommandEncoder command_encoder =
       wgpuDeviceCreateCommandEncoder(context_device(), NULL);
@@ -130,11 +124,6 @@ void render_pass_list_draw(RenderPassList *list) {
 
    Look up pass color draw based on msaa type
 
-   Depending on mono sampling or multi sampling, the pass color attachment of
-   renderer will be different (i.e. no resolveTarget for monosampling). As to
-   a  void branching during the draw function, we set those callback as
-   parameters before calling the draw.
-
    MSAA Texture (Nx) ===> resolved ===> Swapchain texture (1x)
  */
 
@@ -166,15 +155,9 @@ void render_pass_draw(RenderPass *pass) { pass->draw_callback(pass); }
      █  ▐▌  ▐▌▐▌  ▐▌▐▛▀▀▘▐▌  █  █  ▐▛▀▜▌ █  ▐▛▀▀▘
    ▗▄█▄▖▐▌  ▐▌▐▌  ▐▌▐▙▄▄▖▐▙▄▄▀▗▄█▄▖▐▌ ▐▌ █  ▐▙▄▄▖
 
-               ▗▖  ▗▖ ▗▄▖ ▗▄▄▄ ▗▄▄▄▖
-               ▐▛▚▞▜▌▐▌ ▐▌▐▌  █▐▌
-               ▐▌  ▐▌▐▌ ▐▌▐▌  █▐▛▀▀▘
-               ▐▌  ▐▌▝▚▄▞▘▐▙▄▄▀▐▙▄▄▖
-
-
   Immediate mode provide modular functions to build up the render pass drawing.
-  Can be usefull if in between draw we need to reassign attachment view
-  dynamically between passes etc.
+  If you drive a pass yourself (im_begin / im_draw / im_end), call
+  render_pass_sync(pass) before im_begin.
 
  */
 
@@ -209,7 +192,23 @@ void render_pass_im_end(RenderPass *pass) {
   wgpuCommandBufferRelease(render_buffer);
 }
 
+/*
+  Same encoder, BEFORE the render pass begins.
+  Each bucket: copy args template -> draw_args (instanceCount = 0), then one
+  dispatch that culls bounds and fills visible + instanceCount.
+ */
+static inline void render_pass_cull(RenderPass *pass) {
+  for (size_t j = 0; j < pass->buckets.count; j++) {
+    RenderPassBucket *l = &pass->buckets.entries[j];
+    if (l->frustrum.batch_count == 0)
+      continue;
+    compute_pass_frustum_draw_inline(&l->frustrum, pass->command_encoder);
+  }
+}
+
 void render_pass_im_draw(RenderPass *pass) {
+
+  render_pass_cull(pass); // must come first, outside the render pass
 
   const WGPURenderPassDescriptor pass_desc = {
       .label = pass->label,
@@ -221,28 +220,44 @@ void render_pass_im_draw(RenderPass *pass) {
   WGPURenderPassEncoder pass_encoder =
       wgpuCommandEncoderBeginRenderPass(pass->command_encoder, &pass_desc);
 
-  // Go through and draw each mode render pass
-  // Draw meshes
-  // loop through mesh lists and draw meshes
-  for (size_t j = 0; j < pass->layouts.count; j++) {
+  // once per render pass: scene / environment groups, kept bound across
+  // every bucket's pipeline change
 
-    // retrieve layout
-    RenderPassLayout *layout = &pass->layouts.entries[j];
-    MeshDrawPacketList *packets = &layout->drawn_meshes;
+  for (uint32_t i = 0; i < pass->bindgroups.count; i++) {
+    const RenderPassBindGroup *g = &pass->bindgroups.entries[i];
+    wgpuRenderPassEncoderSetBindGroup(pass_encoder, g->index, g->handle,
+                                      g->offset_count, g->offsets);
+  }
 
-    // set 1 pipeline per layout
+  for (size_t j = 0; j < pass->buckets.count; j++) {
+    RenderPassBucket *bucket = &pass->buckets.entries[j];
+
+    // empty or unsynced bucket: nothing to draw
+    if (bucket->frustrum.batch_count == 0 || !bucket->instance_bindgroup)
+      continue;
+
     WGPURenderPipeline pipeline =
-        (*std_render_pipeline(layout->pipeline))->handle;
-
+        (*std_render_pipeline(bucket->pipeline))->handle;
     wgpuRenderPassEncoderSetPipeline(pass_encoder, pipeline);
 
-    // draw mesh with layout callbacks
-    for (size_t k = 0; k < packets->count; k++) {
-      MeshDrawPacket *pack = &packets->entries[k];
-      shader_draw(pack->bindgroup_list, pack->shader_name, pass_encoder);
-      mesh_draw(pack, pass_encoder);
-    }
+    // once per bucket: meshes + visible + instances (group 1)
+    wgpuRenderPassEncoderSetBindGroup(pass_encoder,
+                                      RENDER_PASS_BUCKET_GROUP_INSTANCE,
+                                      bucket->instance_bindgroup, 0, NULL);
+
+    // frustum batch count == batch list count after sync; min() guards an
+    // unsynced bucket from indexing past draw_args
+    const size_t batch_count =
+        bucket->draw_batch_list.count < bucket->frustrum.batch_count
+            ? bucket->draw_batch_list.count
+            : bucket->frustrum.batch_count;
+
+    // batches, the way this bucket's type draws
+    bucket->draw(pass_encoder, bucket,
+                 compute_pass_frustum_draw_args(&bucket->frustrum),
+                 batch_count);
   }
+
   wgpuRenderPassEncoderEnd(pass_encoder);
   wgpuRenderPassEncoderRelease(pass_encoder);
 }

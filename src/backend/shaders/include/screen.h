@@ -11,29 +11,11 @@
 #include <webgpu/webgpu.h>
 
 
-static const WGPUBindGroupLayoutDescriptor screen_layout_mesh = {
-    // Group 0: Mesh
-    .label = "Group 0 - Mesh",
-    .entryCount = 1,
-    .entries =
-        (WGPUBindGroupLayoutEntry[]){
-            {
-                // uMesh
-                .binding = 0,
-                .visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment,
-                .buffer =
-                    (WGPUBufferBindingLayout){
-                        .type = WGPUBufferBindingType_Uniform,
-                        .hasDynamicOffset = true,
-                        .minBindingSize = sizeof(MeshUniform),
-                    },
-            },
-        },
-};
+// Group 0: empty (no scene), Group 1: instances (commons.h)
 
 static const WGPUBindGroupLayoutDescriptor screen_layout_texture = {
-    // Group 1: Texture + Sampler
-    .label = "Group 1 - Screen Texture",
+    // Group 2: Texture + Sampler
+    .label = "Group 2 - Screen Texture",
     .entryCount = 3,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
@@ -82,9 +64,9 @@ static const WGPUDepthStencilState screen_depth_stencil = {
 static const RenderPipelineStateObject layout_screen = {
     .label = "Pipeline Bind Groups - Screen",
     .shader_path = PATH_SHADER("screen/screen.wgsl"),
-    .bind_groups_count = 2,
-    .bind_groups = {&screen_layout_mesh, &screen_layout_texture},
-    .bindings = {.mvp = &mvp_binding},
+    .bind_groups_count = 3,
+    // no scene: group 0 stays as an empty placeholder (bind an empty group)
+    .bind_groups = {&empty_layout, &instance_layout, &screen_layout_texture},
     .pipeline_attributes = {.stencil_state = &screen_depth_stencil},
 };
 

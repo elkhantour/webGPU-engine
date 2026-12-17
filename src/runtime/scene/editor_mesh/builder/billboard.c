@@ -6,7 +6,7 @@
 #include "backend/shaders/core.h"
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/mesh/core.h"
-#include "runtime/mesh/shader/core.h"
+#include "runtime/mesh/material.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/primitive/core.h"
@@ -18,7 +18,8 @@
 #include "webgpu/webgpu.h"
 
 /**
-   Create a plane mesh with a billboard shader
+   Create a plane mesh with a billboard material. The icon is picked by the uvs,
+   so every icon of the same atlas shares the material (and a batch).
  */
 void sem_create_billboard(Mesh *mesh,
                           const SEMCreateBillboardDescriptor *desc) {
@@ -43,25 +44,11 @@ void sem_create_billboard(Mesh *mesh,
                                   .name = "SEM Billboard",
                               });
 
-  // assign billboard shader
-  mesh_shader_create(
-      mesh, &(ShaderCreateDescriptor){
-                .name = "SEM billboard shader",
-                .pipeline = std_render_pipeline(RenderPipelineType_Billboard),
-            });
+  mesh_set_material(mesh, MeshMaterial_Texture, desc->material);
 
   // set mesh position to light position
   mesh_set_position(mesh, *desc->position);
 
   // scale down gizmo
   mesh_set_scale(mesh, *desc->scale);
-
-  // bind texture + sampler
-  shader_update_texture_view(mesh_shader(mesh, MeshShader_Texture), 1, 0,
-                             desc->view, TEXTURE_FORMAT_OFFSCREEN,
-                             ShaderUpdateFlag_ReleasePrevious);
-
-  const uint32_t size = 0;
-  shader_update_uniform_data(mesh_shader(mesh, MeshShader_Texture), 1, 2,
-                             (void *)&size, ShaderUpdateFlag_None);
 }

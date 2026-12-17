@@ -23,7 +23,7 @@ typedef enum {
 } SceneDebugObject;
 
 typedef struct {
-  UBOManager *ubo;
+    //FIXME EngineUBO *ubo;
   MeshRefList object_list[SCENE_DEBUG_MESH_LIST_COUNT];
   Camera *camera;
   Viewport *viewport;
@@ -31,7 +31,7 @@ typedef struct {
 } SceneDebug;
 
 typedef struct {
-  UBOManager *ubo;
+    //EngineUBO *ubo;
   Camera *camera;
   Viewport *viewport;
 } SceneDebugDescriptor;

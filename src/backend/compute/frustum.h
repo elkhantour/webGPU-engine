@@ -7,18 +7,33 @@
 #include <stdint.h>
 
 enum {
-  FRUSTUM_WORKGROUP = 64,      // must match numthreads in frustum.slang
-  FRUSTUM_BATCH_CAPACITY = 64, // max draw batches (meshes) per pass
+  FRUSTUM_WORKGROUP = 64,        // must match numthreads in frustum.slang
+  FRUSTUM_BATCH_CAPACITY = 1024, // max draw batches (meshes) per pass
   FRUSTUM_PLANE_COUNT = 6,
   FRUSTUM_ARGS_STRIDE = 20, // bytes per DrawIndexedIndirect entry (5 x u32)
 };
 
 enum {
+  // data: camera planes + instance count
+  // updated when: camera moves
   FRUSTUM_BUFFER_UNIFORM = 0,
-  FRUSTUM_BUFFER_VISIBLE,       // visible instance indices (all batches)
-  FRUSTUM_BUFFER_DRAW_ARGS,     // DrawIndexedIndirect args, one per batch
-  FRUSTUM_BUFFER_ARGS_INIT,     // template copied into DRAW_ARGS every frame
-  FRUSTUM_BUFFER_BATCH_OFFSETS, // start of each batch region in VISIBLE
+
+  // data: visible instance indices (all batches)
+  // updated when: total region changes
+  FRUSTUM_BUFFER_VISIBLE,
+
+  // data: DrawIndexedIndirect args, one per batch
+  // updated when: batch count changes
+  FRUSTUM_BUFFER_DRAW_ARGS,
+
+  // data: template copied into DRAW_ARGS every frame
+  // updated when: batches changes (indexCount or firstInstance)
+  FRUSTUM_BUFFER_ARGS_INIT,
+
+  // data: start of each batch region in VISIBLE
+  // updated when: batch changes
+  FRUSTUM_BUFFER_BATCH_OFFSETS,
+
   FRUSTUM_BUFFER_COUNT,
 };
 
@@ -37,14 +52,6 @@ typedef struct {
   vec4 planes[FRUSTUM_PLANE_COUNT];
 } FrustumPlanes;
 
-/* World-space AABB, 32 bytes. Matches `AABB` in frustum.slang. */
-typedef struct {
-  float center[3];
-  uint32_t batch; // index into FrustumPassDescriptor.batches
-  float extents[3]; // half-size
-  uint32_t _pad;
-} FrustumAABB;
-
 /* One indexed draw. Visible instances of this batch get a private region of
  * `max_instances` slots in the visible buffer. */
 typedef struct {
@@ -60,9 +67,18 @@ typedef struct {
   uint32_t _pad[3];
 } FrustumUniform; // 112 bytes
 
+/*
+  Inputs, both borrowed:
+    meshes     MeshUniform[mesh_capacity]   engine mesh pool (world bounds)
+    instances  InstanceRef[instance_capacity] the bucket's instances
+  Thread i culls instances[i] with meshes[instances[i].mesh] bounds and writes
+  i into its batch region of `visible`.
+*/
 typedef struct {
   const char *label;
-  WGPUBuffer bounds; // FrustumAABB[instance_capacity], Storage. NOT owned.
+  WGPUBuffer meshes;
+  uint32_t mesh_capacity;
+  WGPUBuffer instances;
   uint32_t instance_capacity;
   const FrustumBatch *batches;
   uint32_t batch_count;
@@ -74,7 +90,9 @@ typedef struct {
   uint32_t batch_count, visible_capacity;
 
   FrustumUniform uniform; // CPU copy
-  WGPUBuffer bounds;      // borrowed
+  WGPUBuffer meshes;      // borrowed
+  uint32_t mesh_capacity;
+  WGPUBuffer instances; // borrowed
   WGPUBuffer buffers[FRUSTUM_BUFFER_COUNT];
   WGPUBindGroup bindgroup;
 } FrustumPass;
@@ -90,9 +108,10 @@ FrustumStatus compute_pass_frustum_create(FrustumPass *,
 
 void compute_pass_frustum_destroy(FrustumPass *);
 
-/* swap in a new bounds buffer (e.g. after it was reallocated) */
-FrustumStatus compute_pass_frustum_set_bounds(FrustumPass *, WGPUBuffer bounds,
-                                              uint32_t instance_capacity);
+/* swap in a new instances buffer (e.g. after it was reallocated) */
+FrustumStatus compute_pass_frustum_set_instances(FrustumPass *,
+                                                 WGPUBuffer instances,
+                                                 uint32_t instance_capacity);
 
 FrustumStatus compute_pass_frustum_set_planes(FrustumPass *,
                                               const FrustumPlanes *);

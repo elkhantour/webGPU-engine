@@ -2,10 +2,13 @@
 
 #include <cglm/vec4.h>
 
+#include "backend/shaders/include/bind_layouts.h"
+#include "backend/shaders/include/pbr.h"
+#include "backend/std_resources/textures.h"
 #include "backend/ubo.h"
-#include "backend/std_texture/core.h"
+#include "runtime/engine/ubo.h"
 
-void scene_environment_init(SceneEnvironment *env) {
+void scene_environment_init(SceneEnvironment *env, UBO *env_ubo) {
 
   // init default skybox
   env->skybox.view = std_texture_view(TextureViewType_FloatCube);
@@ -17,8 +20,13 @@ void scene_environment_init(SceneEnvironment *env) {
       .start_distance = 80.0f,
   };
 
-  ubo_slot_init_alloc(&env->ubo_slot, sizeof(SceneEnvironmentUniform));
+  env->ubo_slot = ubo_new_entry(env_ubo, EnvironmentUBO_Environment);
   scene_environment_update_uniform(env);
+  ubo_upload_entry(env_ubo, EnvironmentUBO_Environment, &env->ubo_slot);
+}
+
+void scene_environment_destroy(SceneEnvironment *env) {
+  // TODO
 }
 
 SceneEnvironmentSkybox *scene_environment_skybox(SceneEnvironment *env) {

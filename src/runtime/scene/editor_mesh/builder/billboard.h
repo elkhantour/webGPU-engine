@@ -17,7 +17,7 @@ typedef struct {
   vec3 *scale;
 
   const char *label;
-  const WGPUTextureView view;
+  const struct Material *material; // Material_Billboard
   const vec2 uv0, uv1;
 } SEMCreateBillboardDescriptor;
 

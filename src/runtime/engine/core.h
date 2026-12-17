@@ -5,10 +5,12 @@
 #include "backend/renderer/core.h"
 #include "runtime/gui/core.h"
 #include "runtime/light/core.h"
+#include "runtime/material/manager.h"
 #include "runtime/mesh/core.h"
 #include "runtime/pipeline/render.h"
 #include "runtime/scene/add.h"
 #include "runtime/scene/core.h"
+#include "ubo.h"
 #include <stdint.h>
 
 /**
@@ -38,21 +40,26 @@ typedef enum {
   EngineStatus_UndefError,
 } EngineStatus;
 
-typedef struct {
+struct Engine {
 
   Renderer *renderer;
   JobSystem *job_system;
   Gui *gui;
+  EngineUBO ubo;
+  // TODO: not sure if it fits here, shared view bindgroup w/ ubo buffer.
+  WGPUBindGroup views_bindgroup;
+  WGPUBindGroup environment_bindgroup;
+  MaterialManager materials;
 
   struct {
     Scene *entries[ENGINE_SCENE_CAPACITY];
     uint8_t count;
     Scene *active;
   } scenes;
-
-} Engine;
+};
 
 EngineStatus engine_init(Engine *);
+EngineStatus engine_destroy(Engine *);
 
 EngineStatus engine_set_active_scene(Engine *, Scene *);
 
@@ -69,5 +76,11 @@ static inline JobSystem *engine_get_job_system(Engine *engine) {
 }
 
 static inline Gui *engine_get_gui(Engine *engine) { return engine->gui; }
+
+static inline EngineUBO *engine_get_ubo(Engine *engine) { return &engine->ubo; }
+
+static inline MaterialManager *engine_get_materials(Engine *engine) {
+  return &engine->materials;
+}
 
 #endif

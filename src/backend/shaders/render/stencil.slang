@@ -9,10 +9,10 @@ struct VertexOut
 };
 
 [shader("vertex")]
-VertexOut vs_main(VertexIn input)
+VertexOut vs_main(VertexIn input, uint instance_id : SV_InstanceID)
 {
     VertexOut output;
-    output.Position = local_to_clip(uViewport, uCamera, uMesh, input.aPos);
+    output.Position = local_to_clip(uView, instance_object(instance_id), input.aPos);
     output.vCol = input.aCol;
     return output;
 }

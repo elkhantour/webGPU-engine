@@ -1,55 +1,63 @@
 var Module = {
-  print: (function () {
-    return (text) => {
-      console.log(text);
-    };
-  })(),
-  canvas: (function () {
-    return document.getElementById("canvas");
-  })(),
-  locateFile: function (url) {
-    return "scripts/" + url;
-  },
+	print: (function () {
+		return (text) => {
+			console.log(text);
+		};
+	})(),
+	canvas: (function () {
+		return document.getElementById("canvas");
+	})(),
+	locateFile: function (url) {
+		return "scripts/" + url;
+	},
 };
 
 initWebGPU = async () => {
-  // Check to ensure the user agent supports WebGPU
-  if (!("gpu" in navigator)) {
-    const msg = "⚠️ WebGPU is not available on this browser.";
+	// Check to ensure the user agent supports WebGPU
+	if (!("gpu" in navigator)) {
+		const msg = "⚠️ WebGPU is not available on this browser.";
 
-    const pre = document.createElement("pre");
-    pre.style.color = "#f00";
-    pre.style.textAlign = "center";
-    pre.textContent = msg;
-    document.body.appendChild(pre);
+		const pre = document.createElement("pre");
+		pre.style.color = "#f00";
+		pre.style.textAlign = "center";
+		pre.textContent = msg;
+		document.body.appendChild(pre);
 
-    console.error(msg);
+		console.error(msg);
 
-    return false;
-  }
+		return false;
+	}
 
-  // Request an adapter
-  const adapter = await navigator.gpu.requestAdapter();
-  if (!adapter) {
-    console.error("No WebGPU adapters found.");
-    return false;
-  }
+	// Request an adapter
+	const adapter = await navigator.gpu.requestAdapter();
+	if (!adapter) {
+		console.error("No WebGPU adapters found.");
+		return false;
+	}
 
-  // Request a device
-  const device = await adapter.requestDevice();
-  device.lost.then((info) => {
-    console.error(`WebGPU device was lost: ${info.message}`);
-    device = null;
+	// Request a device
+	const requiredFeatures = [];
+	if (adapter.features.has('indirect-first-instance'))
+		requiredFeatures.push('indirect-first-instance');
+	else
+		console.warn('indirect-first-instance unsupported: only batch 0 of each bucket will draw');
 
-    if (info.reason != "destroyed") {
-      initWebGPU();
-    }
-  });
+	const device = await adapter.requestDevice({
+		requiredFeatures,
+	});
+	device.lost.then((info) => {
+		console.error(`WebGPU device was lost: ${info.message}`);
+		device = null;
 
-  // Set WebGPU device in Module
-  Module.preinitializedWebGPUDevice = device;
+		if (info.reason != "destroyed") {
+			initWebGPU();
+		}
+	});
 
-  return true;
+	// Set WebGPU device in Module
+	Module.preinitializedWebGPUDevice = device;
+
+	return true;
 };
 
 initWebGPU();

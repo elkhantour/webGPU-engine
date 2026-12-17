@@ -2,6 +2,7 @@
 #define _SHADER_UNIFORM_BUFFER_OBJECT_H_
 
 #include <stdalign.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,53 +16,45 @@
 
 /**
 
-   SSBO and UBO managers both offer centralized interfaces for memory
-   management. Those entities have fields from which their respective buffers
-   are shared amongst many meshes (ex: Camera/ Viewport matrix).
+   UBO
 
-   Such approach allow to only update 1 shared buffer rather that N independant
-   buffer (hosted by N meshes) which drastically improved performances.
+   A UBO owns a set of GPU buffers, one per entry of the list it is built
+   from. Each buffer is a free list of fixed-size slots mirrored on the GPU,
+   with an update queue flushed once per frame (contiguous runs only).
 
-   SSBO offer either the possibility to directly write in GPU or to Queue a
-   specific index (from a given field).
+   It doesn't know what it stores: the list is given at init.
 
-   Note regarding the Shader PSO:
-   While UBO relies on Uniform, SSBO relies on Storage coupled with a dynamic
-   offset. Storage are specific buffer type defined in the PSO:
+     MaterialManager  MATERIAL_LIST         Pbr, Wireframe, Glass, Grid
+     EngineUBO        VIEW_UBO_LIST         View
+     EngineUBO        ENVIRONMENT_UBO_LIST  LightList, ProbeList, Environment
 
-    .--- Shader PSO --------------------------------------------------------.
-    |       ...                                                             |
-    |           (WGPUBufferBindingLayout){                                  |
-    |               .type = WGPUBufferBindingType_ReadOnlyStorage,          |
-    |               .hasDynamicOffset = false,                              |
-    |               .minBindingSize = sizeof(SpotLightUniform),             |
-    |            }                                                          |
-    |       ...                                                             |
-    '-----------------------------------------------------------------------'
+   DEFINING A LIST
 
-    For storage the 'minBindSize' is important as it acts as an range of data
-    available in the shader.
+   An X-macro taking the entry macro `_` and a prefix `P`:
 
-    Meaning in the case above, only 1 SpotLightUniform entry will be available
-   (i.e. 1 x sizeof(SpotLightUniform))
+     #define VIEW_UBO_LIST(_, P)                                             \
+         _(P, View, ViewUniform, 256, Uniform)
 
-    If we use an offset and only plan to read from 1 item (at index 0) this is
-    fine. However if we plan to read multiple entry from the storage, we need to
-    define the amplitude of available elements, which would give:
+     UBO_DECLARE_TYPES(ViewUBO, VIEW_UBO_LIST)       // header
+       -> enum { ViewUBO_View, ViewUBO_COUNT } ViewUBOType
 
-    .--- Shader PSO --------------------------------------------------------.
-    |      ...                                                              |
-    |           (WGPUBufferBindingLayout){                                  |
-    |               .type = WGPUBufferBindingType_ReadOnlyStorage,          |
-    |               .hasDynamicOffset = false,                              |
-    |               .minBindingSize = sizeof(SpotLightUniform) * amplitude, |
-    |            }                                                          |
-    |       ...                                                             |
-    '-----------------------------------------------------------------------'
+     UBO_DEFINE_DESCRIPTORS(ViewUBO, VIEW_UBO_LIST)  // one .c file
+       -> static const UBOBufferDescriptor ViewUBO_DESCRIPTORS[]
 
-    It's also worth noting that WebGPU seems to clamp the storage indexing,
-   meaning that in case we try to reach an index out of bound, WebGPU will clamp
-   the index to the latest index accesible.
+     ubo_init(ubo->view, &(UBODescriptor){
+         .label = "View",
+         .entries = ViewUBO_DESCRIPTORS,
+         .count = ViewUBO_COUNT,
+     });
+
+   USAGE
+
+   Uniform  ConstantBuffer<T> in Slang, bound per entry (dynamic offset or
+            a fixed offset in the bind group). Slots are padded to 256 bytes
+            (the offset alignment), whatever the struct size: bind slot `id`
+            at ubo_offset(), size ubo_entry_size().
+   Storage  StructuredBuffer<T> in Slang, the whole array is bound and the
+            shader indexes it. Entry size only 16-aligned.
 
  */
 
@@ -73,32 +66,56 @@ enum {
 
 typedef size_t ubo_id_t;
 
+/* index into the list: any list's enum (ViewUBO_View, Material_Pbr...) */
+typedef uint32_t ubo_type_t;
+
 typedef enum {
   UBOStatus_Success,
   UBOStatus_OutOfBound,
   UBOStatus_UndefError,
 } UBOStatus;
 
-// clang-format off
-#define UBO_LIST(_)                                           \
-    _(  Camera,            CameraUniform,               8)    \
-    _(  Viewport,          ViewportUniform,             8)    \
-    _(  Mesh,              MeshUniform,              1024)    \
-    _(  ViewProjection,    ProjectionUniform,         128)    \
-    _(  LightList,         LightListUniform,            1)    \
-    _(  ProbeList,         ProbeListUniform,            1)    \
-    _(  Environment,       SceneEnvironmentUniform,     1)
-
-// clang-format on
-enum {
-  UBO_TYPE_COUNT = 7,
-};
-
 typedef enum {
-#define _(Name, Uniform, Capacity) UBOType_##Name,
-  UBO_LIST(_)
-#undef _
-} UBOType;
+  UBOUsage_Uniform,
+  UBOUsage_Storage,
+} UBOUsage;
+
+/* One list entry: what one buffer of the manager stores. */
+typedef struct {
+  const char *label;
+  size_t size;     // bytes per slot
+  size_t capacity; // slots
+  UBOUsage usage;
+} UBOBufferDescriptor;
+
+typedef struct {
+  const char *label;
+  const UBOBufferDescriptor *entries; // borrowed: must outlive the manager
+  size_t count;
+} UBODescriptor;
+
+/* ==== LIST HELPERS ==== */
+
+#define UBO_ENUM_ENTRY(P, Name, Uniform, Capacity, Usage) P##_##Name,
+
+#define UBO_DESCRIPTOR_ENTRY(P, Name, Uniform, Capacity, Usage)                \
+  [P##_##Name] = {                                                             \
+      .label = #P "." #Name,                                                   \
+      .size = sizeof(Uniform),                                                 \
+      .capacity = Capacity,                                                    \
+      .usage = UBOUsage_##Usage,                                               \
+  },
+
+/* enum P_Name..., P_COUNT */
+#define UBO_DECLARE_TYPES(P, LIST)                                             \
+  typedef enum { LIST(UBO_ENUM_ENTRY, P) P##_COUNT } P##Type
+
+/* static descriptor table P_DESCRIPTORS[P_COUNT] */
+#define UBO_DEFINE_DESCRIPTORS(P, LIST)                                        \
+  static const UBOBufferDescriptor P##_DESCRIPTORS[P##_COUNT] = {              \
+      LIST(UBO_DESCRIPTOR_ENTRY, P)}
+
+/* ==== MANAGER ==== */
 
 typedef struct {
   ubo_id_t id;
@@ -108,80 +125,69 @@ typedef struct {
 typedef STATIC_LIST(ubo_id_t, UBO_UPDATE_QUEUE_CAPACITY) UBOBufferUpdateQueue;
 
 typedef struct {
-  FREE_LIST(uint8_t) data;
+  FREE_LIST(uint8_t) data; // slots of `stride` bytes (data.type_size)
+  size_t entry_size;       // sizeof the stored struct (<= stride)
   UBOBufferUpdateQueue update_queue;
+  bool overflow; // queue was full: the next flush uploads the whole buffer
   WGPUBuffer handle;
-
+  UBOUsage usage;
 } __attribute__((aligned(16))) UBOBuffer;
 
 typedef struct {
-
   reg_id_t id;
-  UBOBuffer buffers[UBO_TYPE_COUNT];
-
-} UBOManager;
+  const char *label;
+  UBOBuffer *buffers; // one per list entry, indexed by ubo_type_t
+  size_t count;
+} UBO;
 
 EXTERN_C_BEGIN
 
-void ubo_init(UBOManager *);
-void ubo_destroy(UBOManager *);
-void ubo_upload(UBOManager *, const UBOType);
+void ubo_init(UBO *, const UBODescriptor *);
+void ubo_destroy(UBO *);
+void ubo_upload(UBO *, const ubo_type_t);
 
 /* ==== GETTERS ==== */
-WGPUBuffer ubo_buffer_handle(UBOManager *, const UBOType);
-size_t ubo_count(UBOManager *, const UBOType);
-size_t ubo_find_index(UBOManager *, const UBOType, void *);
-void *ubo_entry(UBOManager *, const UBOType, ubo_id_t);
+WGPUBuffer ubo_buffer_handle(UBO *, const ubo_type_t);
+UBOUsage ubo_usage(const UBO *, const ubo_type_t);
+size_t ubo_buffer_size(const UBO *, const ubo_type_t); // whole list
+size_t ubo_entry_size(const UBO *, const ubo_type_t);  // sizeof the struct
+size_t ubo_stride(const UBO *, const ubo_type_t);      // bytes between slots
+
+/* byte offset of a slot: what a bind group entry (or dynamic offset) uses */
+static inline uint64_t ubo_offset(const UBO *m, const ubo_type_t type,
+                                  ubo_id_t id) {
+  return (uint64_t)id * ubo_stride(m, type);
+}
+size_t ubo_count(UBO *, const ubo_type_t);
+size_t ubo_find_index(UBO *, const ubo_type_t, void *);
+void *ubo_entry(UBO *, const ubo_type_t, ubo_id_t);
 
 /* ==== SLOT MANAGEMENT ==== */
-UBOStatus ubo_insert_entry(UBOManager *, const UBOType, UBOSlot *);
-UBOStatus ubo_update_entry(UBOManager *, const UBOType, const UBOSlot *);
-UBOStatus ubo_upload_entry(UBOManager *, const UBOType, const UBOSlot *);
-FreeListStatus ubo_remove_entry(UBOManager *, const UBOType, ubo_id_t);
-UBOSlot ubo_new_entry(UBOManager *, const UBOType);
+UBOStatus ubo_insert_entry(UBO *, const ubo_type_t, UBOSlot *);
+UBOStatus ubo_update_entry(UBO *, const ubo_type_t, const UBOSlot *);
+UBOStatus ubo_upload_entry(UBO *, const ubo_type_t, const UBOSlot *);
+FreeListStatus ubo_remove_entry(UBO *, const ubo_type_t, ubo_id_t);
+UBOSlot ubo_new_entry(UBO *, const ubo_type_t);
 
 /* ==== SLOT ====*/
-
-static inline void ubo_slot_init_alloc(UBOSlot *slot, size_t type_size) {
-  slot->uniform = malloc(type_size);
-  memset(slot->uniform, 0, type_size);
-  slot->id = UBO_INDEX_UNFOUND;
-}
-
 static inline void ubo_slot_set_uniform(UBOSlot *slot, const void *data,
                                         const size_t type_size) {
   memcpy(slot->uniform, data, type_size);
 }
 
-/**
-   DELETEME ??
-   Transfers the given UBOSlot to the manager
- */
-static inline UBOStatus ubo_copy_entry(UBOManager *manager, const UBOType type,
-                                       UBOSlot *slot) {
-
-  UBOSlot new_slot = ubo_new_entry(manager, type);
-
-  // update CPU Side with existing slot data
-  ubo_update_entry(manager, type, slot);
-  // write GPU Side
-  ubo_upload_entry(manager, type, slot);
-
-  // free old mesh uniform data
-  free(slot->uniform);
-
-  *slot = new_slot;
-
-  return UBOStatus_Success;
-}
+/* === BINDGROUP === */
+WGPUBindGroup ubo_create_bindgroup(UBO *, ubo_type_t type,
+                                   const WGPUBindGroupLayoutDescriptor *layout,
+                                   uint32_t binding);
 
 static inline ubo_id_t ubo_slot_id(const UBOSlot *slot) { return slot->id; }
 
 /* ==== UPDATE QUEUE ==== */
-StaticListStatus ubo_update_queue_insert(UBOManager *, const UBOType,
+StaticListStatus ubo_update_queue_insert(UBO *, const ubo_type_t,
                                          const ubo_id_t);
-StaticListStatus ubo_update_queue_shift(UBOManager *, const UBOType);
+StaticListStatus ubo_update_queue_shift(UBO *, const ubo_type_t);
 
+/* flush every buffer's update queue (draw callback, data = UBO *) */
 void ubo_draw_callback(void *);
 
 EXTERN_C_END

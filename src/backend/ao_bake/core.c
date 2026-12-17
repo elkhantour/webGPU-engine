@@ -74,7 +74,7 @@ void ao_bake_draw_mesh(RendererTextureAO *ao, Mesh *mesh,
 
       static const bind_group_index AO_GROUP = 1;
       static const bind_index AO_TEXTURE_BINDING = 4;
-      Shader *shader = mesh_shader(mesh, MeshShader_Texture);
+      Shader *shader = mesh_shader(mesh, MeshShaderType_Texture);
 
       shader_update_texture_view(shader, AO_GROUP, AO_TEXTURE_BINDING,
                                  layer_view, AO_TEXTURE_FORMAT,

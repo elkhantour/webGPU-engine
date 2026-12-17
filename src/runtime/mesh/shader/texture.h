@@ -15,16 +15,18 @@
 void mesh_shader_texture_update_shadow_maps(Mesh *, WGPUTextureView,
                                           WGPUTextureView);
 
-void mesh_shader_texture_update_lights(Mesh *, const MeshShader, UBOManager *);
+// `environment`: the engine environment pool (EngineUBO.environment)
+void mesh_shader_texture_update_lights(Mesh *, const MeshShaderType,
+                                       UBO *environment);
 
 void mesh_shader_texture_update_probes(Mesh *, WGPUTextureView, WGPUTextureView,
-                                       UBOManager *);
+                                       UBO *environment);
 
 void mesh_shader_texture_update_environment(Mesh *, WGPUTextureView,
                                             SceneEnvironmentUniform *,
-                                            UBOManager *);
+                                            UBO *environment);
 
 void mesh_shader_texture_bind_probe(Mesh *, ProbeReflectionPlane *,
-                                    UBOManager *);
+                                    UBO *environment);
 
 #endif
