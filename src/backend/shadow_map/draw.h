@@ -6,30 +6,27 @@
 #include <webgpu/webgpu.h>
 
 #include "backend/profiler.h"
-#include "backend/render_pass/render_pass.h"
 #include "backend/render_pass/bucket.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/resource_manager.h"
 #include "backend/ubo.h"
 #include "runtime/light/light.h"
 #include "runtime/light/list.h"
 #include "runtime/mesh/mesh.h"
 
-#include "runtime/mesh/mesh.h"
 #include "backend/pipeline/render.h"
-#include "runtime/scene/debug/debug.h"
-#include "runtime/scene/debug/debug.h"
+#include "runtime/mesh/mesh.h"
 #include "utils/defines.h"
 #include "utils/projection.h"
 
-#include "backend/render_pass/render_pass.h"
+#include "backend/pipeline/render.h"
 #include "backend/render_pass/draw.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/shaders/shaders.h"
-#include "shadow_map.h"
 #include "runtime/light/light.h"
 #include "runtime/light/list.h"
 #include "runtime/mesh/mesh.h"
-#include "backend/pipeline/render.h"
-#include "runtime/scene/debug/view.h"
+#include "shadow_map.h"
 #include "webgpu/webgpu.h"
 
 typedef struct {
@@ -165,8 +162,6 @@ void shadow_map_draw(ShadowMap *sm, const ShadowMapDrawDescriptor *desc) {
     if (desc->command_encoder == NULL)
       render_pass_im_end(render_pass);
 
-    if (sm->debug.scene_debug && debug_view_count++ < sm->debug.max_views)
-      scene_debug_view_create(sm->debug.scene_debug, layer_view_color);
   }
   profiler_latency_end(sm->profiler, ProfilerLatencyType_ShadowPass);
 }

@@ -10,7 +10,6 @@
 #include "runtime/light/light.h"
 #include "runtime/light/list.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/scene/debug/debug.h"
 #include "runtime/texture/texture.h"
 #include "utils/dyli.h"
 #include "utils/stli.h"
@@ -26,7 +25,6 @@ enum {
 };
 
 typedef struct {
-  SceneDebug *scene_debug;
   uint16_t max_views;
 } ShadowMapDebug;
 

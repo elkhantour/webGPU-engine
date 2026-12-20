@@ -11,6 +11,7 @@
 #include <cstdio>
 
 void UI::InspectorSunLight::transform_update_callback(Scene *scene,
+                                                      EngineUBO *ubo,
                                                       Renderer *renderer,
                                                       void *user_data) {
 
@@ -24,6 +25,7 @@ void UI::InspectorSunLight::transform_update_callback(Scene *scene,
 }
 
 void UI::InspectorSunLight::properties_update_callback(Scene *scene,
+                                                       EngineUBO *ubo,
                                                        Renderer *renderer,
                                                        void *user_data) {
 
@@ -31,7 +33,7 @@ void UI::InspectorSunLight::properties_update_callback(Scene *scene,
   Helper *helper = self->helper;
   SunLight *light = (SunLight *)helper->origin->target;
 
-  ubo_update_queue_insert(scene->ubo->environment, EnvironmentUBO_LightList,
+  ubo_update_queue_insert(ubo->environment, EnvironmentUBO_LightList,
                           scene->lights.ubo_slot.id);
 }
 

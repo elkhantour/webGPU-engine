@@ -1,8 +1,8 @@
 #ifndef _GUI_WINDOW_INSPECTOR_PROBE_REFLECTION_PLANE_H_
 #define _GUI_WINDOW_INSPECTOR_PROBE_REFLECTION_PLANE_H_
 
-#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/windows/inspector/inspector.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/light/light.h"
 #include "runtime/light/uniform.h"
 #include "runtime/mesh/mesh.h"
@@ -23,8 +23,10 @@ private:
   Helper *helper;
   ProbeReflectionPlane *probe;
 
-  static void transform_update_callback(Scene *, Renderer *, void *);
-  static void properties_update_callback(Scene *, Renderer *, void *);
+  static void transform_update_callback(Scene *, EngineUBO *, Renderer *,
+                                        void *);
+  static void properties_update_callback(Scene *, EngineUBO *, Renderer *,
+                                         void *);
 
   InspectorTreeList<Helper> transform_attributes = {
       .label = "Transform",

@@ -4,14 +4,13 @@
 #include <cglm/vec2.h>
 #include <stddef.h>
 
-#include "backend/logger.h"
 #include "./utils.h"
 #include "ao_bake.h"
+#include "backend/logger.h"
 #include "runtime/geometry/vertex/attribute.h"
-#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/geometry/vertex/index.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/scene/debug/ray.h"
 #include "runtime/texture/write.h"
 
 /**
@@ -20,12 +19,11 @@
    Compared to the global baking, the local use a vertex
    based approach and act as a cavity map rather than a standard AO map.
  */
-void ao_bake_local(RendererTextureAO *ao,
-                   const AOBakeLocalDescriptor *desc) {
+void ao_bake_local(RendererTextureAO *ao, const AOBakeLocalDescriptor *desc) {
 
   Mesh *line = NULL;
-  if (desc->debug->debug_scene)
-    scene_debug_ray_create(desc->debug->debug_scene, &line);
+  // FIXME if (desc->debug->debug_scene)
+  //  scene_debug_ray_create(desc->debug->debug_scene, &line);
 
   Mesh *mesh = desc->mesh;
 
@@ -141,11 +139,12 @@ void ao_bake_local(RendererTextureAO *ao,
     }
   }
 
-  if (line && desc->debug->debug_scene)
-    scene_debug_ray_build(desc->debug->debug_scene, line);
+  // FIXME if (line && desc->debug->debug_scene)
+  //  scene_debug_ray_build(desc->debug->debug_scene, line);
 
 #ifdef AO_BAKE_HIT_COUNT
-  logger_add(LoggerFlag_Debug, "%s hits: %d", mesh->name, g_debug_ao_bake_hit_count);
+  logger_add(LoggerFlag_Debug, "%s hits: %d", mesh->name,
+             g_debug_ao_bake_hit_count);
   g_debug_ao_bake_hit_count = 0;
 #endif
 }

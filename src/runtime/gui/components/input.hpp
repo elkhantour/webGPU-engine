@@ -3,6 +3,7 @@
 
 #include "backend/ubo.h"
 #include "imgui/imgui.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/gui/components/types.hpp"
 #include "runtime/gui/gui.h"
 #include "runtime/input/input.h"
@@ -167,7 +168,7 @@ private:
   const char *format;
   ImGuiSliderFlags flags;
 };
- 
+
 // ===== Float4 =====
 class DragFloat4 : public InputBase {
 public:
@@ -250,7 +251,7 @@ private:
 
  */
 
-typedef void (*input_callback_extra)(Scene *, Renderer *, void *);
+typedef void (*input_callback_extra)(Scene *, EngineUBO *, Renderer *, void *);
 
 // INT
 template <typename T> class InputIntCallback : public Component {
@@ -396,7 +397,7 @@ template <typename T> bool InputIntCallback<T>::draw() {
     set(target, value);
 
     if (extra)
-      extra(scene, renderer, user_data);
+      extra(scene, ubo, renderer, user_data);
   }
 
   ImGui::Spacing();
@@ -423,7 +424,7 @@ template <typename T> bool InputFloatCallback<T>::draw() {
       set(target, value);
 
     if (extra)
-      extra(scene, renderer, user_data);
+      extra(scene, ubo, renderer, user_data);
   }
 
   ImGui::Spacing();
@@ -447,7 +448,7 @@ template <typename T> bool InputVec3Callback<T>::draw() {
         set(target, value);
 
       if (extra)
-        extra(scene, renderer, user_data);
+        extra(scene, ubo, renderer, user_data);
     }
   }
   input_style_end();
@@ -475,7 +476,7 @@ template <typename T> bool InputVec4Callback<T>::draw() {
         set(target, value);
 
       if (extra)
-        extra(scene, renderer, user_data);
+        extra(scene, ubo, renderer, user_data);
     }
   }
   input_style_end();
@@ -508,7 +509,7 @@ template <typename T> bool InputColorCallback<T>::draw() {
       set(target, value);
 
     if (extra)
-      extra(scene, renderer, user_data);
+      extra(scene, ubo, renderer, user_data);
   }
 
   ImGui::Spacing();
@@ -544,7 +545,7 @@ template <typename T> bool InputTextCallback<T>::draw() {
       set(target, value);
 
     if (extra)
-      extra(scene, renderer, user_data);
+      extra(scene, ubo, renderer, user_data);
   }
 
   if (ImGui::IsItemActivated())

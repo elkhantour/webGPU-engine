@@ -6,6 +6,7 @@
 #include "backend/renderer/renderer.h"
 #include "backend/theme/theme.h"
 #include "emscripten/html5.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/gui/tree.h"
 #include "runtime/helper/helper.h"
 #include "runtime/scene/scene.h"
@@ -42,6 +43,7 @@ typedef struct {
   // editor managers (engine-owned)
   SelectionManager *selection;
   HelperManager *helpers;
+  EngineUBO *ubo;
 
 } Gui;
 
@@ -52,6 +54,7 @@ typedef struct {
   Renderer *renderer;
   SelectionManager *selection;
   HelperManager *helpers;
+  EngineUBO *ubo;
 } GuiDescriptor;
 
 // prevent c++ mangling

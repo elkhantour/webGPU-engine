@@ -56,6 +56,7 @@ void selection_manager_init(SelectionManager *selection,
   selection->gizmo = NULL;
   selection->helpers = NULL;
   selection->materials = NULL;
+  selection->ubo = NULL;
 
   // create filters source list
   for (SelectionType i = 0; i < SELECTION_TYPE_COUNT; i++) {
@@ -79,6 +80,7 @@ void selection_manager_init(SelectionManager *selection,
   selection->gizmo = desc->gizmo;
   selection->helpers = desc->helpers;
   selection->materials = desc->materials;
+  selection->ubo = desc->ubo;
 
   // gizmo raycast targets the handles of the active mode (entry 0 is swapped
   // by selection_manager_set_gizmo_mode)

@@ -34,6 +34,7 @@ typedef struct {
   SelectionObjectList *selection;
   Scene *scene;
   Renderer *renderer;
+  EngineUBO *ubo;
 } SelectionTransform;
 
 typedef void (*selection_transform_callback)(SelectionTransform *);
@@ -119,6 +120,7 @@ void selection_event_draw(void *data) {
         .transform_mode = gizmo->mode,
         .scene = selection->scene,
         .renderer = selection->renderer,
+        .ubo = selection->ubo,
     });
   }
 }
@@ -241,7 +243,7 @@ static void selection_event_helper_transform_core(
       .renderer = renderer,
       .light_list = &scene->lights,
       .probe_list = &scene->probes,
-      .ubo = scene->ubo,
+      .ubo = desc->ubo,
   });
 }
 

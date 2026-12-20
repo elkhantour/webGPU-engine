@@ -4,11 +4,10 @@
 #include "backend/compute/kawase.h"
 #include "backend/logger.h"
 #include "backend/profiler.h"
-#include "backend/render_pass/render_pass.h"
 #include "backend/render_pass/draw.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/resource_manager.h"
 #include "runtime/probe/reflection/plane.h"
-#include "runtime/scene/debug/view.h"
 #include "runtime/scene/scene.h"
 #include "webgpu/webgpu.h"
 
@@ -72,7 +71,8 @@ static inline void renderer_draw_plane_reflection(void *data) {
       // FIXME ProbeReflectionListPreprocessorData preprocessor_data = {
       //    .camera_offset = probe->ubo_camera.id,
       //};
-      // FIXME render_pass_update_all_preprocessor_data(&list->pass, &preprocessor_data);
+      // FIXME render_pass_update_all_preprocessor_data(&list->pass,
+      // &preprocessor_data);
 
       // draw pass
       RenderPassDrawOptions target_views = {
@@ -82,11 +82,7 @@ static inline void renderer_draw_plane_reflection(void *data) {
       render_pass_im_set_views(&list->pass, &target_views);
       render_pass_im_draw(&list->pass);
 
-      if (debug && probe->texture_layer < debug->max_views)
-        scene_debug_view_create(debug->scene_debug, target_color);
-      else
-        rem_destroy_view(&target_color);
-
+      rem_destroy_view(&target_color);
       rem_destroy_view(&target_depth);
 
       // re-enable all meshes for next draw (dirty......)
@@ -159,8 +155,8 @@ static inline void probe_reflection_grid_list_draw(Renderer *renderer,
           WGPUTextureView target_depth =
               rem_new_view(list->pass.depth.texture, &depth_view_desc);
 
-	  //FIXME  ProbeReflectionListPreprocessorData preprocessor_data = {
-	  //     .camera_offset = probe->ubo_camera[k].id};
+          // FIXME  ProbeReflectionListPreprocessorData preprocessor_data = {
+          //      .camera_offset = probe->ubo_camera[k].id};
 
           // update each mesh views/projections matrix
           // FIXME render_pass_update_all_preprocessor_data(&list->pass,
@@ -175,11 +171,7 @@ static inline void probe_reflection_grid_list_draw(Renderer *renderer,
           render_pass_im_set_views(&list->pass, &options);
           render_pass_im_draw(&list->pass);
 
-          if (debug && layer < debug->max_views)
-            scene_debug_view_create(debug->scene_debug, target_color);
-          else
-            rem_destroy_view(&target_color);
-
+          rem_destroy_view(&target_color);
           rem_destroy_view(&target_depth);
           layer++;
         }

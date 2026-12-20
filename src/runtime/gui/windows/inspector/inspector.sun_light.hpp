@@ -2,8 +2,8 @@
 #define _GUI_WINDOW_INSPECTOR_SUN_LIGHT_H_
 
 #include "backend/registry.h"
-#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/windows/inspector/inspector.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/helper/light/sun.h"
 #include "runtime/helper/list.h"
 #include "runtime/light/light.h"
@@ -27,8 +27,10 @@ private:
   SunLight *light;
   Helper *helper;
 
-  static void transform_update_callback(Scene *, Renderer *, void *);
-  static void properties_update_callback(Scene *, Renderer *, void *);
+  static void transform_update_callback(Scene *, EngineUBO *, Renderer *,
+                                        void *);
+  static void properties_update_callback(Scene *, EngineUBO *, Renderer *,
+                                         void *);
 
   InspectorTreeList<Helper> transform_attributes = {
       .label = "Transform",

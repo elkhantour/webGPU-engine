@@ -18,7 +18,6 @@
 #include "runtime/camera/uniform.h"
 #include "runtime/mesh/mesh.h"
 #include "runtime/mesh/ref_list.h"
-#include "runtime/scene/debug/view.h"
 #include "runtime/texture/texture.h"
 #include "utils/dyli.h"
 #include "utils/vector/vector.h"

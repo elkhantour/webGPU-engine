@@ -13,7 +13,6 @@
 #include "backend/std_resources/textures.h"
 #include "reflection.h"
 #include "probe.h"
-#include "runtime/scene/debug/view.h"
 #include "utils/dyli.h"
 #include "webgpu/webgpu.h"
 

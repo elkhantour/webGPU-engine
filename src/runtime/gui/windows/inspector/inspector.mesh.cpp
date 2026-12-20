@@ -10,6 +10,7 @@
 #include "runtime/selection/selection.h"
 
 void UI::InspectorMesh::transform_update_callback(Scene *scene,
+						  EngineUBO * ubo,
                                                   Renderer *renderer,
                                                   void *user_data) {
 

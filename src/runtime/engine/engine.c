@@ -20,7 +20,8 @@
 #include "backend/std_resources/samplers.h"
 #include "backend/std_resources/textures.h"
 #include "backend/ubo.h"
-#include "runtime/engine/add.h"
+#include "runtime/engine/add/add.h"
+#include "runtime/engine/event.h"
 #include "runtime/engine/material.h"
 #include "runtime/engine/ubo.h"
 #include "runtime/helper/add.h"
@@ -77,21 +78,19 @@ EngineStatus engine_init(Engine *engine) {
 
   material_manager_init(engine_get_material_manager(engine));
 
-  Scene *scene;
-
   // === Scene and Selection system
-  scene = engine_add_scene(engine,
-                           &(SceneCreateDescriptor){
-                               .ubo = &engine->ubo,
-                               .materials = engine_get_material_manager(engine),
-                               .viewport =
-                                   &(ViewportCreateDescriptor){
-                                       .fov = 32.0f,
-                                       .near_clip = 0.1f,
-                                       .far_clip = 100.0f,
-                                   },
-                           });
+  Scene *scene;
+  scene = engine_add_scene(engine, &(SceneCreateDescriptor){
+                                       .ubo = &engine->ubo,
+                                       .viewport =
+                                           &(ViewportCreateDescriptor){
+                                               .fov = 32.0f,
+                                               .near_clip = 0.1f,
+                                               .far_clip = 100.0f,
+                                           },
+                                   });
   engine_set_active_scene(engine, scene);
+  engine_event_register(engine);
 
   selection_manager_init(engine_get_selection_manager(engine),
                          &(SelectionManagerDescriptor){
@@ -116,6 +115,7 @@ EngineStatus engine_init(Engine *engine) {
                .dpi = context_dpi(),
                .selection = engine_get_selection_manager(engine),
                .helpers = engine_get_helper_manager(engine),
+               .ubo = engine_get_ubo(engine),
            });
 
   // === Loop Callbacks ===
@@ -188,6 +188,7 @@ EngineStatus engine_destroy(Engine *engine) {
                              .renderer = engine_get_renderer(engine),
                              .materials = engine_get_material_manager(engine),
                              .scene = engine_get_active_scene(engine),
+                             .ubo = engine_get_ubo(engine),
                          });
 
   helper_manager_destroy(engine_get_helper_manager(engine),
@@ -238,7 +239,7 @@ EngineStatus engine_set_active_scene(Engine *engine, Scene *scene) {
 void engine_sync_environment_bindgroup(Engine *engine, Scene *scene) {
 
   ShadowMap *shadow_map = &engine_get_renderer(engine)->shadow_map;
-  UBO *environment = scene->ubo->environment;
+  UBO *environment = engine->ubo.environment;
 
   WGPUBuffer env_buffer =
       ubo_buffer_handle(engine->ubo.environment, EnvironmentUBO_Environment);

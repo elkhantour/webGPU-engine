@@ -1,8 +1,8 @@
 #ifndef _GUI_WINDOW_INSPECTOR_MESH_H_
 #define _GUI_WINDOW_INSPECTOR_MESH_H_
 
-#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/windows/inspector/inspector.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/mesh/mesh.h"
 #include "runtime/mesh/transform.h"
 
@@ -19,7 +19,8 @@ public:
 private:
   Mesh *mesh;
 
-  static void transform_update_callback(Scene *, Renderer *, void *);
+  static void transform_update_callback(Scene *, EngineUBO *, Renderer *,
+                                        void *);
 
   InspectorTreeList<Mesh> transform_attributes = {
       .label = "Transform",

@@ -6,7 +6,6 @@
 
 #include "backend/render_pass/render_pass.h"
 #include "runtime/material/uniform.h"
-#include "runtime/scene/debug/debug.h"
 #include "utils/dyli.h"
 #include "webgpu/webgpu.h"
 
@@ -14,7 +13,6 @@
 #define PROBE_REFLECTION_FAR 100.0f
 
 typedef struct {
-  SceneDebug *scene_debug;
   const uint8_t max_views;
 } ProbeReflectionListDebug;
 
@@ -28,7 +26,5 @@ typedef struct {
   const char *label;
 } ProbeReflectionCreateList;
 
-// DEPRECATED name: glass parameters are a material now (Material_Glass)
-typedef GlassMaterialUniform GlassUniform;
 
 #endif

@@ -1,7 +1,6 @@
 #ifndef _GUI_WINDOW_INSPECTOR_H_
 #define _GUI_WINDOW_INSPECTOR_H_
 
-#include "runtime/gui/windows/types.hpp"
 #include "backend/context.h"
 #include "backend/registry.h"
 #include "backend/renderer/renderer.h"
@@ -15,12 +14,14 @@
 #include "runtime/gui/windows/inspector/inspector.render.hpp"
 #include "runtime/gui/windows/inspector/inspector.world.hpp"
 #include "runtime/gui/windows/inspector/tab.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/helper/helper.h"
 #include "runtime/viewport/viewport.h"
 
 namespace UI {
 
-typedef void (*inspector_tree_extra_callback)(Scene *, Renderer *, void *);
+typedef void (*inspector_tree_extra_callback)(Scene *, EngineUBO *, Renderer *,
+                                              void *);
 
 template <typename T> struct InspectorTreeIntAttribute {
   const char *label;

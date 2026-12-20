@@ -1,8 +1,8 @@
 #ifndef _GUI_WINDOW_INSPECTOR_POINT_LIGHT_H_
 #define _GUI_WINDOW_INSPECTOR_POINT_LIGHT_H_
 
-#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/windows/inspector/inspector.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/helper/light/point.h"
 #include "runtime/light/light.h"
 #include "runtime/light/uniform.h"
@@ -25,8 +25,10 @@ private:
   Helper *helper;
   const RegEntryType type;
 
-  static void transform_update_callback(Scene *, Renderer *, void *);
-  static void properties_update_callback(Scene *, Renderer *, void *);
+  static void transform_update_callback(Scene *, EngineUBO *, Renderer *,
+                                        void *);
+  static void properties_update_callback(Scene *, EngineUBO *, Renderer *,
+                                         void *);
 
   InspectorTreeList<Helper> transform_attributes = {
       .label = "Transform",

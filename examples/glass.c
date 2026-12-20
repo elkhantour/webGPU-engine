@@ -82,7 +82,6 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
   //    TEXTURE_FORMAT_OFFSCREEN, ShaderUpdateFlag_ReleasePrevious);
 
   ProbeReflectionListDebug debug_options = {
-      .scene_debug = &scene->debug,
       .max_views = 16,
   };
 

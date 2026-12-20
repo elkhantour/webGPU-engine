@@ -10,12 +10,11 @@
 #include "ao_bake.h"
 #include "runtime/geometry/triangle/triangle.h"
 #include "runtime/geometry/vertex/attribute.h"
-#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/geometry/vertex/index.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/scene/debug/ray.h"
-#include "runtime/texture/texture.h"
 #include "runtime/texture/processing.h"
+#include "runtime/texture/texture.h"
 #include "runtime/texture/write.h"
 #include "utils/point.h"
 
@@ -59,9 +58,9 @@ float ao_bake_vertex(const AOBakeVertexDescriptor *desc) {
         glm_vec3_copy((vec3){1.0f, 0.0f, 0.0f}, ray_color);
       }
 
-      if (desc->debug.line && ray < desc->debug.max_ray)
-        scene_debug_ray_add_point(desc->debug.line, world_position,
-                                  ray_direction, ray_color);
+      // FIXME if (desc->debug.line && ray < desc->debug.max_ray)
+      //  scene_debug_ray_add_point(desc->debug.line, world_position,
+      //                            ray_direction, ray_color);
     }
   }
 

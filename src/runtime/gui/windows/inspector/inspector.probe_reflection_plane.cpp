@@ -12,7 +12,7 @@
 #include <cstdio>
 
 void UI::InspectorProbeReflectionPlane::transform_update_callback(
-    Scene *scene, Renderer *renderer, void *user_data) {
+    Scene *scene, EngineUBO *ubo, Renderer *renderer, void *user_data) {
 
   InspectorProbeReflectionPlane *self =
       (InspectorProbeReflectionPlane *)user_data;
@@ -26,14 +26,14 @@ void UI::InspectorProbeReflectionPlane::transform_update_callback(
 }
 
 void UI::InspectorProbeReflectionPlane::properties_update_callback(
-    Scene *scene, Renderer *renderer, void *user_data) {
+    Scene *scene, EngineUBO *ubo, Renderer *renderer, void *user_data) {
 
   InspectorProbeReflectionPlane *self =
       (InspectorProbeReflectionPlane *)user_data;
   Helper *helper = self->helper;
   ProbeReflectionPlane *probe = (ProbeReflectionPlane *)helper->origin->target;
 
-  ubo_update_queue_insert(scene->ubo->environment, EnvironmentUBO_ProbeList,
+  ubo_update_queue_insert(ubo->environment, EnvironmentUBO_ProbeList,
                           scene->probes.ubo_slot.id);
 }
 

@@ -34,7 +34,7 @@ void UI::RenderTab::draw() {
         {
           viewport_set_width(&scene->viewport, width);
           viewport_uniform_update(&scene->viewport);
-          ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+          ubo_update_queue_insert(ubo->view, ViewUBO_View,
                                   ubo_slot_id(&scene->view));
         }
         // update scene render texture
@@ -51,7 +51,7 @@ void UI::RenderTab::draw() {
         {
           viewport_set_height(&scene->viewport, height);
           viewport_uniform_update(&scene->viewport);
-          ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+          ubo_update_queue_insert(ubo->view, ViewUBO_View,
                                   ubo_slot_id(&scene->view));
         }
         // update scene render texture
@@ -108,7 +108,7 @@ void UI::RenderTab::draw() {
       if (UI::DragFloat(gui, "FOV", &style, &fov, 1.0f, 10.0f, 179.9f).draw()) {
         viewport_set_fov(&scene->viewport, fov);
         viewport_uniform_update(&scene->viewport);
-        ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+        ubo_update_queue_insert(ubo->view, ViewUBO_View,
                                 ubo_slot_id(&scene->view));
       }
     }
@@ -120,7 +120,7 @@ void UI::RenderTab::draw() {
               .draw()) {
         viewport_set_near_clip(&scene->viewport, near_clip);
         viewport_uniform_update(&scene->viewport);
-        ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+        ubo_update_queue_insert(ubo->view, ViewUBO_View,
                                 ubo_slot_id(&scene->view));
       }
     }
@@ -133,7 +133,7 @@ void UI::RenderTab::draw() {
 
         viewport_set_far_clip(&scene->viewport, far_clip);
         viewport_uniform_update(&scene->viewport);
-        ubo_update_queue_insert(scene->ubo->view, ViewUBO_View,
+        ubo_update_queue_insert(ubo->view, ViewUBO_View,
                                 ubo_slot_id(&scene->view));
       }
     }

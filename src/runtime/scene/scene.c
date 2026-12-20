@@ -9,8 +9,6 @@
 #include "backend/stat.h"
 #include "backend/theme/theme.h"
 #include "backend/ubo.h"
-#include "debug/debug.h"
-#include "event/html.h"
 #include "runtime/camera/camera.h"
 #include "runtime/camera/list.h"
 #include "runtime/helper/helper.h"
@@ -38,12 +36,10 @@ void scene_init(Scene *scene, const SceneCreateDescriptor *desc) {
 
   TIMER("Scene Load", {
     scene->id = reg_register(scene, RegEntryType_Scene);
-    scene->ubo = desc->ubo;
-    scene->materials = desc->materials;
     stat_init(&scene->stats);
 
     /*  ===== SCENE RENDER =====   */
-    scene_environment_init(&scene->environment, scene->ubo->environment);
+    scene_environment_init(&scene->environment, desc->ubo->environment);
     scene_mesh_cache_init(&scene->mesh_cache, &scene->meshes,
                           SCENE_MESH_CACHE_CAPACITY);
 
@@ -54,10 +50,10 @@ void scene_init(Scene *scene, const SceneCreateDescriptor *desc) {
 
     light_list_create(&scene->lights, LIGHT_MAX_CAPACITY);
     scene->lights.ubo_slot =
-        ubo_new_entry(scene->ubo->environment, EnvironmentUBO_LightList);
+        ubo_new_entry(desc->ubo->environment, EnvironmentUBO_LightList);
 
     scene->probes.ubo_slot =
-        ubo_new_entry(scene->ubo->environment, EnvironmentUBO_ProbeList);
+        ubo_new_entry(desc->ubo->environment, EnvironmentUBO_ProbeList);
 
     probe_reflection_grid_list_create(&scene->probes.reflection_probe,
                                       PROBE_REFLECTION_GRID_LIST_CAPACITY);
@@ -66,7 +62,7 @@ void scene_init(Scene *scene, const SceneCreateDescriptor *desc) {
                                        PROBE_REFLECTION_GRID_LIST_CAPACITY);
 
     /*  ===== CAMERA & VIEWPORT =====  */
-    scene->view = ubo_new_entry(scene->ubo->view, ViewUBO_View);
+    scene->view = ubo_new_entry(desc->ubo->view, ViewUBO_View);
     scene_camera_init(scene);
 
     viewport_create(&scene->viewport,
@@ -80,16 +76,7 @@ void scene_init(Scene *scene, const SceneCreateDescriptor *desc) {
 
     scene->viewport.uniform = scene->view.uniform;
     viewport_uniform_update(&scene->viewport);
-    ubo_upload_entry(scene->ubo->view, ViewUBO_View, &scene->view);
-
-    /*  ===== EVENT =====  */
-    scene_event_html(scene);
-
-    /*  ===== EDITOR =====  */
-    scene_debug_init(&scene->debug, &(SceneDebugDescriptor){
-                                        .camera = scene->active_camera,
-                                        .viewport = &scene->viewport,
-                                    });
+    ubo_upload_entry(desc->ubo->view, ViewUBO_View, &scene->view);
   });
 }
 

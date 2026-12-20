@@ -1,43 +1,17 @@
 #include "add.h"
 
-#include <stdint.h>
-#include <stdio.h>
-
 #include "backend/logger.h"
-#include "backend/registry.h"
-#include "backend/shaders/shaders.h"
-#include "backend/ubo.h"
-#include "scene.h"
 #include "layer.h"
 #include "runtime/camera/camera.h"
 #include "runtime/camera/list.h"
 #include "runtime/light/light.h"
 #include "runtime/light/list.h"
-#include "runtime/light/uniform.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/mesh/list.h"
 #include "runtime/mesh/ref_list.h"
-#include "runtime/mesh/uniform.h"
-#include "runtime/probe/reflection/reflection.h"
 #include "runtime/probe/reflection/grid.h"
 #include "runtime/probe/reflection/plane.h"
-#include "runtime/probe/reflection/probe.h"
-#include "runtime/probe/uniform.h"
-#include "runtime/scene/stat.h"
-#include "utils/projection.h"
-
-/* light/probe count changed: refresh the list uniform and upload it */
-static inline void scene_upload_light_list(Scene *scene) {
-  light_list_uniform_update(&scene->lights);
-  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_LightList,
-                   &scene->lights.ubo_slot);
-}
-
-static inline void scene_upload_probe_list(Scene *scene) {
-  probe_list_update_uniform(&scene->probes);
-  ubo_upload_entry(scene->ubo->environment, EnvironmentUBO_ProbeList,
-                   &scene->probes.ubo_slot);
-}
+#include "runtime/probe/reflection/reflection.h"
+#include "scene.h"
 
 /**
     ▗▖   ▗▄▄▄▖ ▗▄▄▖▗▖ ▗▖▗▄▄▄▖▗▄▄▖
@@ -46,8 +20,7 @@ static inline void scene_upload_probe_list(Scene *scene) {
     ▐▙▄▄▖▗▄█▄▖▝▚▄▞▘▐▌ ▐▌  █ ▗▄▄▞▘
 
  */
-PointLight *scene_add_point_light(Scene *scene, PointLightDescriptor *desc,
-                                  const LightCreateFlag flag) {
+PointLight *scene_add_point_light(Scene *scene, PointLightDescriptor *desc) {
 
   PointLight *light = light_list_new_point_light(&scene->lights.point);
   if (light == NULL) {
@@ -56,29 +29,10 @@ PointLight *scene_add_point_light(Scene *scene, PointLightDescriptor *desc,
   }
 
   point_light_create(light, desc);
-
-  light->ubo_uniform = light_list_uniform_new_entry(
-      scene->lights.ubo_slot.uniform, LightType_Point);
-  point_light_uniform_update(light);
-
-  if (flag & LightCreateFlag_Shadow) {
-
-    for (uint8_t i = 0; i < PROJECTION_VIEW_COUNT; i++)
-      light->ubo_projection[i] = ubo_new_entry(scene->ubo->view, ViewUBO_View);
-
-    point_light_projection_update(light);
-
-    for (uint8_t i = 0; i < PROJECTION_VIEW_COUNT; i++)
-      ubo_upload_entry(scene->ubo->view, ViewUBO_View,
-                       &light->ubo_projection[i]);
-  }
-
-  scene_upload_light_list(scene);
   return light;
 }
 
-SpotLight *scene_add_spot_light(Scene *scene, SpotLightDescriptor *desc,
-                                const LightCreateFlag flag) {
+SpotLight *scene_add_spot_light(Scene *scene, SpotLightDescriptor *desc) {
 
   SpotLight *light = light_list_new_spot_light(&scene->lights.spot);
   if (light == NULL) {
@@ -87,23 +41,10 @@ SpotLight *scene_add_spot_light(Scene *scene, SpotLightDescriptor *desc,
   }
 
   spot_light_create(light, desc);
-
-  light->ubo_uniform = light_list_uniform_new_entry(
-      scene->lights.ubo_slot.uniform, LightType_Spot);
-  spot_light_uniform_update(light);
-
-  if (flag & LightCreateFlag_Shadow) {
-    light->ubo_projection = ubo_new_entry(scene->ubo->view, ViewUBO_View);
-    spot_light_projection_update(light);
-    ubo_upload_entry(scene->ubo->view, ViewUBO_View, &light->ubo_projection);
-  }
-
-  scene_upload_light_list(scene);
   return light;
 }
 
-SunLight *scene_add_sun_light(Scene *scene, SunLightDescriptor *desc,
-                              const LightCreateFlag flag) {
+SunLight *scene_add_sun_light(Scene *scene, SunLightDescriptor *desc) {
 
   SunLight *light = light_list_new_sun_light(&scene->lights.sun);
   if (light == NULL) {
@@ -112,18 +53,6 @@ SunLight *scene_add_sun_light(Scene *scene, SunLightDescriptor *desc,
   }
 
   sun_light_create(light, desc);
-
-  light->ubo_uniform = light_list_uniform_new_entry(
-      scene->lights.ubo_slot.uniform, LightType_Sun);
-  sun_light_uniform_update(light);
-
-  if (flag & LightCreateFlag_Shadow) {
-    light->ubo_projection = ubo_new_entry(scene->ubo->view, ViewUBO_View);
-    sun_light_projection_update(light);
-    ubo_upload_entry(scene->ubo->view, ViewUBO_View, &light->ubo_projection);
-  }
-
-  scene_upload_light_list(scene);
   return light;
 }
 
@@ -138,12 +67,6 @@ AmbientLight *scene_add_ambient_light(Scene *scene,
   }
 
   ambient_light_create(light, desc);
-
-  light->ubo_uniform = light_list_uniform_new_entry(
-      scene->lights.ubo_slot.uniform, LightType_Ambient);
-  ambient_light_uniform_update(light);
-
-  scene_upload_light_list(scene);
   return light;
 }
 
@@ -167,26 +90,6 @@ scene_add_probe_reflection_grid(Scene *scene,
   }
 
   probe_reflection_grid_create(grid, desc);
-
-  // add each probe of the grid to the probe list ubo
-  for (uint16_t i = 0; i < grid->probes.count; i++) {
-    ProbeReflection *probe = grid->probes.entries[i];
-
-    probe->ubo_uniform = probe_list_uniform_new_entry(
-        scene->probes.ubo_slot.uniform, ProbeType_ReflectionProbe);
-    probe_reflection_update_uniform(probe);
-
-    // one view per cube face
-    for (uint8_t v = 0; v < PROBE_REFLECTION_VIEW_COUNT; v++)
-      probe->ubo_camera[v] = ubo_new_entry(scene->ubo->view, ViewUBO_View);
-
-    probe_reflection_update_camera(probe);
-
-    for (uint8_t v = 0; v < PROBE_REFLECTION_VIEW_COUNT; v++)
-      ubo_upload_entry(scene->ubo->view, ViewUBO_View, &probe->ubo_camera[v]);
-  }
-
-  scene_upload_probe_list(scene);
   return grid;
 }
 
@@ -203,16 +106,6 @@ scene_add_probe_reflection_plane(Scene *scene,
   }
 
   probe_reflection_plane_create(probe, desc);
-
-  probe->ubo_uniform = probe_list_uniform_new_entry(
-      scene->probes.ubo_slot.uniform, ProbeType_ReflectionPlane);
-  probe_reflection_plane_update_uniform(probe);
-
-  probe->ubo_camera = ubo_new_entry(scene->ubo->view, ViewUBO_View);
-  probe_reflection_plane_update_camera(probe);
-  ubo_upload_entry(scene->ubo->view, ViewUBO_View, &probe->ubo_camera);
-
-  scene_upload_probe_list(scene);
   return probe;
 }
 

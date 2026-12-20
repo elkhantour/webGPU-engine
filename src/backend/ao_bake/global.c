@@ -1,31 +1,29 @@
 #include "./global.h"
 
-#include <stdint.h>
 #include <cglm/types.h>
 #include <cglm/util.h>
 #include <cglm/vec3.h>
 #include <stddef.h>
+#include <stdint.h>
 
-#include "backend/logger.h"
 #include "./utils.h"
 #include "ao_bake.h"
-#include "texture_list.h"
+#include "backend/logger.h"
 #include "runtime/geometry/aabb/aabb.h"
 #include "runtime/geometry/triangle/triangle.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/scene/debug/ray.h"
 #include "runtime/texture/texture.h"
+#include "texture_list.h"
 
 /**
    Bake global ambient occlusion to texture, meaning occlusion based on
    meshes in a scene using a raycasting method.
  */
-void ao_bake_global(RendererTextureAO *ao,
-                    const AOBakeGlobalDescriptor *desc) {
+void ao_bake_global(RendererTextureAO *ao, const AOBakeGlobalDescriptor *desc) {
 
   Mesh *line = NULL;
-  if (desc->debug->debug_scene)
-    scene_debug_ray_create(desc->debug->debug_scene, &line);
+  // FIXME if (desc->debug->debug_scene)
+  //  scene_debug_ray_create(desc->debug->debug_scene, &line);
 
   Mesh *mesh = desc->mesh;
   logger_add(LoggerFlag_Process, "Baking Global AO for mesh: %s", mesh->name);
@@ -101,18 +99,20 @@ void ao_bake_global(RendererTextureAO *ao,
         if (line && ray < desc->debug->max_ray) {
           vec3 ray_target;
           glm_vec3_add(ray_scaled_normal, rays[ray], ray_target);
-          scene_debug_ray_add_point(line, rays[ray], ray_target, color);
+          // FIXME scene_debug_ray_add_point(line, rays[ray], ray_target,
+          // color);
         }
       }
     }
   }
 
-  if (line && desc->debug->debug_scene) {
-    scene_debug_ray_build(desc->debug->debug_scene, line);
-  }
+  // FIXME if (line && desc->debug->debug_scene) {
+  //  scene_debug_ray_build(desc->debug->debug_scene, line);
+  //}
 
 #ifdef AO_BAKE_HIT_COUNT
-  logger_add(LoggerFlag_Debug, "%s hits: %d", mesh->name, g_debug_ao_bake_hit_count);
+  logger_add(LoggerFlag_Debug, "%s hits: %d", mesh->name,
+             g_debug_ao_bake_hit_count);
   g_debug_ao_bake_hit_count = 0;
 #endif
 }

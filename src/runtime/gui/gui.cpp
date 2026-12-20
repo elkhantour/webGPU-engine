@@ -5,6 +5,7 @@
 #include "backend/clock.h"
 #include "backend/context.h"
 #include "backend/logger.h"
+#include "backend/pipeline/render.h"
 #include "backend/profiler.h"
 #include "backend/registry.h"
 #include "backend/render_pass/render_pass.h"
@@ -31,7 +32,6 @@
 #include "runtime/html_event/html_event.h"
 #include "runtime/input/input.h"
 #include "runtime/mesh/mesh.h"
-#include "backend/pipeline/render.h"
 #include "runtime/scene/scene.h"
 #include "runtime/texture/texture.h"
 #include "runtime/viewport/viewport.h"
@@ -78,6 +78,7 @@ GuiStatus gui_init(Gui *gui, const GuiDescriptor *desc) {
     gui->renderer = desc->renderer;
     gui->selection = desc->selection;
     gui->helpers = desc->helpers;
+    gui->ubo = desc->ubo;
 
     gui_create_depth_texture((uint32_t)gui_scale(gui, context_width()),
                              (uint32_t)gui_scale(gui, context_height()),

@@ -100,7 +100,7 @@ void example_gltf_podium(Engine *engine) {
 
   // create a new planar reflection for the podium
   ProbeReflectionPlane *plane;
-  HelperList *plane_probe = engine_scene_add_probe_reflection_plane(
+  Helper *plane_probe = engine_scene_add_probe_reflection_plane(
       engine,
       &(ProbeReflectionPlaneDescriptor){
           .far = 100.0f,

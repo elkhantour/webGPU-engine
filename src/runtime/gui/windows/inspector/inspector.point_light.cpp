@@ -10,6 +10,7 @@
 #include "runtime/selection/selection.h"
 
 void UI::InspectorPointLight::transform_update_callback(Scene *scene,
+                                                        EngineUBO *ubo,
                                                         Renderer *renderer,
                                                         void *user_data) {
 
@@ -24,6 +25,7 @@ void UI::InspectorPointLight::transform_update_callback(Scene *scene,
 }
 
 void UI::InspectorPointLight::properties_update_callback(Scene *scene,
+                                                         EngineUBO *ubo,
                                                          Renderer *renderer,
                                                          void *user_data) {
 
@@ -31,7 +33,7 @@ void UI::InspectorPointLight::properties_update_callback(Scene *scene,
   Helper *helper = self->helper;
   PointLight *light = (PointLight *)helper->origin->target;
 
-  ubo_update_queue_insert(scene->ubo->environment, EnvironmentUBO_LightList,
+  ubo_update_queue_insert(ubo->environment, EnvironmentUBO_LightList,
                           scene->lights.ubo_slot.id);
 }
 

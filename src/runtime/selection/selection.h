@@ -8,6 +8,7 @@
 
 #include "backend/renderer/renderer.h"
 #include "emscripten/html5.h"
+#include "runtime/engine/ubo.h"
 #include "runtime/gizmo/gizmo.h"
 #include "runtime/helper/helper.h"
 #include "runtime/material/manager.h"
@@ -38,6 +39,7 @@ typedef struct {
   Gizmo *gizmo;
   HelperManager *helpers;
   MaterialManager *materials;
+  EngineUBO *ubo;
 } SelectionManagerDescriptor;
 
 /*
@@ -58,6 +60,7 @@ typedef struct {
   Gizmo *gizmo;
   HelperManager *helpers;
   MaterialManager *materials;
+  EngineUBO *ubo; // used while transforming objects
 
   // handles of the active gizmo mode, read by the gizmo raycast
   MeshRefListArray gizmo_raycast;

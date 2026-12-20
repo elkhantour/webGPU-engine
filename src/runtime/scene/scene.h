@@ -6,7 +6,6 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-#include "./debug/debug.h"
 #include "./environment/environment.h"
 #include "./layer.h"
 #include "backend/clock.h"
@@ -16,9 +15,7 @@
 #include "backend/shaders/include/composite.h"
 #include "backend/stat.h"
 #include "backend/ubo.h"
-#include "debug/debug.h"
 #include "environment/environment.h"
-#include "event/event.h"
 #include "runtime/camera/camera.h"
 #include "runtime/engine/ubo.h"
 #include "runtime/gizmo/gizmo.h"
@@ -62,13 +59,7 @@ typedef enum {
 } SceneStatus;
 
 struct Scene {
-
   reg_id_t id;
-
-  // TODO not a big fan putting EngineUBO and MaterialManager in Scene, see why
-  // necessary, and maybe move to a system or engine scope if possible
-  EngineUBO *ubo;             // borrowed from the engine
-  MaterialManager *materials; // borrowed from the engine
 
   Camera *camera;
   Camera *active_camera;
@@ -85,14 +76,11 @@ struct Scene {
   SceneLayerSet layers; // meshes layer (for interaction logic)
 
   SceneEnvironment environment;
-
-  SceneDebug debug;
   Statistics stats;
 };
 
 typedef struct {
   EngineUBO *ubo;
-  MaterialManager *materials;
   const ViewportCreateDescriptor *viewport;
 } SceneCreateDescriptor;
 
