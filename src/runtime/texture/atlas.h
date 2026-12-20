@@ -2,7 +2,7 @@
 #define _TEXTURE_ATLAS_H_
 
 #include "backend/logger.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include <cglm/cglm.h>
 #include <webgpu/webgpu.h>
 

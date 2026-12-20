@@ -1,7 +1,7 @@
 #ifndef _THEME_DEFAULT_ICON_H_
 #define _THEME_DEFAULT_ICON_H_
 
-#include "../../core.h"
+#include "../../theme.h"
 
 static const ivec2 theme_default_icon[] = {
 

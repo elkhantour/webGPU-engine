@@ -5,9 +5,9 @@
 #include <cglm/vec3.h>
 #include <math.h>
 
-#include "vector/core.h"
-#include "runtime/camera/core.h"
-#include "runtime/viewport/core.h"
+#include "vector/vector.h"
+#include "runtime/camera/camera.h"
+#include "runtime/viewport/viewport.h"
 
 const vec3 projection_cubemaps_directions[PROJECTION_VIEW_COUNT] = {
     {1.0f, 0.0f, 0.0f},  // +x (right)

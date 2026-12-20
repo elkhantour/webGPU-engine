@@ -8,12 +8,12 @@
 #include <cglm/vec3.h>
 #include <stddef.h>
 
-#include "core.h"
+#include "mesh.h"
 #include "topology/boundbox.h"
 #include "ubo.h"
 #include "uniform.h"
 #include "utils/matrix.h"
-#include "utils/vector/core.h"
+#include "utils/vector/vector.h"
 
 static void mesh_update_model_matrix(Mesh *);
 

@@ -1,7 +1,7 @@
 #ifndef _TEXTURE_SPRITE_SHEET_H_
 #define _TEXTURE_SPRITE_SHEET_H_
 
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include <cglm/cglm.h>
 #include <webgpu/webgpu.h>
 

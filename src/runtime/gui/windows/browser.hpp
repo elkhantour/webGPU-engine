@@ -1,7 +1,7 @@
 #ifndef _GUI_WINDOW_BROWSER_H_
 #define _GUI_WINDOW_BROWSER_H_
 
-#include "core.hpp"
+#include "runtime/gui/windows/types.hpp"
 
 namespace UI {
 

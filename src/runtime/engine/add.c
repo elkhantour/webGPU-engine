@@ -1,31 +1,34 @@
 #include "add.h"
 #include "backend/context.h"
 #include "backend/logger.h"
-#include "backend/mesh_builder.h"
 #include "backend/mesh_config.h"
 #include "backend/reflection/draw.h"
-#include "backend/render_pass/core.h"
-#include "backend/renderer/core.h"
+#include "backend/render_pass/render_pass.h"
+#include "backend/renderer/renderer.h"
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
-#include "backend/shadow_map/core.h"
+#include "backend/shaders/shaders.h"
+#include "backend/shadow_map/shadow_map.h"
 #include "backend/shadow_map/draw.h"
-#include "runtime/engine/core.h"
+#include "runtime/engine/engine.h"
 #include "runtime/engine/material.h"
 #include "runtime/engine/ubo.h"
-#include "runtime/mesh/core.h"
+#include "runtime/helper/add.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/ref_list.h"
-#include "runtime/pipeline/render.h"
+#include "runtime/mesh/topology/boundbox.h"
+#include "runtime/mesh/topology/topology.h"
+#include "runtime/mesh/topology/wireframe.h"
+#include "backend/pipeline/render.h"
 #include "runtime/scene/add.h"
-#include "runtime/scene/core.h"
+#include "runtime/scene/scene.h"
 #include "runtime/scene/mesh_cache.h"
 #include "runtime/scene/mesh_query.h"
-#include "runtime/scene/selection/core.h"
 #include "runtime/scene/stat.h"
 #include "runtime/systems/mesh_route_system.h"
 #include <stdint.h>
 
-static void engine_scene_add_sem(Engine *, SceneEditorMeshList *);
+static void engine_add_helper(Engine *, Helper *);
+static HelperAddDescriptor engine_helper_desc(Engine *, size_t);
 
 static EngineStatus engine_add_mesh_core(Engine *, Mesh *, const char *,
                                          const RendererMeshConfig *,
@@ -85,18 +88,29 @@ void engine_update_shadow_maps(Engine *engine) {
   shadow_map_draw_all(&renderer->shadow_map);
 }
 
+// === Helpers ===
+
+static HelperAddDescriptor engine_helper_desc(Engine *engine,
+                                              size_t target_index) {
+  Scene *scene = engine_get_active_scene(engine);
+  return (HelperAddDescriptor){
+      .camera = scene->active_camera,
+      .viewport = &scene->viewport,
+      .target_list_index = target_index,
+  };
+}
+
 // === Add Light ===
-SceneEditorMeshList *engine_scene_add_point_light(Engine *engine,
-                                                  PointLightDescriptor *desc,
-                                                  const LightCreateFlag flag,
-                                                  PointLight **dest) {
+Helper *engine_scene_add_point_light(Engine *engine, PointLightDescriptor *desc,
+                                     const LightCreateFlag flag,
+                                     PointLight **dest) {
 
   Scene *scene = engine_get_active_scene(engine);
   Renderer *renderer = engine_get_renderer(engine);
 
-  PointLight *light;
-  SceneEditorMeshList *sem_list =
-      scene_add_point_light(scene, desc, flag, &light);
+  PointLight *light = scene_add_point_light(scene, desc, flag);
+  if (light == NULL)
+    return NULL;
 
   if (dest)
     *dest = light;
@@ -114,22 +128,25 @@ SceneEditorMeshList *engine_scene_add_point_light(Engine *engine,
     }
   }
 
-  engine_scene_add_sem(engine, sem_list);
+  const HelperAddDescriptor helper_desc =
+      engine_helper_desc(engine, scene->lights.point.count - 1);
+  Helper *helper = helper_manager_add_point_light(engine_get_helper_manager(engine), light,
+                                                  flag, &helper_desc);
+  engine_add_helper(engine, helper);
 
-  return sem_list;
+  return helper;
 }
 
-SceneEditorMeshList *engine_scene_add_spot_light(Engine *engine,
-                                                 SpotLightDescriptor *desc,
-                                                 const LightCreateFlag flag,
-                                                 SpotLight **dest) {
+Helper *engine_scene_add_spot_light(Engine *engine, SpotLightDescriptor *desc,
+                                    const LightCreateFlag flag,
+                                    SpotLight **dest) {
 
   Scene *scene = engine_get_active_scene(engine);
   Renderer *renderer = engine_get_renderer(engine);
 
-  SpotLight *light;
-  SceneEditorMeshList *sem_list =
-      scene_add_spot_light(scene, desc, flag, &light);
+  SpotLight *light = scene_add_spot_light(scene, desc, flag);
+  if (light == NULL)
+    return NULL;
 
   if (dest)
     *dest = light;
@@ -146,22 +163,25 @@ SceneEditorMeshList *engine_scene_add_spot_light(Engine *engine,
     }
   }
 
-  engine_scene_add_sem(engine, sem_list);
+  const HelperAddDescriptor helper_desc =
+      engine_helper_desc(engine, scene->lights.spot.count - 1);
+  Helper *helper = helper_manager_add_spot_light(engine_get_helper_manager(engine), light,
+                                                 flag, &helper_desc);
+  engine_add_helper(engine, helper);
 
-  return sem_list;
+  return helper;
 }
 
-SceneEditorMeshList *engine_scene_add_sun_light(Engine *engine,
-                                                SunLightDescriptor *desc,
-                                                const LightCreateFlag flag,
-                                                SunLight **dest) {
+Helper *engine_scene_add_sun_light(Engine *engine, SunLightDescriptor *desc,
+                                   const LightCreateFlag flag,
+                                   SunLight **dest) {
 
   Scene *scene = engine_get_active_scene(engine);
   Renderer *renderer = engine_get_renderer(engine);
 
-  SunLight *light;
-  SceneEditorMeshList *sem_list =
-      scene_add_sun_light(scene, desc, flag, &light);
+  SunLight *light = scene_add_sun_light(scene, desc, flag);
+  if (light == NULL)
+    return NULL;
 
   if (dest)
     *dest = light;
@@ -179,38 +199,61 @@ SceneEditorMeshList *engine_scene_add_sun_light(Engine *engine,
     }
   }
 
-  engine_scene_add_sem(engine, sem_list);
+  const HelperAddDescriptor helper_desc =
+      engine_helper_desc(engine, scene->lights.sun.count - 1);
+  Helper *helper = helper_manager_add_sun_light(engine_get_helper_manager(engine), light,
+                                                flag, &helper_desc);
+  engine_add_helper(engine, helper);
 
-  return sem_list;
+  return helper;
 }
 
-SceneEditorMeshList *
-engine_scene_add_ambient_light(Engine *engine, AmbientLightDescriptor *desc,
-                               AmbientLight **dest) {
+Helper *engine_scene_add_ambient_light(Engine *engine,
+                                       AmbientLightDescriptor *desc,
+                                       AmbientLight **dest) {
 
   Scene *scene = engine_get_active_scene(engine);
-  SceneEditorMeshList *sem_list = scene_add_ambient_light(scene, desc, dest);
-  engine_scene_add_sem(engine, sem_list);
 
-  return sem_list;
+  AmbientLight *light = scene_add_ambient_light(scene, desc);
+  if (light == NULL)
+    return NULL;
+
+  if (dest)
+    *dest = light;
+
+  const HelperAddDescriptor helper_desc =
+      engine_helper_desc(engine, scene->lights.ambient.count - 1);
+  Helper *helper = helper_manager_add_ambient_light(engine_get_helper_manager(engine),
+                                                    light, &helper_desc);
+  engine_add_helper(engine, helper);
+
+  return helper;
 }
 
 // === Add Probe ===
-SceneEditorMeshList *
+Helper *
 engine_scene_add_probe_reflection_grid(Engine *engine,
                                        ProbeReflectionGridDescriptor *desc,
                                        ProbeReflectionGrid **dest) {
 
   Scene *scene = engine_get_active_scene(engine);
 
-  SceneEditorMeshList *sem_list =
-      scene_add_probe_reflection_grid(scene, desc, dest);
-  engine_scene_add_sem(engine, sem_list);
+  ProbeReflectionGrid *grid = scene_add_probe_reflection_grid(scene, desc);
+  if (grid == NULL)
+    return NULL;
 
-  return sem_list;
+  if (dest)
+    *dest = grid;
+
+  const HelperAddDescriptor helper_desc = engine_helper_desc(engine, 0);
+  Helper *helper = helper_manager_add_probe_reflection_grid(
+      engine_get_helper_manager(engine), grid, &helper_desc);
+  engine_add_helper(engine, helper);
+
+  return helper;
 }
 
-SceneEditorMeshList *
+Helper *
 engine_scene_add_probe_reflection_plane(Engine *engine,
                                         ProbeReflectionPlaneDescriptor *desc,
                                         ProbeReflectionPlane **dest) {
@@ -238,68 +281,96 @@ engine_scene_add_probe_reflection_plane(Engine *engine,
     }
   }
 
-  SceneEditorMeshList *sem_list =
-      scene_add_probe_reflection_plane(scene, desc, dest);
-  engine_scene_add_sem(engine, sem_list);
+  ProbeReflectionPlane *probe = scene_add_probe_reflection_plane(scene, desc);
+  if (probe == NULL)
+    return NULL;
 
-  return sem_list;
+  if (dest)
+    *dest = probe;
+
+  const HelperAddDescriptor helper_desc =
+      engine_helper_desc(engine, HELPER_TARGET_UNDEFINED);
+  Helper *helper = helper_manager_add_probe_reflection_plane(
+      engine_get_helper_manager(engine), probe, &helper_desc);
+  engine_add_helper(engine, helper);
+
+  return helper;
 }
 
 // === Add Camera ===
-SceneEditorMeshList *engine_scene_add_camera(Engine *engine,
-                                             const CameraCreateDescriptor *desc,
-                                             Camera **dest) {
+Helper *engine_scene_add_camera(Engine *engine,
+                                const CameraCreateDescriptor *desc,
+                                Camera **dest) {
 
   Scene *scene = engine_get_active_scene(engine);
-  SceneEditorMeshList *sem_list = scene_add_camera(scene, desc, dest);
-  engine_scene_add_sem(engine, sem_list);
 
-  return sem_list;
+  Camera *camera = scene_add_camera(scene, desc);
+  if (camera == NULL)
+    return NULL;
+
+  if (dest)
+    *dest = camera;
+
+  const HelperAddDescriptor helper_desc =
+      engine_helper_desc(engine, scene->cameras.count - 1);
+  Helper *helper =
+      helper_manager_add_camera(engine_get_helper_manager(engine), camera, &helper_desc);
+  engine_add_helper(engine, helper);
+
+  return helper;
+}
+
+// === Add Grid ===
+Mesh *engine_add_grid(Engine *engine) {
+  // ASSUMED: engine_get_material_manager; was scene_add_grid(scene, manager)
+  return helper_manager_add_grid(engine_get_helper_manager(engine),
+                                 engine_get_material_manager(engine));
 }
 
 /**
-   Compared to casual meshes, Scene Editor Objects (lights/ camera) need to
-   follow a more specific path when it comes to be added to the scene and
-   especially how they are handled for selection.
+   Compared to casual meshes, helpers (lights/ camera) need to follow a more
+   specific path when it comes to be added to the scene and especially how
+   they are handled for selection.
 
-   SEM are segmented into:
-   1. Meshes list: a visual helper/ representaiton of the entity
-   2. Target: the actual data
+   Helpers are segmented into:
+   1. Items: one mesh each, the visual representation of the entity
+   2. Target: the actual data (light, camera, probe)
 
-   As a result in order to add them to the scene we need to add their meshes
-   list in the scene pool, but need to add them in a different "branch" of the
-   selection system (SceneSelectionType_SEM).
-
-   We use the below function to do such operation.
+   As a result, to add them we route their meshes like any other mesh, but
+   register them in a different "branch" of the selection system
+   (SceneSelectionType_SEM), under the helper's id.
  */
-void engine_scene_add_sem(Engine *engine, SceneEditorMeshList *list) {
+static void engine_add_helper(Engine *engine, Helper *helper) {
+
+  if (helper == NULL)
+    return;
 
   Scene *scene = engine_get_active_scene(engine);
 
-  for (size_t i = 0; i < list->count; i++) {
-    Mesh *mesh = list->entries[i].mesh;
+  for (size_t i = 0; i < helper->items.count; i++) {
+    Mesh *mesh = helper->items.entries[i].mesh;
 
-    engine_scene_add_mesh_custom(
-        engine, mesh, NULL,
-        // default configuration for Scene Editor Meshes
-        &(RendererMeshConfigDescriptor){
-            .flags = RendererMeshFlag_Fixed,
-            .layer = RendererLayer_Default,
-            .pipeline = engine_mesh_pipeline(mesh),
-            .draw_mode = RendererDrawMode_All,
-        },
-        // Note that we do not add the mesh to ui
-        // tree since we actually add the whole
-        // List id below. Same for the selection.
-        EngineAddFlag_TreeHide | EngineAddFlag_Unselectable);
+    engine_scene_add_mesh_custom(engine, mesh, NULL,
+                                 // default configuration for helper meshes
+                                 &(RendererMeshConfigDescriptor){
+                                     .flags = RendererMeshFlag_Fixed,
+                                     .layer = RendererLayer_Default,
+                                     .pipeline = engine_mesh_pipeline(mesh),
+                                     .draw_mode = RendererDrawMode_All,
+                                 },
+                                 // Note that we do not add the mesh to ui
+                                 // tree since we actually add the whole
+                                 // helper id below. Same for the selection.
+                                 EngineAddFlag_TreeHide |
+                                     EngineAddFlag_Unselectable);
 
-    scene_selection_register_mesh(&scene->selection, mesh, list->id,
-                                  SceneSelectionType_SEM);
+    selection_manager_register_mesh(engine_get_selection_manager(engine), mesh,
+                                    helper->id, SelectionType_Helper);
   }
 
   // EDITORONLY
   if (engine->gui)
-    gui_tree_insert(&engine->gui->tree, list->id);
+    gui_tree_insert(&engine->gui->tree, helper->id);
 }
 
 // === Add Mesh ===
@@ -339,68 +410,43 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
   mesh_set_render_config(mesh, &mesh_config);
   engine_mesh_default_materials(engine, mesh);
 
-  /*
-     SCENE:
-     add to the scene mesh list.
-   */
   if (scene_add_mesh(scene, mesh, layer) != SceneStatus_Success) { // ASSUMED
     logger_add(LoggerFlag_Error, "Unable to add mesh '%s' to the scene.",
                mesh->name);
     return EngineStatus_UnfoundEntity; // ASSUMED: use your generic error
   }
 
-  /*
-     LAYER:
-     add to scene layers ('Default' layer if NULL).
-     (Delete if scene_add_mesh already does it.)
-   */
   scene_layer_set_insert_mesh(&scene->layers,
                               layer ? layer : SCENE_LAYER_DEFAULT, mesh);
 
-  /*
-     BUILD:
-     shaders, buffers, bindgroups. Must be done before routing.
-   */
-  renderer_build_mesh(renderer, scene, job_system, mesh, config->flags);
+  if ((mesh->render_config.flags & RendererMeshFlag_Fixed) == 0) {
+    MeshTopologyWireframe *wireframe = &mesh->topology.wireframe;
+    MeshTopology base = mesh_topology_base(mesh);
+    MeshTopology boundbox = mesh_topology_boundbox(mesh);
 
-  /*
-     MESH POOL:
-     its entry (world, bounds, probe / plane), read by every bucket. Must be
-     after the build (bounds) and before routing (instances point at it).
-   */
-  mesh_ubo_bind(mesh, engine->ubo.mesh, MeshUBO_Mesh);
+    mesh_topology_boundbox_compute_bound(&mesh->topology.base, mesh->model,
+                                         &mesh->topology.boundbox);
+    mesh_topology_boundbox_create(&mesh->topology.base, mesh->model,
+                                  &mesh->topology.boundbox);
 
-  /*
-     ROUTE:
-     refresh the scene cache and insert the mesh in the layouts that accept it
-     (does nothing if Hidden). Also updates the scene counts.
-   */
-  mesh_route_system_update_mesh(scene, renderer, mesh);
-
-  /*
-     SHADOW:
-     the mesh casts shadows, so redraw the shadow maps (once, after routing).
-   */
-  SceneSelectionType selection_type = SceneSelectionType_Mesh;
-  if (mesh_config.flags & RendererMeshFlag_Shadow) {
-    engine_update_shadow_maps(engine);
-    selection_type = SceneSelectionType_MeshShadow;
+    mesh_topology_wireframe_override(wireframe, &base);
+    mesh_topology_wireframe_create_async(&base, wireframe, job_system);
   }
 
-  /*
-     [EDITORONLY] SELECTION:
-     register the mesh to the selection system so it can be detected with
-     raycast. Highlighting later toggles RendererMeshFlag_Selection on the mesh
-     followed by mesh_route_system_update_mesh.
-   */
-  if ((EngineAddFlag_Unselectable & flag) == 0)
-    scene_selection_register_mesh(&scene->selection, mesh, mesh->id,
-                                  selection_type);
+  mesh_ubo_bind(mesh, engine->ubo.mesh, MeshUBO_Mesh);
 
-  /*
-     [EDITORONLY] TREE:
-     Add the mesh to the GUI tree
-   */
+  mesh_route_system_update_mesh(scene, renderer, mesh);
+
+  SelectionType selection_type = SelectionType_Mesh;
+  if (mesh_config.flags & RendererMeshFlag_Shadow) {
+    engine_update_shadow_maps(engine);
+    selection_type = SelectionType_MeshShadow;
+  }
+
+  if ((EngineAddFlag_Unselectable & flag) == 0)
+    selection_manager_register_mesh(engine_get_selection_manager(engine), mesh,
+                                    mesh->id, selection_type);
+
   if (engine_get_gui(engine) && (flag & EngineAddFlag_TreeHide) == 0 &&
       mesh->parent == NULL)
     gui_tree_insert(&engine_get_gui(engine)->tree, mesh->id);

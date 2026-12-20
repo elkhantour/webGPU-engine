@@ -5,9 +5,9 @@
 
 #include "backend/context.h"
 #include "backend/logger.h"
-#include "backend/shadow_map/core.h"
+#include "backend/shadow_map/shadow_map.h"
 #include "backend/resource_manager.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include "webgpu/webgpu.h"
 
 WGPUTextureView g_std_texture_view[STD_TEXTURE_VIEW_COUNT] = {0};

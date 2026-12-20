@@ -4,9 +4,9 @@
 #include <stdlib.h>
 
 #include "backend/logger.h"
-#include "core.h"
+#include "vertex.h"
 #include "string.h"
-#include "utils/vector/core.h"
+#include "utils/vector/vector.h"
 
 static inline void vertex_attribute_replace(VertexAttribute *, const float *,
                                             const VertexAttributeOffset,

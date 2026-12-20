@@ -2,7 +2,7 @@
 #define _GUI_COMPONENT_TIME_BAR_H_
 
 #include "imgui/imgui.h"
-#include "runtime/gui/components/core.hpp"
+#include "runtime/gui/components/types.hpp"
 
 namespace UI {
 

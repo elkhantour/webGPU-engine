@@ -4,8 +4,8 @@
 #include "runtime/camera/camera.h"
 #include "runtime/light/uniform.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/pipeline/pipeline.h"
-#include "runtime/pipeline/render.h"
+#include "backend/pipeline/compute.h"
+#include "backend/pipeline/render.h"
 #include "runtime/viewport/viewport.h"
 #include "utils/path.h"
 

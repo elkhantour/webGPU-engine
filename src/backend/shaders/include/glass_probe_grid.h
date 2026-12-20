@@ -4,9 +4,9 @@
 #include "glass_probe_plane.h"
 #include "runtime/camera/camera.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/pipeline/render.h"
+#include "backend/pipeline/render.h"
 #include "runtime/probe/reflection/grid.h"
-#include "runtime/scene/environment/core.h"
+#include "runtime/scene/environment/environment.h"
 #include "runtime/viewport/viewport.h"
 #include "utils/path.h"
 

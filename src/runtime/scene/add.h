@@ -1,11 +1,11 @@
 #ifndef _SCENE_ADD_H_
 #define _SCENE_ADD_H_
 
-#include "core.h"
-#include "runtime/camera/core.h"
-#include "runtime/light/core.h"
+#include "scene.h"
+#include "runtime/camera/camera.h"
+#include "runtime/light/light.h"
 #include "runtime/light/list.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/probe/reflection/grid.h"
 #include "runtime/probe/reflection/plane.h"
 
@@ -35,41 +35,34 @@
    |   '----------------------------'    '----------------------------'  |
    '---------------------------------------------------------------------'
 
+   The scene only creates its objects (and their GPU data). It knows nothing
+   about helpers: the engine creates those (see engine_add_*).
+   Each function returns the new object, or NULL when its list is full.
  */
 
-/* === Scene Editor Objects === */
+/* === Lights === */
+PointLight *scene_add_point_light(Scene *, PointLightDescriptor *,
+                                  const LightCreateFlag);
+SpotLight *scene_add_spot_light(Scene *, SpotLightDescriptor *,
+                                const LightCreateFlag);
+SunLight *scene_add_sun_light(Scene *, SunLightDescriptor *,
+                              const LightCreateFlag);
+AmbientLight *scene_add_ambient_light(Scene *, AmbientLightDescriptor *);
 
-// light
-SceneEditorMeshList *scene_add_point_light(Scene *, PointLightDescriptor *,
-                                           const LightCreateFlag,
-                                           PointLight **);
-SceneEditorMeshList *scene_add_spot_light(Scene *, SpotLightDescriptor *,
-                                          const LightCreateFlag, SpotLight **);
-SceneEditorMeshList *scene_add_sun_light(Scene *, SunLightDescriptor *,
-                                         const LightCreateFlag, SunLight **);
-SceneEditorMeshList *scene_add_ambient_light(Scene *, AmbientLightDescriptor *,
-                                             AmbientLight **);
+/* === Probes === */
+ProbeReflectionGrid *
+scene_add_probe_reflection_grid(Scene *, ProbeReflectionGridDescriptor *);
+ProbeReflectionPlane *
+scene_add_probe_reflection_plane(Scene *, ProbeReflectionPlaneDescriptor *);
 
-// Probe
-SceneEditorMeshList *
-scene_add_probe_reflection_grid(Scene *, ProbeReflectionGridDescriptor *,
-                                ProbeReflectionGrid **);
+/* === Cameras === */
+Camera *scene_add_camera(Scene *, const CameraCreateDescriptor *);
 
-SceneEditorMeshList *
-scene_add_probe_reflection_plane(Scene *, ProbeReflectionPlaneDescriptor *,
-                                 ProbeReflectionPlane **);
-
-// camera
-SceneEditorMeshList *scene_add_camera(Scene *, const CameraCreateDescriptor *,
-                                      Camera **);
-
-/* ===  Scene Meshes === */
+/* === Meshes === */
 SceneStatus scene_add_mesh(Scene *, Mesh *, const char *);
 void scene_add_mesh_ref_list(Scene *, MeshRefList *, const char *);
 
 void scene_remove_mesh(Scene *, Mesh *);
 void scene_remove_mesh_ref_list(Scene *, MeshRefList *);
-
-Mesh *scene_add_grid(Scene *);
 
 #endif

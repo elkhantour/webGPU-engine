@@ -3,7 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "core.h"
+#include "html_event.h"
 #include "backend/registry.h"
 
 static void html_event_remove(void *, size_t *, size_t, size_t);

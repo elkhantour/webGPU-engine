@@ -4,7 +4,7 @@
 #define _THEME_DEFAULT_H_
 
 #include "utils/color.h"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 
 static const color theme_default_color[] ={
     [ThemeColor_Surface_Highest] = { 0.96f, 0.96f, 0.96f, 1.00f },

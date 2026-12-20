@@ -4,8 +4,9 @@
 #include <webgpu/webgpu.h>
 
 #include "anchor.h"
+#include "backend/job_system.h"
 #include "base.h"
-#include "core.h"
+#include "topology.h"
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/geometry/vertex/index.h"
 #include "runtime/geometry/vertex/vertex.h"
@@ -26,6 +27,13 @@ EXTERN_C_BEGIN
 
 MeshTopologyWireframeStatus
 mesh_topology_wireframe_create(MeshTopology *, MeshTopologyWireframe *);
+
+MeshTopologyWireframeStatus
+mesh_topology_wireframe_create_async(MeshTopology *, MeshTopologyWireframe *,
+                                     JobSystem *);
+
+MeshTopologyWireframeStatus
+mesh_topology_wireframe_override(MeshTopologyWireframe *, MeshTopology *);
 
 MeshTopologyWireframeStatus
 mesh_topology_wireframe_upload(MeshTopologyWireframe *);

@@ -23,18 +23,18 @@ enum {
   _(ProbeReflectionPlane)                                                      \
   _(ProbeReflection)                                                           \
   _(ProbeReflectionGrid)                                                       \
-  _(SceneEditorMesh)                                                           \
-  _(SceneEditorMeshList)                                                       \
-  _(SceneEditorMeshList_PointLight)                                            \
-  _(SceneEditorMeshList_AmbientLight)                                          \
-  _(SceneEditorMeshList_SunLight)                                              \
-  _(SceneEditorMeshList_SpotLight)                                             \
-  _(SceneEditorMeshList_PointLightShadow)                                      \
-  _(SceneEditorMeshList_SunLightShadow)                                        \
-  _(SceneEditorMeshList_SpotLightShadow)                                       \
-  _(SceneEditorMeshList_Camera)                                                \
-  _(SceneEditorMeshList_ProbeReflectionPlane)                                  \
-  _(SceneEditorMeshList_ProbeReflectionGrid)                                   \
+  _(HelperItem)                                                           \
+  _(Helper)                                                       \
+  _(Helper_PointLight)                                            \
+  _(Helper_AmbientLight)                                          \
+  _(Helper_SunLight)                                              \
+  _(Helper_SpotLight)                                             \
+  _(Helper_PointLightShadow)                                      \
+  _(Helper_SunLightShadow)                                        \
+  _(Helper_SpotLightShadow)                                       \
+  _(Helper_Camera)                                                \
+  _(Helper_ProbeReflectionPlane)                                  \
+  _(Helper_ProbeReflectionGrid)                                   \
   _(RenderPipeline)                                                            \
   _(ComputePipeline)                                                           \
   _(Texture)                                                                   \

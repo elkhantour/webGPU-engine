@@ -2,14 +2,14 @@
 
 #include "../imgui_style/style.carbon.hpp"
 #include "backend/registry.h"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
 #include "runtime/gui/components/button_icon.hpp"
 #include "runtime/gui/components/checkbox.hpp"
-#include "runtime/scene/core.h"
-#include "runtime/systems/scene_editor_mesh_system.h"
-#include "runtime/systems/scene_system.h"
+#include "runtime/helper/visibility.h"
+#include "runtime/scene/scene.h"
 #include "runtime/systems/mesh_route_system.h"
+#include "runtime/systems/scene_system.h"
 
 int UI::Display::state = DisplayState_Activity | DisplayState_Grid |
                          DisplayState_Layout | DisplayState_Light |
@@ -27,61 +27,62 @@ void UI::Display::checkbox_update_state(bool active,
 void UI::Display::checkbox_on_change_base(Scene *scene, Renderer *renderer,
                                           bool active, void *user_data) {
 
-  UI::DisplayState target = *(UI::DisplayState *)user_data;
-  checkbox_update_state(active, target);
+  UI::DisplayFilterContext *ctx = (UI::DisplayFilterContext *)user_data;
+  checkbox_update_state(active, ctx->target);
 }
 
 void UI::Display::checkbox_on_change_light(Scene *scene, Renderer *renderer,
                                            bool active, void *user_data) {
 
-  UI::DisplayState target = *(UI::DisplayState *)user_data;
-  checkbox_update_state(active, target);
+  UI::DisplayFilterContext *ctx = (UI::DisplayFilterContext *)user_data;
+  checkbox_update_state(active, ctx->target);
 
   static const RegEntryType light_type[] = {
-      RegEntryType_SceneEditorMeshList_AmbientLight,
-      RegEntryType_SceneEditorMeshList_PointLight,
-      RegEntryType_SceneEditorMeshList_SunLight,
-      RegEntryType_SceneEditorMeshList_SpotLight,
-      RegEntryType_SceneEditorMeshList_PointLightShadow,
-      RegEntryType_SceneEditorMeshList_SunLightShadow,
-      RegEntryType_SceneEditorMeshList_SpotLightShadow,
+      RegEntryType_Helper_AmbientLight,     RegEntryType_Helper_PointLight,
+      RegEntryType_Helper_SunLight,         RegEntryType_Helper_SpotLight,
+      RegEntryType_Helper_PointLightShadow, RegEntryType_Helper_SunLightShadow,
+      RegEntryType_Helper_SpotLightShadow,
   };
 
   static const int light_type_count =
       sizeof(light_type) / sizeof(light_type[0]);
 
-  sem_list_system_toggle_visibility(&scene->editor_meshes, scene, renderer,
-                                    light_type, light_type_count, active);
+  helper_manager_set_visibility(ctx->helpers, scene, renderer, light_type,
+                                light_type_count, active);
 }
 
 void UI::Display::checkbox_on_change_probe(Scene *scene, Renderer *renderer,
                                            bool active, void *user_data) {
 
-  UI::DisplayState target = *(UI::DisplayState *)user_data;
-  checkbox_update_state(active, target);
+  UI::DisplayFilterContext *ctx = (UI::DisplayFilterContext *)user_data;
+  checkbox_update_state(active, ctx->target);
 
   static const RegEntryType probe_type[] = {
-      RegEntryType_SceneEditorMeshList_ProbeReflectionGrid,
-      RegEntryType_SceneEditorMeshList_ProbeReflectionPlane,
+      RegEntryType_Helper_ProbeReflectionGrid,
+      RegEntryType_Helper_ProbeReflectionPlane,
   };
 
   static const int probe_type_count =
       sizeof(probe_type) / sizeof(probe_type[0]);
 
-  sem_list_system_toggle_visibility(&scene->editor_meshes, scene, renderer,
-                                    probe_type, probe_type_count, active);
+  helper_manager_set_visibility(ctx->helpers, scene, renderer, probe_type,
+                                probe_type_count, active);
 }
 
 void UI::Display::checkbox_on_change_grid(Scene *scene, Renderer *renderer,
                                           bool active, void *user_data) {
 
-  UI::DisplayState target = *(UI::DisplayState *)user_data;
-  checkbox_update_state(active, target);
+  UI::DisplayFilterContext *ctx = (UI::DisplayFilterContext *)user_data;
+  checkbox_update_state(active, ctx->target);
+
+  Mesh *grid = ctx->helpers->grid; // editor grid, owned by the HelperManager
+  if (grid == NULL)
+    return;
 
   if (active)
-    mesh_route_system_show_mesh(scene, renderer, scene->grid);
+    mesh_route_system_show_mesh(scene, renderer, grid);
   else
-    mesh_route_system_hide_mesh(scene, renderer, scene->grid);
+    mesh_route_system_hide_mesh(scene, renderer, grid);
 }
 
 void UI::Display::draw() {
@@ -96,11 +97,13 @@ void UI::Display::draw() {
 
   if (ImGui::BeginCombo("##Display", "Display",
                         ImGuiComboFlags_WidthFitPreview)) {
-    for (int i = 0; i < filter_count; i++)
+    for (int i = 0; i < filter_count; i++) {
+      // on_change runs inside draw(), so a local context is enough
+      DisplayFilterContext ctx = {filters[i].target_state, helpers};
       UI::Checkbox(gui, filters[i].label, (state & filters[i].target_state),
-                   filters[i].icon, filters[i].on_change,
-                   (void *)&filters[i].target_state)
+                   filters[i].icon, filters[i].on_change, (void *)&ctx)
           .draw();
+    }
 
     ImGui::EndCombo();
   }

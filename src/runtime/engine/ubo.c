@@ -4,7 +4,7 @@
 #include "backend/render_pass/bucket.h"
 #include "backend/resource_manager.h"
 #include "backend/ubo.h"
-#include "core.h"
+#include "engine.h"
 
 UBO_DEFINE_DESCRIPTORS(ViewUBO, VIEW_UBO_LIST);
 UBO_DEFINE_DESCRIPTORS(EnvironmentUBO, ENVIRONMENT_UBO_LIST);

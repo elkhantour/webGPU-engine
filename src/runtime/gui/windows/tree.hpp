@@ -2,8 +2,9 @@
 #define _GUI_WINDOW_TREE_H_
 
 #include "backend/registry.h"
-#include "core.hpp"
-#include "runtime/scene/core.h"
+#include "runtime/gui/windows/types.hpp"
+#include "runtime/helper/helper.h"
+#include "runtime/scene/scene.h"
 
 namespace UI {
 
@@ -15,7 +16,7 @@ public:
 
 private:
   void draw_mesh(Mesh *, const size_t);
-  void draw_mesh_list(SceneEditorMeshList *, const RegEntryType, const size_t);
+  void draw_helper(Helper *, const RegEntryType, const size_t);
 };
 
 } // namespace UI

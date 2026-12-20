@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 #include "utils/dyli.h"
-#include "core.h"
+#include "camera.h"
 
 // camera list
 DynamicListStatus camera_list_create(CameraList *, size_t);

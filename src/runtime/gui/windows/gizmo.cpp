@@ -1,12 +1,11 @@
 #include "gizmo.hpp"
 #include "backend/context.h"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
 #include "runtime/gui/components/button_group.hpp"
 #include "runtime/gui/components/button_icon.hpp"
-#include "runtime/gui/core.h"
-#include "runtime/systems/mesh_route_system.h"
-#include "runtime/systems/selection_system.h"
+#include "runtime/gui/gui.h"
+#include "runtime/selection/selection.h"
 
 static const struct {
   const GizmoMode mode;
@@ -18,22 +17,18 @@ static const struct {
     {GizmoMode_Scale, "Scale", ThemeIcon_Gizmo_Scale},
 };
 
+// button user data: the mode it sets + the selection that owns the gizmo
+typedef struct {
+  GizmoMode mode;
+  SelectionManager *selection;
+} GizmoButtonContext;
+
 static void gui_update_gizmo_mode(Scene *scene, Renderer *renderer,
-                                  void *mode) {
+                                  void *user_data) {
 
-  mesh_route_system_hide_mesh_ref_list(
-      scene, renderer, &scene->gizmo.handles[scene->gizmo.mode]);
-
-  gizmo_set_mode(&scene->gizmo, *(GizmoMode *)mode);
-
-  selection_system_update_gizmo_raycast_list(&scene->gizmo, scene->gizmo.mode);
-
-  if (scene_selection_count(&scene->selection)) {
-    selection_system_update_gizmo_pos_to_selection(&scene->gizmo,
-                                                   &scene->selection);
-    mesh_route_system_show_mesh_ref_list(
-        scene, renderer, &scene->gizmo.handles[scene->gizmo.mode]);
-  }
+  GizmoButtonContext *ctx = (GizmoButtonContext *)user_data;
+  // hides the old handles, swaps the raycast list, shows the new ones
+  selection_manager_set_gizmo_mode(ctx->selection, ctx->mode);
 }
 
 void UI::Gizmo::draw() {
@@ -55,9 +50,10 @@ void UI::Gizmo::draw() {
           (ImVec4 &)*theme_color(gui->theme, ThemeColor_Background_Brand_Base),
   };
 
-  GizmoMode mode_position = GizmoMode_Position;
-  GizmoMode mode_rotation = GizmoMode_Rotation;
-  GizmoMode mode_scale = GizmoMode_Scale;
+  // on_click runs inside draw(), so locals are enough
+  GizmoButtonContext mode_position = {GizmoMode_Position, selection};
+  GizmoButtonContext mode_rotation = {GizmoMode_Rotation, selection};
+  GizmoButtonContext mode_scale = {GizmoMode_Scale, selection};
 
   UI::ButtonGroup(gui, label,
                   (ButtonGroupItem[]){
@@ -80,6 +76,6 @@ void UI::Gizmo::draw() {
                           (void *)&mode_scale,
                       },
                   },
-                  3, &style, scene->gizmo.mode)
+                  3, &style, selection->gizmo->mode)
       .draw();
 }

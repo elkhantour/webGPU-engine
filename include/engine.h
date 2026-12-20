@@ -2,7 +2,7 @@
 #define _INCLUDE_ENGINE_ENGINE_H_
 
 #include "runtime/engine/add.h"
-#include "runtime/engine/core.h"
-
+#include "runtime/engine/material.h"
+#include "runtime/engine/engine.h"
 
 #endif

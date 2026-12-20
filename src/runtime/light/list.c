@@ -2,9 +2,9 @@
 
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "backend/shadow_map/core.h"
+#include "backend/shadow_map/shadow_map.h"
 #include "backend/ubo.h"
-#include "core.h"
+#include "light.h"
 #include "utils/stli.h"
 #include <stddef.h>
 

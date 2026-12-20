@@ -1,7 +1,7 @@
 #ifndef _SCENE_STAT_H_
 #define _SCENE_STAT_H_
 
-#include "core.h"
+#include "scene.h"
 
 EXTERN_C_BEGIN
 

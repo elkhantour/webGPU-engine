@@ -1,9 +1,9 @@
 #ifndef _MESH_ROUTE_SYSTEM_H_
 #define _MESH_ROUTE_SYSTEM_H_
 
-#include "backend/renderer/core.h"
+#include "backend/renderer/renderer.h"
 #include "backend/mesh_config.h"
-#include "runtime/scene/core.h"
+#include "runtime/scene/scene.h"
 #include "utils/defines.h"
 
 /*

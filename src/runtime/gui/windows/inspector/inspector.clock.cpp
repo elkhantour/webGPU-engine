@@ -1,6 +1,6 @@
 #include "inspector.clock.hpp"
 #include "backend/profiler.h"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "runtime/gui/components/time_bar.hpp"
 
 int qsort_callback(const void *a, const void *b) {

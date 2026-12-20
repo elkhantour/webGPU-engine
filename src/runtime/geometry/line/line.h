@@ -1,76 +1,48 @@
 #ifndef _LINE_H_
 #define _LINE_H_
 
-/**
-   LINES
+#include <cglm/cglm.h>
+#include <cglm/types.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <webgpu/webgpu.h>
 
-   The line library focuses on providing utilities to create lines.
-   Lines are primarily used for wireframes meshes. They offer greater
-   flexibility (thickness control, universal).
+#include "runtime/geometry/vertex/attribute.h"
+#include "runtime/geometry/vertex/index.h"
+#include "runtime/geometry/vertex/vertex.h"
+#include "runtime/material/manager.h"
+#include "runtime/mesh/mesh.h"
+#include "runtime/mesh/mesh.h"
 
-   However converting mesh to a wireframe-friendly mesh require to recreate a
-   whole new vertex "armature" going from "triangles" to "lines composed of
-   triangles":
+#define LINE_THICKNESS_BASE 0.0015f
+#define LINE_THICKNESS_STRONG 0.0030f
 
-   Default mesh:                  Line mesh
+enum {
+  LINE_MAX_POINTS = 1024,
+  LINE_VERTEX_COUNT = 4, // generate 8 (2*4) vertex per line
+  LINE_INDEX_COUNT = 6,  // generate 12 (2*6) index per line
+};
 
-            A                         A
-           /|                     .--..--.
-          / |                    /  / |  |
-         /  |                   /  /  |  |  .------- Each unique edge become
-        /   |                  /  /   |  | °         a thin quad (i.e. a line)
-       /    |     ====>       /  /    |  |
-      /     |                /  /     |  |
-     /      |               /  /      |  |
-    |_______|              '--'_______'--'
-    B       C              B |________| C
+typedef struct {
+  const char *name;
+  const Material *material;
+} LineCreateDescriptor;
 
-   The lines get extruded during the shader, the vertex structure is the
-   following:
+typedef struct {
+  VertexAttribute *vertex;
+  VertexIndex *index;
+  vec3 points;
+  color color;
+} LineCreatePlaneDescriptor;
 
-    .-------------.------------.------------.------------------.
-    |     vec3    |    vec3    |    vec3    |       vec2       |
-    |-------------'------------'------------'------------------|
-    |  X   Y   Z    X   Y   Z    R   G   B       S        A    |
-    | '----------' '----------' '----------' '------' '------' |
-    |     base       opposite      color       side   endpoint |
-    '----------------------------------------------------------'
+typedef struct {
+  vindex_t index;
+} LineAnchor;
 
-    A line (being a thin quad undercovered) is composed of 4 vertices:
-    Each one having a specicific endpoint and side.
-
-         CPU                                  GPU
-
-         A,B                          A <---       ---> B
-          x                            x-------;------x
-          ;                            |       ;      |
-          ;       ========>            |       ;      |
-          ;                            |       ;      |
-          ;                            |       ;      |
-          x                            x-------;------x
-         C,D                          C <---      ---> D
-
-    Such approach complexify the initial mesh structure by adding N*2
-    more vertex per edges.
-    In an effort to make the mesh vertex adjustments easier, LineMesh provide
-    functions to simply target an "anchor" (i.e. an index) and by adjusting this
-    anchor, it will automatically adjust all the mesh line related vertex as
-    well.
-
-                anchor 0
-                 --.--      1--------------    By moving the anchor 0,
-                   |       /                   we will actually target
-                '._|_.'   /                    the mesh indexes 1, 3, 26
-                         3------------         and 28.
-                26 __ 28
-                |     |
-                |     |
-                |     |
-
-     Anchors are simply created based on vertices that share the same positions.
-
- */
-
-#include "core.h"
+void line_create(Mesh *, const LineCreateDescriptor *);
+void line_add_point(vec3, vec3, vec3, VertexAttribute *, VertexIndex *);
+void line_update_buffer(Mesh *);
+void line_set_vertex(const vec3, const vec3, const vec3, const vec2,
+                     const size_t, float *);
 
 #endif

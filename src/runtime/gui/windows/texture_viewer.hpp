@@ -4,7 +4,7 @@
 #include "backend/depth_preview.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_wgpu.h"
-#include "runtime/gui/windows/core.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "utils/dyli.h"
 
 namespace UI {

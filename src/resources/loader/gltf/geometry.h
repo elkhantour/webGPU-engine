@@ -2,7 +2,7 @@
 #define _LOADER_GLTF_GEOMETRY_H_
 
 #include "runtime/geometry/vertex/attribute.h"
-#include "runtime/geometry/vertex/core.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/geometry/vertex/index.h"
 #include <cgltf/cgltf.h>
 

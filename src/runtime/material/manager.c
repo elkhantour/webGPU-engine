@@ -5,11 +5,12 @@
 
 #include "backend/context.h"
 #include "backend/logger.h"
-#include "backend/shaders/core.h"
+#include "backend/shaders/shaders.h"
 #include "backend/shaders/include/bind_layouts.h"
 #include "backend/std_resources/samplers.h"
 #include "backend/std_resources/textures.h"
-#include "runtime/geometry/line/core.h" // LINE_THICKNESS_BASE
+#include "runtime/geometry/line/line.h" // LINE_THICKNESS_BASE
+#include "runtime/material/material.h"
 
 #define MATERIAL_BINDING_NONE UINT32_MAX
 
@@ -60,6 +61,15 @@ static const GridMaterialUniform grid_default = {
 static const BillboardMaterialUniform billboard_default = {
     .size_mode = BillboardSizeMode_Screen,
     .pixel_size = 10.0f,
+};
+
+static const UnlitMaterialUniform unlit_default = {
+    .color = {1.0f, 1.0f, 1.0f, 1.0f},
+    .fixed_scale = 1.0f,
+};
+
+static const SkyboxMaterialUniform skybox_default = {
+    .blur = 0.0f,
 };
 
 static const MaterialTypeInfo MATERIAL_INFO[Material_COUNT] = {
@@ -114,6 +124,32 @@ static const MaterialTypeInfo MATERIAL_INFO[Material_COUNT] = {
             .texture_count = 1,
             .texture_default = {TextureViewType_Float},
             .sampler_binding = 1,
+        },
+    [Material_Unlit] =
+        {
+            .layout = RenderPipelineType_Unlit,
+            .params_size = sizeof(UnlitMaterialUniform),
+            .params_default = &unlit_default,
+            .params_binding = 0,
+            .sampler_binding = MATERIAL_BINDING_NONE,
+        },
+    [Material_Unlit_Stencil] =
+        {
+            .layout = RenderPipelineType_Unlit_Stencil,
+            .params_size = sizeof(UnlitMaterialUniform),
+            .params_default = &unlit_default,
+            .params_binding = 0,
+            .sampler_binding = MATERIAL_BINDING_NONE,
+        },
+    [Material_Skybox] =
+        {
+            .layout = RenderPipelineType_Skybox,
+            .params_size = sizeof(SkyboxMaterialUniform),
+            .params_default = &skybox_default,
+            .params_binding = 2,
+            .sampler_binding = 1,
+            .texture_count = 1,
+            .texture_default = {TextureViewType_FloatCube},
         },
 };
 

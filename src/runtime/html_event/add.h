@@ -1,7 +1,7 @@
 #ifndef _EVENT_LISTENER_ADD_H_
 #define _EVENT_LISTENER_ADD_H_
 
-#include "core.h"
+#include "html_event.h"
 #include "utils/defines.h"
 
 typedef HTMLEventStatus (*html_event_mouse)(HTMLEventMouse *);

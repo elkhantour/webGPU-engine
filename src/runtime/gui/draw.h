@@ -2,7 +2,7 @@
 #define _GUI_DRAW_H_
 
 #include "backend/context.h"
-#include "core.h"
+#include "gui.h"
 #include "utils/defines.h"
 #include "webgpu/webgpu.h"
 

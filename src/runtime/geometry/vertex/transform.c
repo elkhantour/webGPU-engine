@@ -5,7 +5,7 @@
 #include <cglm/vec3.h>
 
 #include "attribute.h"
-#include "core.h"
+#include "vertex.h"
 #include "index.h"
 
 static void vertex_transform_origin(const VertexGroup *,

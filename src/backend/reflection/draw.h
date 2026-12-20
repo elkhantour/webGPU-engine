@@ -4,11 +4,12 @@
 #include "backend/compute/kawase.h"
 #include "backend/logger.h"
 #include "backend/profiler.h"
-#include "backend/render_pass/core.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/render_pass/draw.h"
 #include "backend/resource_manager.h"
 #include "runtime/probe/reflection/plane.h"
-#include "runtime/scene/core.h"
+#include "runtime/scene/debug/view.h"
+#include "runtime/scene/scene.h"
 #include "webgpu/webgpu.h"
 
 typedef struct {

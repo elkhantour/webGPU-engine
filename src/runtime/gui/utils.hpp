@@ -1,7 +1,7 @@
 #ifndef _GUI_UTILS_HPP_
 #define _GUI_UTILS_HPP_
 
-#include "./core.h"
+#include "./gui.h"
 #include "imgui/imgui_impl_wgpu.h"
 #include "utils/color.h"
 #include "utils/defines.h"

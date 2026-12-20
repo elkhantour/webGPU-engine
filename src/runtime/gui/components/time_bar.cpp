@@ -1,6 +1,6 @@
 #include "time_bar.hpp"
 #include "imgui/imgui.h"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 
 bool UI::TimeBar::draw() {
 

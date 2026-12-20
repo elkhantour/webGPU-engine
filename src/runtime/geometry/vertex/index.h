@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-#include "core.h"
+#include "vertex.h"
 
 /*
   If change is required, make sure to adjust the meshbin file indexes as

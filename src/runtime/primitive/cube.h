@@ -1,7 +1,7 @@
 #ifndef _CUBE_PRIMITIVE_H_
 #define _CUBE_PRIMITIVE_H_
 
-#include "core.h"
+#include "primitive.h"
 #include "utils/defines.h"
 
 EXTERN_C_BEGIN

@@ -4,11 +4,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "./core.h"
+#include "./ao_bake.h"
 #include "webgpu/webgpu.h"
-#include "runtime/geometry/triangle/core.h"
-#include "runtime/mesh/core.h"
-#include "runtime/texture/core.h"
+#include "runtime/geometry/triangle/triangle.h"
+#include "runtime/mesh/mesh.h"
+#include "runtime/texture/texture.h"
 
 #ifdef AO_BAKE_HIT_COUNT
 extern int g_debug_ao_bake_hit_count;

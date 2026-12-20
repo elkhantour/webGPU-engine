@@ -3,30 +3,31 @@
 #include <stdio.h>
 
 #include "backend/resource_manager.h"
-#include "runtime/geometry/line/core.h"
-#include "runtime/mesh/core.h"
+#include "backend/shaders/include/bind_layouts.h"
+#include "runtime/geometry/line/line.h"
+#include "runtime/material/uniform.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/list.h"
 #include "runtime/mesh/ref_list.h"
 #include "utils/color.h"
-#include "backend/shaders/include/bind_layouts.h"
-#include "runtime/geometry/line/core.h"
-#include "runtime/material/uniform.h"
 
 void scene_debug_ray_create(SceneDebug *debug, Mesh **line) {
   *line = rem_new_mesh();
-  line_create(*line, &(LineCreateDescriptor){
-                         .name = "Debug line mesh",
-                     });
+  // FIXME
+  // line_create(*line, &(LineCreateDescriptor){
+  //                       .name = "Debug line mesh",
+  //                   });
 
-  //FIXME  mesh_shader_bind_mvp(*line, MeshShaderType_Texture, &debug->ubo->view);
+  // FIXME  mesh_shader_bind_mvp(*line, MeshShaderType_Texture,
+  // &debug->ubo->view);
 
   WireframeMaterialUniform uniform = {
       .color = {0.0f, 1.0f, 0.0f, 1.0f},
       .thickness = LINE_THICKNESS_BASE,
   };
-  
+
   // FIXME
-  //shader_update_uniform_data(mesh_shader(*line, MeshShaderType_Texture),
+  // shader_update_uniform_data(mesh_shader(*line, MeshShaderType_Texture),
   //                           MATERIAL_GROUP, 0, &uniform,
   //                           ShaderUpdateFlag_None);
 }

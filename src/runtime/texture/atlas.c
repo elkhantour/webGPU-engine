@@ -2,7 +2,7 @@
 
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/create.h"
 #include "webgpu/webgpu.h"
 #include <stdint.h>
 

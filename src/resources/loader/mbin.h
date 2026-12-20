@@ -7,7 +7,7 @@
 #include "runtime/primitive/primitive.h"
 #include "runtime/geometry/vertex/attribute.h"
 #include "runtime/geometry/vertex/index.h"
-#include "runtime/primitive/core.h"
+#include "runtime/primitive/primitive.h"
 
 typedef uint32_t mbin_count_t;
 

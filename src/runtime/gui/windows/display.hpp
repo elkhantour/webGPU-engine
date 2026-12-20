@@ -1,8 +1,8 @@
 #ifndef _GUI_WINDOW_DISPLAY_H_
 #define _GUI_WINDOW_DISPLAY_H_
 
-#include "core.hpp"
-#include "runtime/gui/core.h"
+#include "runtime/gui/windows/types.hpp"
+#include "runtime/gui/gui.h"
 
 namespace UI {
 
@@ -13,6 +13,12 @@ typedef enum {
   DisplayState_Probe = 1 << 3,
   DisplayState_Light = 1 << 4,
 } DisplayState;
+
+// checkbox user data: which state it toggles + the helpers it shows / hides
+typedef struct {
+  DisplayState target;
+  HelperManager *helpers;
+} DisplayFilterContext;
 
 class Display : public Window {
 

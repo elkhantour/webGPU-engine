@@ -1,9 +1,9 @@
 #include "tree_item.hpp"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_wgpu.h"
 #include "runtime/gui/components/button_icon.hpp"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 
 bool UI::TreeItemMesh::draw() {
 

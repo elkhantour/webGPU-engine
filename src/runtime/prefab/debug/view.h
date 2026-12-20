@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <webgpu/webgpu.h>
 
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/mesh.h"
 /**
    Debug View allows to display on screen an array of textures (i.e.renders)

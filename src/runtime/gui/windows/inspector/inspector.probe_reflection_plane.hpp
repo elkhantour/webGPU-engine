@@ -1,33 +1,32 @@
 #ifndef _GUI_WINDOW_INSPECTOR_PROBE_REFLECTION_PLANE_H_
 #define _GUI_WINDOW_INSPECTOR_PROBE_REFLECTION_PLANE_H_
 
-#include "runtime/gui/windows/core.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/windows/inspector/inspector.hpp"
-#include "runtime/light/core.h"
+#include "runtime/light/light.h"
 #include "runtime/light/uniform.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/transform.h"
-#include "runtime/scene/core.h"
+#include "runtime/scene/scene.h"
 
 namespace UI {
 
 class InspectorProbeReflectionPlane : public Window {
 
 public:
-  InspectorProbeReflectionPlane(Gui *gui, const char *label,
-                                SceneEditorMeshList *sem)
-      : Window(gui, label), sem(sem) {}
+  InspectorProbeReflectionPlane(Gui *gui, const char *label, Helper *helper)
+      : Window(gui, label), helper(helper) {}
 
   void draw() override;
 
 private:
-  SceneEditorMeshList *sem;
+  Helper *helper;
   ProbeReflectionPlane *probe;
 
   static void transform_update_callback(Scene *, Renderer *, void *);
   static void properties_update_callback(Scene *, Renderer *, void *);
 
-  InspectorTreeList<SceneEditorMeshList> transform_attributes = {
+  InspectorTreeList<Helper> transform_attributes = {
       .label = "Transform",
       .vec3_list =
           {
@@ -39,7 +38,7 @@ private:
                           .accessor_callback = nullptr,
                           .mutator_callback = nullptr,
                           .extra_callback = transform_update_callback,
-                          .user_data = (void *)sem,
+                          .user_data = (void *)this,
                       },
                   },
           },
@@ -57,7 +56,7 @@ private:
                           .accessor_callback = ambient_light_get_intensity,
                           .mutator_callback = ambient_light_set_intensity,
                           .extra_callback = properties_update_callback,
-                          .user_data = (void *)sem,
+                          .user_data = (void *)this,
                       },
                   },
           },
@@ -71,7 +70,7 @@ private:
                           .accessor_callback = ambient_light_get_color,
                           .mutator_callback = ambient_light_set_color,
                           .extra_callback = transform_update_callback,
-                          .user_data = (void *)sem,
+                          .user_data = (void *)this,
                       },
                   },
           },

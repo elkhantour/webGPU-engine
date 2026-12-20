@@ -1,7 +1,7 @@
 #ifndef _GUI_WINDOW_INSPECTOR_INFORMATION_H_
 #define _GUI_WINDOW_INSPECTOR_INFORMATION_H_
 
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "runtime/gui/windows/display.hpp"
 #include "runtime/gui/windows/inspector/tab.hpp"
 

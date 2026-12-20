@@ -1,6 +1,6 @@
 #include "inspector.information.hpp"
 #include "backend/context.h"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
 #include "runtime/gui/components/spacing.hpp"
 #include "runtime/gui/components/tree_item.hpp"

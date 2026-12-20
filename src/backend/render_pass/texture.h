@@ -3,7 +3,7 @@
 
 #include <webgpu/webgpu.h>
 
-#include "core.h"
+#include "render_pass.h"
 
 typedef enum {
   RenderPassTextureFlag_None = 1 << 0,

@@ -1,9 +1,9 @@
 #ifndef _GUI_WINDOW_INSPECTOR_MESH_H_
 #define _GUI_WINDOW_INSPECTOR_MESH_H_
 
-#include "runtime/gui/windows/core.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/windows/inspector/inspector.hpp"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/transform.h"
 
 namespace UI {
@@ -33,7 +33,7 @@ private:
                           .accessor_callback = mesh_get_position,
                           .mutator_callback = mesh_set_position,
                           .extra_callback = transform_update_callback,
-                          .user_data = (void *)mesh,
+                          .user_data = (void *)this,
                       },
                       {
                           .label = "Scale",

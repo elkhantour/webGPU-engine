@@ -3,8 +3,8 @@
 
 #include <cglm/types.h>
 
-#include "core.h"
-#include "utils/vector/core.h"
+#include "mesh.h"
+#include "utils/vector/vector.h"
 #include "utils/vector/vector.h"
 
 typedef void (*mesh_transform_axis_callback)(Mesh *, const vec3, const Axis);

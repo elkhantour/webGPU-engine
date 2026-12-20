@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/mesh.h"
 #include "utils/dyli.h"
 

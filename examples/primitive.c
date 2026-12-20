@@ -1,4 +1,5 @@
 #include "primitive.h"
+#include "../include/primitive.h"
 
 void example_primitive(Engine *engine, Mesh *cube, vec3 position,
                        RenderPipeline *const *pipeline) {

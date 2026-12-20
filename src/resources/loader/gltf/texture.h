@@ -1,7 +1,7 @@
 #ifndef _LOADER_GLTF_TEXTURE_H_
 #define _LOADER_GLTF_TEXTURE_H_
 
-#include "core.h"
+#include "gltf.h"
 
 void loader_gltf_bind_mesh_textures(LoaderGLTFContext *, Engine *, Mesh *,
                                     cgltf_material *);

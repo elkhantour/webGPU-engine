@@ -2,7 +2,7 @@
 #define _THEME_DEFAULT_SIZE_H_
 
 #include "backend/context.h"
-#include "../../core.h"
+#include "../../theme.h"
 
 static const int theme_default_size[] = {
     [ThemeSize_RightPanel_Width] = 250,

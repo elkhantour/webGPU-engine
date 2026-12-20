@@ -5,7 +5,7 @@
 #include <cglm/types.h>
 
 #include "attribute.h"
-#include "core.h"
+#include "vertex.h"
 #include "group.h"
 #include "index.h"
 

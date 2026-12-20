@@ -1,5 +1,4 @@
 #include "ao.h"
-#include "runtime/engine/core.h"
 #include "runtime/scene/mesh_query.h"
 
 void example_ao(Engine *engine, bool debug) {

@@ -1,7 +1,7 @@
 #ifndef _HTML_EVENT_REMOVE_H_
 #define _HTML_EVENT_REMOVE_H_
 
-#include "core.h"
+#include "html_event.h"
 #include "backend/registry.h"
 
 // mouse events

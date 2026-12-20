@@ -1,23 +1,26 @@
 #include "skybox.h"
 
-#include "backend/compute/core.h"
+#include "backend/compute/compute.h"
 #include "backend/compute/mipmap.h"
 #include "backend/context.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
+#include "backend/shaders/shaders.h"
 #include "runtime/engine/add.h"
-#include "runtime/engine/core.h"
-#include "runtime/mesh/core.h"
-#include "runtime/pipeline/render.h"
-#include "runtime/primitive/core.h"
+#include "runtime/engine/engine.h"
+#include "runtime/engine/material.h"
+#include "runtime/material/manager.h"
+#include "runtime/material/material.h"
+#include "runtime/mesh/mesh.h"
+#include "backend/pipeline/render.h"
+#include "runtime/primitive/primitive.h"
 #include "runtime/primitive/cube.h"
 #include "runtime/scene/add.h"
-#include "runtime/scene/core.h"
-#include "runtime/scene/environment/core.h"
+#include "runtime/scene/scene.h"
+#include "runtime/scene/environment/environment.h"
 #include "runtime/systems/scene_system.h"
 #include "runtime/texture/async.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include "runtime/texture/create.h"
 #include "stb/stb_image.h"
 #include "webgpu/webgpu.h"
@@ -130,28 +133,12 @@ void prefab_skybox_create_from_texture(Engine *engine,
                                          .primitive = &box_primitive,
                                      });
 
-  // assign shader
-  // FIXME mesh_shader_create(skybox_mesh, &(ShaderCreateDescriptor){
-  //                                    .name = "skybox shader",
-  //                                    .pipeline = std_render_pipeline(
-  //                                        RenderPipelineType_Skybox),
-  //                                });
-  //
-  //  // update texture and sampler
-  //  Shader *shader = mesh_shader(skybox_mesh, MeshShaderType_Texture);
-  //  shader_update_texture_view(shader, 1, 0, *view, TEXTURE_FORMAT_OFFSCREEN,
-  //                             ShaderUpdateFlag_ReleasePrevious);
-  //
-  //  // add blur uniform
-  //  shader_update_uniform_data(shader, 1, 2, (void *)&blur,
-  //                             ShaderUpdateFlag_None);
-  //
-  //  // alter pipeline (no depth test)
-  //  const RenderPipeline *pipeline = shader_pipeline(shader);
-  //
-  //  engine_scene_add_mesh(engine, skybox_mesh, NULL,
-  //                        EngineAddFlag_Unselectable |
-  //                        EngineAddFlag_TreeHide);
+  const Material *mat = material_new(engine_get_material_manager(engine), Material_Skybox, NULL);
+  material_set_texture(engine_get_material_manager(engine), mat, 0, *view);
+  mesh_set_material(skybox_mesh, MeshMaterial_Texture, mat);
+
+  engine_scene_add_mesh(engine, skybox_mesh, NULL,
+                        EngineAddFlag_Unselectable | EngineAddFlag_TreeHide);
 }
 
 typedef struct {

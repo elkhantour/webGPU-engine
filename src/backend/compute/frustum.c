@@ -1,10 +1,10 @@
 #include "frustum.h"
-#include "backend/compute/core.h"
+#include "backend/compute/compute.h"
 #include "backend/context.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
 #include "backend/instances.h"
-#include "backend/shaders/core.h"
+#include "backend/shaders/shaders.h"
 #include "runtime/mesh/ubo.h"
 #include "webgpu/webgpu.h"
 #include <math.h>

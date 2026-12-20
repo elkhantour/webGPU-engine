@@ -2,7 +2,7 @@
 #define _GUI_COMPONENTS_BUTTON_H_
 
 #include "imgui/imgui.h"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 
 namespace UI {
 

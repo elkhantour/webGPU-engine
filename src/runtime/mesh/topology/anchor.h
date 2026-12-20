@@ -4,9 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "core.h"
+#include "topology.h"
 #include "runtime/geometry/vertex/attribute.h"
-#include "runtime/geometry/vertex/core.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/geometry/vertex/index.h"
 #include "utils/defines.h"
 #include "utils/dyli.h"

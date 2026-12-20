@@ -1,6 +1,6 @@
 #include "runtime/probe/uniform.h"
 #include "backend/ubo.h"
-#include "core.h"
+#include "probe.h"
 
 ProbeListSlot probe_list_uniform_new_entry(ProbeListUniform *list,
                                            const ProbeType type) {

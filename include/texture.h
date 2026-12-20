@@ -3,7 +3,7 @@
 
 #include "runtime/texture/atlas.h"
 #include "runtime/texture/sprite_sheet.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include "runtime/texture/create.h"
 #include "runtime/texture/processing.h"
 #include "runtime/texture/read.h"

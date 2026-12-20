@@ -2,10 +2,10 @@
 #define _SCENE_MESH_CACHE_H_
 
 #include "backend/mesh_config.h"
-#include "backend/shaders/core.h"
+#include "backend/shaders/shaders.h"
 #include "utils/defines.h"
 
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 
 typedef enum {
   SceneMeshCacheStatus_Success,

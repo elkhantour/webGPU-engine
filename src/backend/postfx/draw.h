@@ -3,7 +3,7 @@
 
 #include "backend/compute/kawase.h"
 #include "backend/context.h"
-#include "core.h"
+#include "postfx.h"
 
 // Draw
 static inline void post_fx_blit_draw(PostFx *fx,

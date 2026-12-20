@@ -3,7 +3,7 @@
 
 #include <cglm/types.h>
 
-#include "core.h"
+#include "texture.h"
 
 EXTERN_C_BEGIN
 

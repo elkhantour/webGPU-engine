@@ -4,9 +4,11 @@
 #include <math.h>
 
 #include "utils/math.h"
-#include "core.h"
+#include "texture.h"
+#include "write.h"
 #include "string.h"
-#include "utils/vector/core.h"
+#include "utils/vector/vector.h"
+
 
 /**
    Replace the texture value based on a float list.

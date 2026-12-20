@@ -12,12 +12,15 @@ enum {
 };
 
 // clang-format off
-#define MATERIAL_LIST(_, P)                                                  \
-    _(P, Pbr,        PbrMaterialUniform,        256,  Uniform)               \
-    _(P, Wireframe,  WireframeMaterialUniform,   64,  Uniform)               \
-    _(P, Glass,      GlassMaterialUniform,       64,  Uniform)               \
-    _(P, Grid,       GridMaterialUniform,         4,  Uniform)               \
-    _(P, Billboard,  BillboardMaterialUniform,   16,  Uniform)
+#define MATERIAL_LIST(_, P)                                                 \
+    _(P, Pbr,             PbrMaterialUniform,        256,     Uniform)      \
+    _(P, Wireframe,       WireframeMaterialUniform,   64,     Uniform)      \
+    _(P, Glass,           GlassMaterialUniform,       64,     Uniform)      \
+    _(P, Grid,            GridMaterialUniform,         4,     Uniform)      \
+    _(P, Billboard,       BillboardMaterialUniform,   16,     Uniform)      \
+    _(P, Unlit,           UnlitMaterialUniform,       64,     Uniform)      \
+    _(P, Unlit_Stencil,   UnlitMaterialUniform,       16,     Uniform)      \
+    _(P, Skybox,          SkyboxMaterialUniform,       4,     Uniform)
 // clang-format on
 
 // enum MaterialType { Material_Pbr, ..., Material_COUNT }

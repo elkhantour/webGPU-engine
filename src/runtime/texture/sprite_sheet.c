@@ -1,6 +1,6 @@
 #include "sprite_sheet.h"
 #include "backend/resource_manager.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 
 #include "backend/logger.h"
 #include "runtime/texture/create.h"

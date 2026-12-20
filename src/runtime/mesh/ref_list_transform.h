@@ -5,8 +5,8 @@
 
 #include "utils/vector/vector.h"
 #include "ref_list.h"
-#include "utils/vector/core.h"
-#include "core.h"
+#include "utils/vector/vector.h"
+#include "mesh.h"
 
 // scale
 void mesh_ref_list_set_scale(MeshRefList *, vec3);

@@ -2,7 +2,7 @@
 #define _TEXTURE_ASYNC_H_
 
 #include "backend/job_system.h"
-#include "core.h"
+#include "texture.h"
 #include "create.h"
 #include "utils/defines.h"
 

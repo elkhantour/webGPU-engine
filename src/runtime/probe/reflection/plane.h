@@ -5,16 +5,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "./core.h"
-#include "backend/compute/core.h"
+#include "./reflection.h"
+#include "backend/compute/compute.h"
 #include "backend/registry.h"
-#include "backend/render_pass/core.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/render_pass/render_pass.h"
 #include "backend/ubo.h"
 #include "cglm/cglm.h"
-#include "runtime/camera/core.h"
+#include "runtime/camera/camera.h"
 #include "runtime/geometry/aabb/aabb.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/probe/uniform.h"
 #include "utils/dyli.h"
 #include "utils/name.h"

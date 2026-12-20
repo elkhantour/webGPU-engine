@@ -1,8 +1,8 @@
 #include "texture_list.h"
 
-#include "core.h"
-#include "runtime/mesh/core.h"
-#include "runtime/texture/core.h"
+#include "ao_bake.h"
+#include "runtime/mesh/mesh.h"
+#include "runtime/texture/texture.h"
 #include "utils/dyli.h"
 
 DynamicListStatus ao_bake_texture_list_create(AOBakeTextureList *list,

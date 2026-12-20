@@ -1,6 +1,7 @@
 #include "glass.h"
 
 #include "../include/mesh.h"
+#include "../include/primitive.h"
 #include "../include/reflection.h"
 #include "../include/resource_manager.h"
 
@@ -9,7 +10,7 @@ void example_glass_probe_grid(Engine *engine, bool debug) {
   Scene *scene = engine_get_active_scene(engine);
   Renderer *renderer = engine_get_renderer(engine);
 
-  SceneEditorMeshList *grid_probe =
+  Helper *grid_probe =
       engine_scene_add_probe_reflection_grid(engine,
                                              &(ProbeReflectionGridDescriptor){
                                                  .count = {3, 3, 3},
@@ -95,7 +96,7 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
   const float scale = 20.0f;
 
   ProbeReflectionPlane *plane;
-  SceneEditorMeshList *plane_probe = engine_scene_add_probe_reflection_plane(
+  Helper *plane_probe = engine_scene_add_probe_reflection_plane(
       engine,
       &(ProbeReflectionPlaneDescriptor){
           .far = 100.0f,

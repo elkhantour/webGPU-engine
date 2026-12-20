@@ -6,12 +6,12 @@
 
 #include "backend/compute/frustum.h"
 #include "backend/context.h"
-#include "backend/postfx/core.h"
-#include "backend/render_pass/core.h"
+#include "backend/postfx/postfx.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
-#include "core.h"
-#include "runtime/mesh/core.h"
+#include "backend/shaders/shaders.h"
+#include "render_pass.h"
+#include "runtime/mesh/mesh.h"
 #include "webgpu/webgpu.h"
 
 /**

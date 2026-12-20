@@ -7,7 +7,7 @@
 #include "anchor.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "runtime/geometry/vertex/core.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/geometry/vertex/transform.h"
 #include "webgpu/webgpu.h"
 

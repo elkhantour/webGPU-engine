@@ -4,10 +4,10 @@
 #include <stdlib.h>
 
 #include "backend/resource_manager.h"
-#include "core.h"
+#include "topology.h"
 #include "runtime/geometry/aabb/aabb.h"
-#include "runtime/geometry/line/core.h"
-#include "runtime/geometry/vertex/core.h"
+#include "runtime/geometry/line/line.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "webgpu/webgpu.h"
 
 static void mesh_topology_boundbox_cube(MeshTopologyBoundbox *);

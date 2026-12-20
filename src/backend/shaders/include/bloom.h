@@ -3,7 +3,8 @@
 
 #include "blit.h"
 #include "commons.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
+#include "backend/pipeline/set.h"
 #include <webgpu/webgpu.h>
 #include "utils/path.h"
 

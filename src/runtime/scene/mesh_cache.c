@@ -1,5 +1,5 @@
 #include "mesh_cache.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/ref_list.h"
 
 #include <stdbool.h>

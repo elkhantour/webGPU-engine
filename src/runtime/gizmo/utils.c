@@ -3,16 +3,23 @@
 #include <cglm/vec3.h>
 #include <stddef.h>
 
-#include "./core.h"
+#include "./gizmo.h"
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
+#include "backend/shaders/shaders.h"
+#include "backend/ubo.h"
 #include "resources/loader/mbin.h"
-#include "runtime/mesh/core.h"
+#include "runtime/engine/ubo.h"
+#include "runtime/material/manager.h"
+#include "runtime/material/material.h"
+#include "runtime/material/uniform.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/list.h"
+#include "runtime/mesh/material.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/mesh/transform.h"
-#include "runtime/pipeline/render.h"
-#include "runtime/primitive/core.h"
+#include "runtime/mesh/ubo.h"
+#include "backend/pipeline/render.h"
+#include "runtime/primitive/primitive.h"
 #include "utils/color.h"
 #include "webgpu/webgpu.h"
 
@@ -22,7 +29,8 @@
 
    Used to generate each gizmo handles.
  */
-void gizmo_create_mesh(Mesh *mesh, Primitive *primitive, const color *rgba) {
+void gizmo_create_mesh(Mesh *mesh, Primitive *primitive,
+                       MaterialManager *manager, const color col) {
 
   // init mesh
   mesh_create_primitive(mesh, &(MeshCreatePrimitiveDescriptor){
@@ -30,26 +38,13 @@ void gizmo_create_mesh(Mesh *mesh, Primitive *primitive, const color *rgba) {
                                   .name = "Gizmo",
                               });
 
-  // add shader
-  // FIXME
-  // mesh_shader_create(
-  //    mesh, &(ShaderCreateDescriptor){
-  //              .pipeline = std_render_pipeline(RenderPipelineType_Unlit),
-  //              .name = "Gizmo shader",
-  //          });
+  UnlitMaterialUniform uniform = {.fixed_scale = GIZMO_SIZE};
+  glm_vec4_copy((float *)col, uniform.color);
+  const Material *mat = material_new(manager, Material_Unlit_Stencil, (void *)&uniform);
+  mesh_set_material(mesh, MeshMaterial_Texture, mat);
 
-  // add color uniform
-  const float fixed_size = GIZMO_SIZE;
-  // FIXME
-  // shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1, 0,
-  //                            (void *)rgba, ShaderUpdateFlag_None);
-  //
-  //  shader_update_uniform_data(mesh_shader(mesh, MeshShaderType_Texture), 1,
-  //  1,
-  //                             (void *)&fixed_size, ShaderUpdateFlag_None);
-  //
   // scale gizmo (cpu side as well, so the hitbox are correct dimension)
-  // mesh_set_scale(mesh, (vec3){gizmo_size, gizmo_size, gizmo_size});
+  mesh_set_scale(mesh, (vec3){GIZMO_SIZE, GIZMO_SIZE, GIZMO_SIZE});
 }
 
 /**
@@ -58,7 +53,8 @@ void gizmo_create_mesh(Mesh *mesh, Primitive *primitive, const color *rgba) {
  */
 void gizmo_create_handles(MeshRefList *visual_list,
                           MeshRefList *interactive_list,
-                          const GizmoCreateMeshDescriptor *desc) {
+                          MaterialManager *manager, const char *mbin_path,
+                          vec3 offset) {
 
   // init gizmo reference list
   const size_t gizmo_mesh_count = 3;
@@ -72,7 +68,7 @@ void gizmo_create_handles(MeshRefList *visual_list,
   // load arrow mesh binary
   Primitive mesh_primitive;
   loader_mbin_load_primitive(&(MBINLoadPrimitiveDescriptor){
-      .path = desc->mbin_path,
+      .path = mbin_path,
       .primitive = &mesh_primitive,
   });
 
@@ -80,10 +76,9 @@ void gizmo_create_handles(MeshRefList *visual_list,
   for (size_t i = 0; i < gizmo_mesh_count; i++) {
     Mesh *mesh = rem_new_mesh();
 
-    gizmo_create_mesh(mesh, &mesh_primitive, gizmo_handle_color[i]);
+    gizmo_create_mesh(mesh, &mesh_primitive, manager, gizmo_handle_color[i]);
 
-    vertex_attribute_set_position_add(&mesh->topology.base.attribute,
-                                      desc->offset);
+    vertex_attribute_set_position_add(&mesh->topology.base.attribute, offset);
 
     mesh_topology_base_update_buffer(&mesh->topology.base);
 

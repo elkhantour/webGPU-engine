@@ -2,7 +2,7 @@
 #define _STD_PIPELINE_MODULES_COMMONS_H_
 
 #include "runtime/mesh/mesh.h"
-#include "runtime/pipeline/pipeline.h"
+#include "backend/pipeline/compute.h"
 #include "runtime/view/uniform.h"
 #include "utils/projection.h"
 

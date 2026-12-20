@@ -3,9 +3,9 @@
 
 #include <cglm/types.h>
 
-#include "core.h"
+#include "debug.h"
 #include "utils/color.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 
 void scene_debug_ray_create(SceneDebug *, Mesh **);
 void scene_debug_ray_add_point(Mesh *, vec3, vec3, color);

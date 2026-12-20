@@ -3,31 +3,31 @@
 #include "imgui/imgui.h"
 #include "runtime/engine/ubo.h"
 #include "runtime/geometry/vertex/attribute.h"
-#include "runtime/light/core.h"
+#include "runtime/helper/list.h"
+#include "runtime/light/light.h"
 #include "runtime/mesh/transform.h"
-#include "runtime/scene/editor_mesh/list.h"
-#include "runtime/systems/selection_system.h"
+#include "runtime/selection/selection.h"
 
 void UI::InspectorSpotLight::transform_update_callback(Scene *scene,
                                                        Renderer *renderer,
                                                        void *user_data) {
 
-  SceneEditorMeshList *list = (SceneEditorMeshList *)user_data;
+  InspectorSpotLight *self = (InspectorSpotLight *)user_data;
 
-  // FIXME for (size_t i = 0; i < list->count; i++)
+  // FIXME for (size_t i = 0; i < helper->items.count; i++)
   //  ubo_update_queue_insert(scene->ubo, UBOType_Mesh,
-  //                          list->entries[i].mesh->ubo_slot.id);
+  //                          helper->items.entries[i].mesh->ubo_slot.id);
 
-  selection_system_update_gizmo_pos_to_selection(&scene->gizmo,
-                                                 &scene->selection);
+  selection_manager_sync_gizmo(self->selection);
 }
 
 void UI::InspectorSpotLight::properties_update_callback(Scene *scene,
                                                         Renderer *renderer,
                                                         void *user_data) {
 
-  SceneEditorMeshList *list = (SceneEditorMeshList *)user_data;
-  SpotLight *light = (SpotLight *)list->origin->target;
+  InspectorSpotLight *self = (InspectorSpotLight *)user_data;
+  Helper *helper = self->helper;
+  SpotLight *light = (SpotLight *)helper->origin->target;
 
   ubo_update_queue_insert(scene->ubo->environment, EnvironmentUBO_LightList,
                           scene->lights.ubo_slot.id);
@@ -38,21 +38,21 @@ void UI::InspectorSpotLight::draw() {
   ImGui::BeginChild("##Prop", ImVec2(0, 0), true);
   {
 
-    UI::InputTextCallback<SceneEditorMeshList>(
-        sem, gui, "Light name", sizeof(name_t), InputFlag_SpanFullWidth,
-        sem_list_get_name, sem_list_set_name, NULL, NULL)
+    UI::InputTextCallback<Helper>(helper, gui, "Light name", sizeof(name_t),
+                                  InputFlag_SpanFullWidth, helper_get_name,
+                                  helper_set_name, NULL, NULL)
         .draw();
 
-    light = (SpotLight *)sem->origin->target;
+    light = (SpotLight *)helper->origin->target;
 
     {
-      // Display either shadow related transform callback or no depending on sem
-      // registry type
-      if (RegEntryType_SceneEditorMeshList_SpotLight == type)
-        inspector_tree_list_draw(sem, &transform_attributes, gui);
+      // Display either shadow related transform callback or no depending on
+      // helper registry type
+      if (RegEntryType_Helper_SpotLight == type)
+        inspector_tree_list_draw(helper, &transform_attributes, gui);
 
-      else if (RegEntryType_SceneEditorMeshList_SpotLightShadow == type)
-        inspector_tree_list_draw(sem, &transform_shadow_attributes, gui);
+      else if (RegEntryType_Helper_SpotLightShadow == type)
+        inspector_tree_list_draw(helper, &transform_shadow_attributes, gui);
     }
 
     ImGui::Spacing();

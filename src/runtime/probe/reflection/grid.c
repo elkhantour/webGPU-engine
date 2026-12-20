@@ -7,11 +7,11 @@
 
 #include "backend/logger.h"
 #include "backend/registry.h"
-#include "backend/render_pass/core.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/render_pass/draw.h"
 #include "backend/resource_manager.h"
 #include "backend/std_resources/textures.h"
-#include "core.h"
+#include "reflection.h"
 #include "probe.h"
 #include "runtime/scene/debug/view.h"
 #include "utils/dyli.h"

@@ -3,9 +3,9 @@
 
 #include "backend/ubo.h"
 #include "imgui/imgui.h"
-#include "runtime/gui/components/core.hpp"
-#include "runtime/gui/core.h"
-#include "runtime/input/core.h"
+#include "runtime/gui/components/types.hpp"
+#include "runtime/gui/gui.h"
+#include "runtime/input/input.h"
 #include "utils/color.h"
 #include "utils/name.h"
 

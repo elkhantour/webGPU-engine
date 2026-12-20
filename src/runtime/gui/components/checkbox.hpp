@@ -1,8 +1,8 @@
 #ifndef _GUI_CHECKBOX_H_
 #define _GUI_CHECKBOX_H_
 
-#include "runtime/gui/components/core.hpp"
-#include "runtime/gui/core.h"
+#include "runtime/gui/components/types.hpp"
+#include "runtime/gui/gui.h"
 
 namespace UI {
 

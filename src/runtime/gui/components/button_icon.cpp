@@ -1,5 +1,5 @@
 #include "button_icon.hpp"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 
 bool UI::ButtonIcon::draw() {
 

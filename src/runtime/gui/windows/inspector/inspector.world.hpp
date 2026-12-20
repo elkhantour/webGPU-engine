@@ -3,7 +3,7 @@
 
 #include "runtime/gui/components/combobox_resolution.hpp"
 #include "runtime/gui/windows/inspector/tab.hpp"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 
 namespace UI {
 

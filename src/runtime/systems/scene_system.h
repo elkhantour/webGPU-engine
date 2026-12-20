@@ -1,12 +1,15 @@
 #ifndef _SCENE_SYSTEM_H_
 #define _SCENE_SYSTEM_H_
 
-#include "backend/renderer/core.h"
-#include "runtime/gui/core.h"
-#include "runtime/mesh/core.h"
-#include "runtime/pipeline/render.h"
+#include "backend/mesh_config.h"
+#include "backend/renderer/renderer.h"
+#include "runtime/geometry/vertex/vertex.h"
+#include "runtime/gui/gui.h"
+#include "runtime/mesh/mesh.h"
+#include "backend/pipeline/render.h"
 #include "runtime/scene/add.h"
-#include "runtime/scene/core.h"
+#include "runtime/scene/scene.h"
+#include "runtime/scene/mesh_query.h"
 #include "runtime/scene/stat.h"
 
 EXTERN_C_BEGIN
@@ -42,6 +45,7 @@ scene_system_set_post_fx_composite(Scene *scene, Renderer *rd,
 
 /**
    Get the number of drawn vertex in the current active scene render pass list.
+   Note: right now the count is based on visibility flag pre frustum culling
  */
 static inline void scene_system_update_vertex_count(Scene *scene,
                                                     Renderer *rd) {
@@ -50,19 +54,11 @@ static inline void scene_system_update_vertex_count(Scene *scene,
 
   RenderPassList *active_list = renderer_mesh_pass_list(rd, rd->draw_mode);
 
-  float denom = 1.0f / 3;
+  const MeshRefList *list;
+  scene_mesh_query_without_flags(scene, RendererMeshFlag_Hidden, &list);
 
-  // FIXME
-  // for (size_t i = 0; i < active_list->count; i++)
-  //   for (size_t j = 0; j < active_list->layers[i].buckets.count; j++)
-  //     for (size_t k = 0;
-  //          k < active_list->layers[i].buckets.entries[j].drawn_meshes.count;
-  //          k++)
-  //       count += active_list->layers[i]
-  //                    .buckets.entries[j]
-  //                    .drawn_meshes.entries[k]
-  //                   .count *
-  //               denom;
+  for (size_t i = 0; i < list->count; i++)
+    count += list->entries[i]->topology.base.attribute.count / VERTEX_STRIDE;
 
   scene_stat_update_vertex_count(scene, count);
 }
@@ -106,16 +102,7 @@ static inline void scene_system_update_scene_texture_count(Scene *scene,
  */
 static inline void scene_system_update_draw_call_count(Scene *scene,
                                                        Renderer *rd) {
-
-  int count = 0;
-  RenderPassList *active_list = renderer_mesh_pass_list(rd, rd->draw_mode);
-
-  // FIXME
-  // for (size_t i = 0; i < active_list->count; i++)
-  //   for (size_t j = 0; j < active_list->layers[i].buckets.count; j++)
-  //     count += active_list->layers[i].buckets.entries[j].drawn_meshes.count;
-
-  scene_stat_update_draw_call_count(scene, count);
+  scene_stat_update_draw_call_count(scene, renderer_draw_count(rd));
 }
 
 EXTERN_C_END

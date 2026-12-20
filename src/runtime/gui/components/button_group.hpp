@@ -2,9 +2,9 @@
 #define _GUI_COMPONENTS_BUTTON_GROUP_H_
 
 #include "imgui/imgui.h"
-#include "runtime/gui/components/core.hpp"
-#include "runtime/gui/core.h"
-#include "runtime/scene/core.h"
+#include "runtime/gui/components/types.hpp"
+#include "runtime/gui/gui.h"
+#include "runtime/scene/scene.h"
 
 namespace UI {
 

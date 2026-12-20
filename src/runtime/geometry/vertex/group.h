@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "core.h"
+#include "vertex.h"
 #include "index.h"
 #include "utils/dyli.h"
 

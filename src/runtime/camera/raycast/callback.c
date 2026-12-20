@@ -5,11 +5,11 @@
 
 #include "./method.h"
 #include "./utils.h"
-#include "core.h"
+#include "raycast.h"
 #include "hit_list.h"
 #include "runtime/geometry/aabb/aabb.h"
-#include "runtime/mesh/core.h"
-#include "runtime/raycast/core.h"
+#include "runtime/mesh/mesh.h"
+#include "runtime/raycast/raycast.h"
 
 /**
    ▗▄▄▄▖▗▖  ▗▖▗▄▄▄▖▗▖  ▗▖▗▄▄▄▖     ▗▄▄▖ ▗▄▖ ▗▖   ▗▖   ▗▄▄▖  ▗▄▖  ▗▄▄▖▗▖ ▗▖ ▗▄▄▖

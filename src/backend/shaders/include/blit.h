@@ -2,6 +2,7 @@
 #define _PIPELINE_LAYOUT_BLIT_H_
 
 #include "utils/path.h"
+#include "backend/pipeline/set.h"
 #include "commons.h"
 #include <webgpu/webgpu.h>
 

@@ -7,14 +7,14 @@
 #include <cglm/vec3.h>
 #include <stdint.h>
 
-#include "core.h"
-#include "runtime/geometry/triangle/core.h"
+#include "ao_bake.h"
+#include "runtime/geometry/triangle/triangle.h"
 #include "runtime/geometry/vertex/attribute.h"
-#include "runtime/geometry/vertex/core.h"
+#include "runtime/geometry/vertex/vertex.h"
 #include "runtime/geometry/vertex/index.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/scene/debug/ray.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include "runtime/texture/processing.h"
 #include "runtime/texture/write.h"
 #include "utils/point.h"

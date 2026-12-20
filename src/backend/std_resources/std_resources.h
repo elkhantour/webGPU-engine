@@ -1,6 +1,6 @@
 #ifndef _STD_TEXTURE_H_
 #define _STD_TEXTURE_H_
 
-#include "core.h"
+#include "std_resources.h"
 
 #endif

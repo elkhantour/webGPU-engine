@@ -21,6 +21,7 @@ typedef struct {
   float alpha_threshold;
   float _pad[3];
 } PbrMaterialUniform;
+_Static_assert(sizeof(PbrMaterialUniform) == 64, "PbrMaterialUniform");
 
 // render/line.slang: WireframeMaterial
 typedef struct {
@@ -28,6 +29,8 @@ typedef struct {
   float thickness;
   float _pad[3];
 } WireframeMaterialUniform;
+_Static_assert(sizeof(WireframeMaterialUniform) == 32,
+               "WireframeMaterialUniform");
 
 // materials/glass.slang: Glass
 typedef struct {
@@ -37,6 +40,7 @@ typedef struct {
   float _pad;
   vec4 color;
 } GlassMaterialUniform;
+_Static_assert(sizeof(GlassMaterialUniform) == 32, "GlassMaterialUniform");
 
 // render/grid.slang: GridData (same layout as the editor GridUniform + pad)
 typedef struct {
@@ -46,6 +50,7 @@ typedef struct {
   float thickness;
   float _pad;
 } GridMaterialUniform;
+_Static_assert(sizeof(GridMaterialUniform) == 32, "GridMaterialUniform");
 
 // render/billboard.slang: BillboardMaterial
 typedef enum {
@@ -58,14 +63,22 @@ typedef struct {
   float pixel_size;   // BillboardSizeMode_Screen only
   float _pad[2];
 } BillboardMaterialUniform;
+_Static_assert(sizeof(BillboardMaterialUniform) == 16,
+               "BillboardMaterialUniform");
 
-_Static_assert(sizeof(PbrMaterialUniform) == 64, "PbrMaterialUniform");
-_Static_assert(sizeof(WireframeMaterialUniform) == 32, "WireframeMaterialUniform");
-_Static_assert(sizeof(GlassMaterialUniform) == 32, "GlassMaterialUniform");
-_Static_assert(sizeof(GridMaterialUniform) == 32, "GridMaterialUniform");
-_Static_assert(sizeof(BillboardMaterialUniform) == 16, "BillboardMaterialUniform");
 
-/* The pool pads each slot to 256 bytes (uniform offset alignment): each
-   material binds its own slot at ubo_offset(). */
+// <shader>.slang: FixedScaleMaterial (uColor + uFixedScale grouped)
+typedef struct {
+  vec4 color;
+  float fixed_scale;
+  float _pad[3];
+} UnlitMaterialUniform;
+_Static_assert(sizeof(UnlitMaterialUniform) == 32, "UnlitMaterialUniform");
+
+typedef struct {
+  float blur;
+  float _pad[3];
+} SkyboxMaterialUniform;
+_Static_assert(sizeof(SkyboxMaterialUniform) == 16, "SkyboxMaterialUniform");
 
 #endif

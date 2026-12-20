@@ -1,9 +1,9 @@
 #include "render_mode.hpp"
-#include "backend/renderer/core.h"
+#include "backend/renderer/renderer.h"
 #include "imgui/imgui.h"
 #include "runtime/gui/components/button_group.hpp"
 #include "runtime/gui/components/button_icon.hpp"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 
 void UI::RenderMode::draw() {
 

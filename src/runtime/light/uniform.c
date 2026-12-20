@@ -3,7 +3,7 @@
 #include <cglm/mat4.h>
 #include <cglm/vec3.h>
 
-#include "core.h"
+#include "light.h"
 #include "runtime/light/list.h"
 #include "utils/projection.h"
 

@@ -1,10 +1,10 @@
 #ifndef _GUI_DRAW_HPP_
 #define _GUI_DRAW_HPP_
 
-#include "./core.h"
+#include "./gui.h"
 #include "backend/context.h"
 #include "imgui/imgui.h"
-#include "runtime/input/core.h"
+#include "runtime/input/input.h"
 
 // Use a different hpp file to well segment the C from C++, prenventing
 // polluting

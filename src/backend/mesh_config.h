@@ -1,8 +1,8 @@
 #ifndef _RENDERER_MESH_CONFIG_H_
 #define _RENDERER_MESH_CONFIG_H_
 
-#include "backend/shaders/core.h"
-#include "runtime/pipeline/render.h"
+#include "backend/shaders/shaders.h"
+#include "backend/pipeline/render.h"
 #include "utils/defines.h"
 #include "utils/hsht.h"
 
@@ -209,8 +209,8 @@ static const RendererMeshConfig RENDERER_MESH_CONFIG_PRESET[] = {
         },
     [RendererMeshPreset_Line] =
         {
-            "Line", // For SEM that use lines, use another config with a fixed
-                    // flag. For line-based SEMs, the texture shader is set to
+            "Line", // For HelperItem that use lines, use another config with a fixed
+                    // flag. For line-based Helpers, the texture shader is set to
                     // Line and wireframe topology is used as the base.
             RenderPipelineType_Line,
             RendererMeshFlag_None,

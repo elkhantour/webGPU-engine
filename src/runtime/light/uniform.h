@@ -1,7 +1,7 @@
 #ifndef _LIGHT_LIST_UNIFORM_H_
 #define _LIGHT_LIST_UNIFORM_H_
 
-#include "core.h"
+#include "light.h"
 #include "runtime/light/list.h"
 #include <cglm/types.h>
 #include <stdint.h>

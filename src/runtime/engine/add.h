@@ -2,7 +2,8 @@
 #define _ENGINE_ADD_H_
 
 #include "backend/mesh_config.h"
-#include "core.h"
+#include "engine.h"
+#include "runtime/helper/helper.h"
 #include "runtime/light/list.h"
 
 typedef enum {
@@ -18,35 +19,41 @@ enum {
 
 Scene *engine_add_scene(Engine *, const SceneCreateDescriptor *);
 
+/*
+  The engine_scene_add_* functions add the object to the active scene, then
+  create its helper (HelperManager) and route the helper meshes. They return
+  the Helper; the object goes to the last argument (optional). NULL if the
+  object couldn't be created.
+*/
+
 // === Add Light ===
-SceneEditorMeshList *engine_scene_add_point_light(Engine *,
-                                                  PointLightDescriptor *,
-                                                  const LightCreateFlag,
-                                                  PointLight **);
+Helper *engine_scene_add_point_light(Engine *, PointLightDescriptor *,
+                                     const LightCreateFlag, PointLight **);
 
-SceneEditorMeshList *engine_scene_add_spot_light(Engine *,
-                                                 SpotLightDescriptor *,
-                                                 const LightCreateFlag,
-                                                 SpotLight **);
+Helper *engine_scene_add_spot_light(Engine *, SpotLightDescriptor *,
+                                    const LightCreateFlag, SpotLight **);
 
-SceneEditorMeshList *engine_scene_add_sun_light(Engine *, SunLightDescriptor *,
-                                                const LightCreateFlag,
-                                                SunLight **);
+Helper *engine_scene_add_sun_light(Engine *, SunLightDescriptor *,
+                                   const LightCreateFlag, SunLight **);
 
-SceneEditorMeshList *engine_scene_add_ambient_light(Engine *,
-                                                    AmbientLightDescriptor *,
-                                                    AmbientLight **);
+Helper *engine_scene_add_ambient_light(Engine *, AmbientLightDescriptor *,
+                                       AmbientLight **);
 
 // === Add Probe ===
-SceneEditorMeshList *engine_scene_add_probe_reflection_grid(
-    Engine *, ProbeReflectionGridDescriptor *, ProbeReflectionGrid **);
+Helper *engine_scene_add_probe_reflection_grid(Engine *,
+                                               ProbeReflectionGridDescriptor *,
+                                               ProbeReflectionGrid **);
 
-SceneEditorMeshList *engine_scene_add_probe_reflection_plane(
+Helper *engine_scene_add_probe_reflection_plane(
     Engine *, ProbeReflectionPlaneDescriptor *, ProbeReflectionPlane **);
 
 // === Add Camera ===
-SceneEditorMeshList *
-engine_scene_add_camera(Engine *, const CameraCreateDescriptor *, Camera **);
+Helper *engine_scene_add_camera(Engine *, const CameraCreateDescriptor *,
+                                Camera **);
+
+// === Add Grid ===
+// editor floor grid, owned by the engine's HelperManager
+Mesh *engine_add_grid(Engine *);
 
 // === Add Mesh ===
 

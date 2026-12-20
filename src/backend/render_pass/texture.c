@@ -5,10 +5,10 @@
 
 #include "backend/context.h"
 #include "backend/logger.h"
-#include "backend/render_pass/core.h"
+#include "backend/render_pass/render_pass.h"
 #include "backend/resource_manager.h"
-#include "runtime/pipeline/render.h"
-#include "runtime/texture/core.h"
+#include "backend/pipeline/render.h"
+#include "runtime/texture/texture.h"
 #include "webgpu/webgpu.h"
 
 static inline void render_pass_texture_view_destroy(WGPUTexture *,

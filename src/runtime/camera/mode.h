@@ -1,7 +1,7 @@
 #ifndef _CAMERA_MODE_H_
 #define _CAMERA_MODE_H_
 
-#include "core.h"
+#include "camera.h"
 
 typedef void (*camera_mode_controller_callback)(Camera *);
 

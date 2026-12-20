@@ -5,7 +5,7 @@
 #include <cglm/vec4.h>
 #include <string.h>
 
-#include "core.h"
+#include "camera.h"
 
 ViewUniform *camera_uniform(Camera *camera) { return camera->uniform; }
 

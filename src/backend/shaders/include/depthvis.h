@@ -2,7 +2,7 @@
 #define _PIPELINE_LAYOUT_DEPTH_VIS_H_
 
 #include "commons.h"
-#include "runtime/pipeline/render.h"
+#include "backend/pipeline/render.h"
 #include "utils/path.h"
 
 #include <stdint.h>

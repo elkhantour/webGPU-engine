@@ -4,7 +4,7 @@
 #include <math.h>
 
 #include "backend/logger.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include "utils/math.h"
 #include <stb/stb_image.h>
 #include <stb/stb_image_resize2.h>

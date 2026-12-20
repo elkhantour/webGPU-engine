@@ -3,7 +3,7 @@
 
 #include "utils/path.h"
 #include "backend/compute/kawase.h"
-#include "runtime/pipeline/compute.h"
+#include "backend/pipeline/compute.h"
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor kawase_bind_group = {

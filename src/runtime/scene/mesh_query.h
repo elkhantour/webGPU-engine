@@ -2,10 +2,10 @@
 #define _SCENE_MESH_QUERY_H_
 
 #include "backend/mesh_config.h"
-#include "runtime/scene/core.h"
+#include "runtime/scene/scene.h"
 #include "utils/defines.h"
 
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/scene/mesh_cache.h"
 
 // The query layer has no state: it translates "what the renderer wants"

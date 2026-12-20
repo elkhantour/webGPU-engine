@@ -8,7 +8,7 @@
 #include "backend/registry.h"
 #include "emscripten/em_types.h"
 #include "runtime/html_event/add.h"
-#include "runtime/html_event/core.h"
+#include "runtime/html_event/html_event.h"
 #include "string.h"
 #include "utils/dyli.h"
 

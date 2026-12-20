@@ -7,8 +7,8 @@
 
 #include "backend/registry.h"
 #include "backend/ubo.h"
-#include "core.h"
-#include "runtime/camera/core.h"
+#include "reflection.h"
+#include "runtime/camera/camera.h"
 #include "runtime/probe/uniform.h"
 #include "utils/dyli.h"
 #include "utils/projection.h"

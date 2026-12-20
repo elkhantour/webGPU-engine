@@ -2,7 +2,7 @@
 
 #include <stdlib.h>
 
-#include "core.h"
+#include "vertex.h"
 
 void vertex_list_create(VertexList *list, size_t capacity) {
 

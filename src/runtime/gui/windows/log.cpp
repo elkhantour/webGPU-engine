@@ -1,7 +1,7 @@
 #include "log.hpp"
 
 #include "../imgui_style/style.carbon.hpp"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
 
 typedef struct {

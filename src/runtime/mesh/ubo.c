@@ -5,7 +5,7 @@
 
 #include "backend/logger.h"
 #include "backend/ubo.h"
-#include "core.h"
+#include "mesh.h"
 #include "runtime/engine/ubo.h"
 #include "utils/system.h"
 

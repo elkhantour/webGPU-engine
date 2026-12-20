@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 #include "backend/job_system.h"
-#include "core.h"
+#include "texture.h"
 #include "utils/defines.h"
 #include "webgpu/webgpu.h"
 

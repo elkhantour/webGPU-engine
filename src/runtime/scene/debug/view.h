@@ -3,7 +3,7 @@
 
 #include <webgpu/webgpu.h>
 
-#include "core.h"
+#include "debug.h"
 
 EXTERN_C_BEGIN
 

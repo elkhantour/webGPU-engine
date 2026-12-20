@@ -1,10 +1,10 @@
 #include "bgra2rgba.h"
-#include "backend/compute/core.h"
+#include "backend/compute/compute.h"
 #include "backend/context.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
-#include "runtime/texture/core.h"
+#include "backend/shaders/shaders.h"
+#include "runtime/texture/texture.h"
 #include "webgpu/webgpu.h"
 #include <cglm/cglm.h>
 #include <math.h>

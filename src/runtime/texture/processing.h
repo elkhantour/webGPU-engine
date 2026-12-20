@@ -1,7 +1,7 @@
 #ifndef _TEXTURE_PROCESSING_H_
 #define _TEXTURE_PROCESSING_H_
 
-#include "core.h"
+#include "texture.h"
 
 EXTERN_C_BEGIN
 

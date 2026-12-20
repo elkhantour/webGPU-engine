@@ -5,8 +5,8 @@
 
 #include "backend/render_pass/render_pass.h"
 #include "backend/ubo.h"
-#include "core.h"
-#include "runtime/pipeline/render.h"
+#include "light.h"
+#include "backend/pipeline/render.h"
 #include "utils/defines.h"
 #include "utils/mem.h"
 #include "utils/stli.h"

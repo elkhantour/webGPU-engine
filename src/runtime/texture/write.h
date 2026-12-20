@@ -5,7 +5,8 @@
 #include <cglm/types.h>
 #include <stddef.h>
 
-#include "core.h"
+#include "texture.h"
+#include "utils/dyli.h"
 
 typedef enum {
   TextureWriteMethod_Replace,

@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 #include "backend/registry.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 
 #define INSTANCES_INDIRECT_ARGS_SIZE (5u * sizeof(uint32_t))
 #define INSTANCE_INDEX_NONE UINT32_MAX

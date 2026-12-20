@@ -1,8 +1,8 @@
 #ifndef _COMPUTE_MIPMAP_H_
 #define _COMPUTE_MIPMAP_H_
 
-#include "core.h"
-#include "runtime/texture/core.h"
+#include "compute.h"
+#include "runtime/texture/texture.h"
 #include "utils/defines.h"
 #include "webgpu/webgpu.h"
 #include <stdint.h>

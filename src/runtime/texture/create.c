@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "backend/compute/core.h"
+#include "backend/compute/compute.h"
 #include "backend/compute/mipmap.h"
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "core.h"
+#include "texture.h"
 #include "ktx.h"
 #include "resources/loader/ktx_loader.h"
 #include "runtime/texture/processing.h"

@@ -3,9 +3,9 @@
 
 #include <cglm/types.h>
 
-#include "core.h"
-#include "runtime/camera/core.h"
-#include "runtime/viewport/core.h"
+#include "gizmo.h"
+#include "runtime/camera/camera.h"
+#include "runtime/viewport/viewport.h"
 
 void gizmo_callback_position(Gizmo *, Camera *, Viewport *, vec3 *);
 

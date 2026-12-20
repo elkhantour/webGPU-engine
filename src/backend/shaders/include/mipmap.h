@@ -2,7 +2,7 @@
 #define _COMPUTE_PIPELINE_LAYOUT_MIPMAP_H_
 
 #include "utils/path.h"
-#include "runtime/pipeline/compute.h"
+#include "backend/pipeline/compute.h"
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor mipmap_bind_group = {

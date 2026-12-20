@@ -9,8 +9,8 @@
 
 #include "backend/ubo.h"
 #include "runtime/camera/camera.h"
-#include "runtime/camera/core.h"
-#include "runtime/viewport/core.h"
+#include "runtime/camera/camera.h"
+#include "runtime/viewport/viewport.h"
 
 #define PROJECTION_VIEW_COUNT 6
 #define PROJECTION_SUN_DISTANCE 10

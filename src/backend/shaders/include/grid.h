@@ -2,10 +2,11 @@
 #define _PIPELINE_LAYOUT_GRID_H_
 
 #include "runtime/camera/camera.h"
+#include "runtime/material/uniform.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/pipeline/pipeline.h"
-#include "runtime/scene/editor_mesh/grid/grid.h"
+#include "runtime/helper/grid/grid.h"
 #include "runtime/viewport/viewport.h"
+#include "runtime/texture/texture.h"
 #include "utils/path.h"
 
 #include "commons.h"
@@ -25,7 +26,7 @@ static const WGPUBindGroupLayoutDescriptor grid_bind_group = {
                     (WGPUBufferBindingLayout){
                         .type = WGPUBufferBindingType_Uniform,
                         .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(GridUniform),
+                        .minBindingSize = sizeof(GridMaterialUniform),
                     },
             },
         },

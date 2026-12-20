@@ -8,8 +8,8 @@
 #include <stdint.h>
 
 #include "backend/clock.h"
-#include "core.h"
-#include "runtime/input/core.h"
+#include "camera.h"
+#include "runtime/input/input.h"
 #include "uniform.h"
 
 static void camera_target_from_yaw_pitch(Camera *, float, float);

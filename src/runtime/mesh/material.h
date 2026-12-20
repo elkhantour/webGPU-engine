@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-#include "core.h"
+#include "mesh.h"
 
 EXTERN_C_BEGIN
 

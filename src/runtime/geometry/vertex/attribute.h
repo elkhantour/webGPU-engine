@@ -5,7 +5,7 @@
 
 #include "utils/defines.h"
 
-#include "core.h"
+#include "vertex.h"
 
 typedef float vattr_t;
 

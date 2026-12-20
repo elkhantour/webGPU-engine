@@ -3,13 +3,13 @@
 
 #include "runtime/raycast/raycast.h"
 #include "runtime/viewport/viewport.h"
-#include "core.h"
+#include "raycast.h"
 #include "./callback.h"
 #include "./hit_list.h"
-#include "runtime/raycast/core.h"
-#include "runtime/viewport/core.h"
-#include "runtime/raycast/core.h"
-#include "runtime/viewport/core.h"
+#include "runtime/raycast/raycast.h"
+#include "runtime/viewport/viewport.h"
+#include "runtime/raycast/raycast.h"
+#include "runtime/viewport/viewport.h"
 
 typedef void (*camera_raycast_cast_method)(Raycast *, Camera *, Viewport *);
 

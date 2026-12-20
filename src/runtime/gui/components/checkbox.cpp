@@ -1,7 +1,7 @@
 #include "checkbox.hpp"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 
 bool UI::Checkbox::draw() {
 

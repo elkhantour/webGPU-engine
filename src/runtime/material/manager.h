@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-#include "backend/shaders/core.h"
+#include "backend/shaders/shaders.h"
 #include "backend/ubo.h"
 #include "material.h"
 #include "utils/defines.h"

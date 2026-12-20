@@ -5,7 +5,7 @@
 #include "backend/compute/frustum.h"
 #include "backend/instances.h"
 #include "runtime/mesh/ubo.h"
-#include "runtime/pipeline/compute.h"
+#include "backend/pipeline/compute.h"
 #include <webgpu/webgpu.h>
 
 static const WGPUBindGroupLayoutDescriptor frustum_bind_group = {

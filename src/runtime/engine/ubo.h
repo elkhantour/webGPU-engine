@@ -5,8 +5,8 @@
 #include "runtime/light/list.h"
 #include "runtime/light/uniform.h"
 #include "runtime/mesh/ubo.h"
-#include "runtime/probe/core.h"
-#include "runtime/scene/environment/core.h"
+#include "runtime/probe/probe.h"
+#include "runtime/scene/environment/environment.h"
 #include "runtime/view/uniform.h"
 
 // clang-format off

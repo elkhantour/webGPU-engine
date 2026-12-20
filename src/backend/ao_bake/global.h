@@ -1,7 +1,7 @@
 #ifndef _AO_BAKE_GLOBAL_H_
 #define _AO_BAKE_GLOBAL_H_
 
-#include "./core.h"
+#include "./ao_bake.h"
 
 /**
  * @brief      Bake global ambient occlusion to texture

@@ -94,7 +94,7 @@ typedef struct {
   size_t count;
 } UBODescriptor;
 
-/* ==== LIST HELPERS ==== */
+/* ==== LIST HelperS ==== */
 
 #define UBO_ENUM_ENTRY(P, Name, Uniform, Capacity, Usage) P##_##Name,
 

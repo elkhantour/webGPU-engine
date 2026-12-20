@@ -1,8 +1,8 @@
 #include "depth_preview.h"
 #include "backend/context.h"
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
-#include "runtime/pipeline/render.h"
+#include "backend/shaders/shaders.h"
+#include "backend/pipeline/render.h"
 #include "utils/path.h"
 #include <string.h>
 

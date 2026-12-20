@@ -2,9 +2,9 @@
 #define _GUI_STYLE_CARBON_H_
 // ht2ps://github.com/GraphicsProgramming/dear-imgui-styles?tab=readme-ov-file
 
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "imgui/imgui.h"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 
 inline void gui_style_carbon(Gui *gui) {
   ImGuiStyle &style = ImGui::GetStyle();

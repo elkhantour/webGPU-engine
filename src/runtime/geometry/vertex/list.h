@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 #include "attribute.h"
-#include "core.h"
+#include "vertex.h"
 #include "index.h"
 
 /*

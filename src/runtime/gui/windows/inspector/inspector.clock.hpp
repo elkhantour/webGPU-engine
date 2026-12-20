@@ -2,7 +2,7 @@
 #define _GUI_WINDOW_INSPECTOR_CLOCK_H_
 
 #include "backend/profiler.h"
-#include "backend/theme/core.h"
+#include "backend/theme/theme.h"
 #include "runtime/gui/windows/inspector/tab.hpp"
 
 namespace UI {

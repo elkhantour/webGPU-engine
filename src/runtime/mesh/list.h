@@ -3,7 +3,7 @@
 #include <cglm/types.h>
 #include <stddef.h>
 
-#include "./core.h"
+#include "./mesh.h"
 #include "transform.h"
 
 typedef DYNAMIC_LIST(struct Mesh) MeshList;

@@ -3,8 +3,8 @@
 
 #include "runtime/camera/camera.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/pipeline/pipeline.h"
-#include "runtime/texture/core.h"
+#include "backend/pipeline/compute.h"
+#include "runtime/texture/texture.h"
 #include "runtime/viewport/viewport.h"
 #include "utils/path.h"
 #include "commons.h"

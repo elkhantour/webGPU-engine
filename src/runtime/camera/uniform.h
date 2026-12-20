@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-#include "core.h"
+#include "camera.h"
 
 ViewUniform *camera_uniform(Camera *);
 void camera_uniform_update(Camera *);

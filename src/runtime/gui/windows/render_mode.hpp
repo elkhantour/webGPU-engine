@@ -1,10 +1,10 @@
 #ifndef _GUI_WINDOW_RENDER_MODE_H_
 #define _GUI_WINDOW_RENDER_MODE_H_
 
-#include "backend/renderer/core.h"
+#include "backend/renderer/renderer.h"
 #include "backend/mesh_config.h"
-#include "backend/theme/core.h"
-#include "core.hpp"
+#include "backend/theme/theme.h"
+#include "runtime/gui/windows/types.hpp"
 #include "runtime/gui/components/button_group.hpp"
 #include "runtime/systems/scene_system.h"
 #include <stdint.h>

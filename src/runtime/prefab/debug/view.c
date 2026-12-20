@@ -5,17 +5,17 @@
 #include <stddef.h>
 
 #include "backend/logger.h"
-#include "backend/shaders/core.h"
-#include "runtime/camera/core.h"
-#include "runtime/mesh/core.h"
+#include "backend/shaders/shaders.h"
+#include "runtime/camera/camera.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/mesh/uniform.h"
-#include "runtime/pipeline/render.h"
-#include "runtime/primitive/core.h"
+#include "backend/pipeline/render.h"
+#include "runtime/primitive/primitive.h"
 #include "runtime/primitive/plane.h"
 #include "runtime/scene/debug/view.h"
-#include "runtime/texture/core.h"
-#include "runtime/viewport/core.h"
+#include "runtime/texture/texture.h"
+#include "runtime/viewport/viewport.h"
 
 static void debug_view_compute_position(DebugView *, vec3);
 

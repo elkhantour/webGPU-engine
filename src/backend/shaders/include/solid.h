@@ -3,10 +3,10 @@
 
 #include "runtime/camera/camera.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/pipeline/pipeline.h"
 #include "runtime/viewport/viewport.h"
 
 #include "commons.h"
+#include "utils/path.h"
 #include <webgpu/webgpu.h>
 
 static const RenderPipelineStateObject layout_solid = {

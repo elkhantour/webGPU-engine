@@ -1,22 +1,22 @@
 #ifndef _GUI_WINDOW_INSPECTOR_H_
 #define _GUI_WINDOW_INSPECTOR_H_
 
-#include "../core.hpp"
+#include "runtime/gui/windows/types.hpp"
 #include "backend/context.h"
 #include "backend/registry.h"
-#include "backend/renderer/core.h"
+#include "backend/renderer/renderer.h"
 #include "backend/ubo.h"
 #include "imgui/imgui_impl_wgpu.h"
 #include "runtime/gui/components/input.hpp"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 #include "runtime/gui/windows/inspector/inspector.clock.hpp"
 #include "runtime/gui/windows/inspector/inspector.information.hpp"
 #include "runtime/gui/windows/inspector/inspector.object.hpp"
 #include "runtime/gui/windows/inspector/inspector.render.hpp"
 #include "runtime/gui/windows/inspector/inspector.world.hpp"
 #include "runtime/gui/windows/inspector/tab.hpp"
-#include "runtime/scene/editor_mesh/core.h"
-#include "runtime/viewport/core.h"
+#include "runtime/helper/helper.h"
+#include "runtime/viewport/viewport.h"
 
 namespace UI {
 

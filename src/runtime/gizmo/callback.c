@@ -4,13 +4,13 @@
 #include <cglm/vec3.h>
 #include <math.h>
 
-#include "core.h"
-#include "runtime/camera/core.h"
-#include "runtime/input/core.h"
+#include "gizmo.h"
+#include "runtime/camera/camera.h"
+#include "runtime/input/input.h"
 #include "runtime/mesh/transform.h"
-#include "runtime/raycast/core.h"
-#include "runtime/viewport/core.h"
-#include "utils/vector/core.h"
+#include "runtime/raycast/raycast.h"
+#include "runtime/viewport/viewport.h"
+#include "utils/vector/vector.h"
 
 /**
    ▗▖  ▗▖▗▄▄▄▖▗▄▄▄▖▗▖ ▗▖ ▗▄▖ ▗▄▄▄  ▗▄▄▖

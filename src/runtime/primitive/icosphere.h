@@ -1,7 +1,7 @@
 #ifndef _ICOSPHERE_PRIMITIVE_H_
 #define _ICOSPHERE_PRIMITIVE_H_
 
-#include "core.h"
+#include "primitive.h"
 
 EXTERN_C_BEGIN
 

@@ -6,9 +6,9 @@
 #include <stdint.h>
 #include <webgpu/webgpu.h>
 
-#include "./core.h"
+#include "./reflection.h"
 #include "backend/registry.h"
-#include "backend/render_pass/core.h"
+#include "backend/render_pass/render_pass.h"
 #include "runtime/geometry/aabb/aabb.h"
 #include "runtime/probe/reflection/probe.h"
 #include "utils/dyli.h"

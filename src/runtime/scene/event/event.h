@@ -1,6 +1,51 @@
 #ifndef _SCENE_EVENT_H_
 #define _SCENE_EVENT_H_
 
+/*DELETEME UNUSED*/
+typedef enum {
+
+  // scene events
+  SceneEventType_None,
+
+  // mesh events
+  SceneEventType_MeshShown,
+  SceneEventType_MeshHidden,
+  SceneEventType_MeshBuilt,
+
+  SceneEventType_MeshTransformStart,
+  SceneEventType_MeshTransformUpdated,
+  SceneEventType_MeshTransformCommited,
+  SceneEventType_MeshTransformCanceled,
+
+  SceneEventType_MeshAdded,
+  SceneEventType_MeshRemoved,
+
+  // camera
+  SceneEventType_CameraTransformStart,
+  SceneEventType_CameraTransformUpdated,
+  SceneEventType_CameraTransformCommited,
+  SceneEventType_CameraTransformCanceled,
+
+  SceneEventType_CameraAdded,
+  SceneEventType_CameraRemoved,
+
+  // light
+  SceneEventType_LightTransformStart,
+  SceneEventType_LightTransformUpdated,
+  SceneEventType_LightTransformCommited,
+  SceneEventType_LightTransformCanceled,
+
+  SceneEventType_LightAdded,
+  SceneEventType_LightRemoved,
+
+  // selection events
+  SceneEventType_SelectionUpdated,
+  SceneEventType_SelectionCleared,
+
+} SceneEventType;
+
+
+
 /**
    Scene Events are used to orchestrate the scene's main actors (camera, light,
    mesh) updates based on "triggers" (html inputs, gizmo transformation,
@@ -97,7 +142,5 @@
 
  */
 
-#include "core.h"
-#include "event.html.h"
 
 #endif

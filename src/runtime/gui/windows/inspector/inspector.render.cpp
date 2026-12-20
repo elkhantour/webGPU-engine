@@ -1,13 +1,13 @@
 #include "inspector.render.hpp"
-#include "backend/postfx/core.h"
-#include "backend/render_pass/core.h"
-#include "backend/renderer/core.h"
-#include "backend/shaders/core.h"
+#include "backend/postfx/postfx.h"
+#include "backend/render_pass/render_pass.h"
+#include "backend/renderer/renderer.h"
+#include "backend/shaders/shaders.h"
 #include "imgui/imgui.h"
 #include "runtime/engine/ubo.h"
 #include "runtime/gui/components/input.hpp"
 #include "runtime/gui/components/tree_item.hpp"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 #include "runtime/systems/scene_system.h"
 #include <stdint.h>
 

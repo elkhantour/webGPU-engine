@@ -4,10 +4,9 @@
 #include <stddef.h>
 
 #include "backend/compute/mipmap.h"
-#include "runtime/engine/core.h"
-#include "runtime/prefab/prefab.h"
-#include "runtime/scene/core.h"
-#include "runtime/texture/core.h"
+#include "runtime/engine/engine.h"
+#include "runtime/scene/scene.h"
+#include "runtime/texture/texture.h"
 #include "runtime/texture/create.h"
 #include "runtime/texture/texture.h"
 #include "runtime/texture/write.h"

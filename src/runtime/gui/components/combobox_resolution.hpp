@@ -1,9 +1,9 @@
 #ifndef _GUI_COMPONENT_COMBOBOX_RESOLUTION_H_
 #define _GUI_COMPONENT_COMBOBOX_RESOLUTION_H_
 
-#include "runtime/gui/components/core.hpp"
+#include "runtime/gui/components/types.hpp"
 #include "runtime/gui/components/input.hpp"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 namespace UI {
 
 typedef void (*combobox_resolution_on_select)(

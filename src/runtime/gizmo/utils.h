@@ -4,22 +4,18 @@
 #include <cglm/types.h>
 #include <webgpu/webgpu.h>
 
-#include "core.h"
-#include "runtime/mesh/core.h"
+#include "gizmo.h"
+#include "runtime/material/manager.h"
+#include "runtime/material/material.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/list.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/primitive/core.h"
 #include "utils/color.h"
 
-typedef struct {
-  const char *mbin_path;
-  vec3 offset;
-} GizmoCreateMeshDescriptor;
+void gizmo_create_mesh(Mesh *, Primitive *, MaterialManager *, const color);
 
-void gizmo_create_mesh(Mesh *, Primitive *, const color *);
-
-void gizmo_create_handles(MeshRefList *, MeshRefList *,
-                          const GizmoCreateMeshDescriptor *);
+void gizmo_create_handles(MeshRefList *, MeshRefList *, MaterialManager *,
+                          const char *, vec3 );
 
 void gizmo_origin(Gizmo *, vec3 *);
 

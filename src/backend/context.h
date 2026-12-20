@@ -2,8 +2,8 @@
 #define _CONTEXT_H_
 
 #include "backend/resource_manager.h"
-#include "runtime/input/core.h"
-#include "runtime/pipeline/render.h"
+#include "runtime/input/input.h"
+#include "backend/pipeline/render.h"
 #include <webgpu/webgpu.h>
 
 typedef enum {

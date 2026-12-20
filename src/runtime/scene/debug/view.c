@@ -5,18 +5,18 @@
 #include <stddef.h>
 
 #include "backend/resource_manager.h"
-#include "backend/shaders/core.h"
-#include "core.h"
-#include "runtime/mesh/core.h"
+#include "backend/shaders/shaders.h"
+#include "debug.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/mesh/list.h"
 #include "runtime/mesh/ref_list.h"
 #include "runtime/mesh/transform.h"
 #include "runtime/mesh/uniform.h"
-#include "runtime/pipeline/render.h"
+#include "backend/pipeline/render.h"
 #include "runtime/prefab/debug/view.h"
-#include "runtime/primitive/core.h"
+#include "runtime/primitive/primitive.h"
 #include "runtime/primitive/plane.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 
 static inline void scene_debug_view_compute_position(MeshRefList *, vec3);
 

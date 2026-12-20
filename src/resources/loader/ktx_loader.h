@@ -1,7 +1,7 @@
 #ifndef _LOADER_KTX_H_
 #define _LOADER_KTX_H_
 
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 #include <ktx.h>
 #include <stdbool.h>
 #include <stddef.h>

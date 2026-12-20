@@ -2,7 +2,7 @@
 #include "backend/registry.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_wgpu.h"
-#include "runtime/gui/core.h"
+#include "runtime/gui/gui.h"
 #include "runtime/gui/windows/inspector/inspector.information.hpp"
 
 bool UI::Registry::open = false;

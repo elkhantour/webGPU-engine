@@ -1,9 +1,9 @@
 #ifndef _ENGINE_MATERIAL_H_
 #define _ENGINE_MATERIAL_H_
 
-#include "core.h"
+#include "engine.h"
 #include "runtime/material/manager.h"
-#include "runtime/mesh/core.h"
+#include "runtime/mesh/mesh.h"
 
 /*
   Flow:

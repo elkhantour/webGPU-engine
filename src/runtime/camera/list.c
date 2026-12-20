@@ -2,7 +2,7 @@
 
 #include "backend/logger.h"
 #include "backend/resource_manager.h"
-#include "core.h"
+#include "camera.h"
 #include "utils/dyli.h"
 
 /**

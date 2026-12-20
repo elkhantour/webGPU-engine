@@ -8,13 +8,13 @@
 
 #include "backend/logger.h"
 #include "./utils.h"
-#include "core.h"
+#include "ao_bake.h"
 #include "texture_list.h"
 #include "runtime/geometry/aabb/aabb.h"
-#include "runtime/geometry/triangle/core.h"
-#include "runtime/mesh/core.h"
+#include "runtime/geometry/triangle/triangle.h"
+#include "runtime/mesh/mesh.h"
 #include "runtime/scene/debug/ray.h"
-#include "runtime/texture/core.h"
+#include "runtime/texture/texture.h"
 
 /**
    Bake global ambient occlusion to texture, meaning occlusion based on
