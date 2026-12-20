@@ -2,13 +2,14 @@
 #include "backend/context.h"
 #include "backend/logger.h"
 #include "backend/mesh_config.h"
+#include "backend/pipeline/render.h"
 #include "backend/reflection/draw.h"
 #include "backend/render_pass/render_pass.h"
 #include "backend/renderer/renderer.h"
 #include "backend/resource_manager.h"
 #include "backend/shaders/shaders.h"
-#include "backend/shadow_map/shadow_map.h"
 #include "backend/shadow_map/draw.h"
+#include "backend/shadow_map/shadow_map.h"
 #include "runtime/engine/engine.h"
 #include "runtime/engine/material.h"
 #include "runtime/engine/ubo.h"
@@ -18,11 +19,10 @@
 #include "runtime/mesh/topology/boundbox.h"
 #include "runtime/mesh/topology/topology.h"
 #include "runtime/mesh/topology/wireframe.h"
-#include "backend/pipeline/render.h"
 #include "runtime/scene/add.h"
-#include "runtime/scene/scene.h"
 #include "runtime/scene/mesh_cache.h"
 #include "runtime/scene/mesh_query.h"
+#include "runtime/scene/scene.h"
 #include "runtime/scene/stat.h"
 #include "runtime/systems/mesh_route_system.h"
 #include <stdint.h>
@@ -35,6 +35,11 @@ static EngineStatus engine_add_mesh_core(Engine *, Mesh *, const char *,
                                          const EngineAddFlag);
 
 static void engine_update_shadow_maps(Engine *);
+
+static void wireframe_create_async(MeshTopology *, Mesh *, Renderer *,
+                                   JobSystem *);
+static void wireframe_worker_start(void *);
+static void wireframe_worker_done(void *);
 
 Scene *engine_add_scene(Engine *engine, const SceneCreateDescriptor *desc) {
 
@@ -130,8 +135,8 @@ Helper *engine_scene_add_point_light(Engine *engine, PointLightDescriptor *desc,
 
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.point.count - 1);
-  Helper *helper = helper_manager_add_point_light(engine_get_helper_manager(engine), light,
-                                                  flag, &helper_desc);
+  Helper *helper = helper_manager_add_point_light(
+      engine_get_helper_manager(engine), light, flag, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -165,8 +170,8 @@ Helper *engine_scene_add_spot_light(Engine *engine, SpotLightDescriptor *desc,
 
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.spot.count - 1);
-  Helper *helper = helper_manager_add_spot_light(engine_get_helper_manager(engine), light,
-                                                 flag, &helper_desc);
+  Helper *helper = helper_manager_add_spot_light(
+      engine_get_helper_manager(engine), light, flag, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -201,8 +206,8 @@ Helper *engine_scene_add_sun_light(Engine *engine, SunLightDescriptor *desc,
 
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.sun.count - 1);
-  Helper *helper = helper_manager_add_sun_light(engine_get_helper_manager(engine), light,
-                                                flag, &helper_desc);
+  Helper *helper = helper_manager_add_sun_light(
+      engine_get_helper_manager(engine), light, flag, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -223,8 +228,8 @@ Helper *engine_scene_add_ambient_light(Engine *engine,
 
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.ambient.count - 1);
-  Helper *helper = helper_manager_add_ambient_light(engine_get_helper_manager(engine),
-                                                    light, &helper_desc);
+  Helper *helper = helper_manager_add_ambient_light(
+      engine_get_helper_manager(engine), light, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -313,8 +318,8 @@ Helper *engine_scene_add_camera(Engine *engine,
 
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->cameras.count - 1);
-  Helper *helper =
-      helper_manager_add_camera(engine_get_helper_manager(engine), camera, &helper_desc);
+  Helper *helper = helper_manager_add_camera(engine_get_helper_manager(engine),
+                                             camera, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -375,6 +380,68 @@ static void engine_add_helper(Engine *engine, Helper *helper) {
 
 // === Add Mesh ===
 
+typedef struct {
+  JobGroup *group;
+  MeshTopology src; // read-only view of base topology
+  Renderer *renderer;
+  Mesh *mesh;
+  uint32_t mesh_generation; // detects mesh destroyed/rebuilt meanwhile
+} WireframeJob;
+
+// ---- worker thread: pure CPU, no GPU, no logger, no shared mutable state
+static void wireframe_worker_start(void *data) {
+  WireframeJob *job = data;
+  mesh_topology_wireframe_create(&job->src, &job->mesh->topology.wireframe);
+}
+
+// ---- main thread: GPU side
+static void wireframe_worker_done(void *data) {
+  WireframeJob *job = data;
+  JobGroup *group = job->group;
+
+  // TODO: mesh was destroyed or rebuilt while we were computing -> discard
+  // if (!mesh_is_alive(mesh) || mesh->generation != job->mesh_generation) {
+  //   mesh_topology_wireframe_destroy(&job->result);
+  //   free(job);
+  //   return;
+  // }
+
+  mesh_topology_wireframe_upload(&job->mesh->topology.wireframe);
+
+  // free the vertex attribute and index cpu data (else memory overflow)
+  vertex_attribute_free_data(&job->mesh->topology.wireframe.attribute);
+  vertex_index_free_data(&job->mesh->topology.wireframe.index);
+
+  mesh_route_system_refresh_mesh(job->renderer, job->mesh);
+
+  if (group->remaining == 0)
+    free(group);
+
+  free(job);
+}
+
+/**
+   Build meshes Wireframe shader in each scene list
+   Establish pipeline from previously set bind groups
+ */
+void wireframe_create_async(MeshTopology *src_topo, Mesh *mesh,
+                            Renderer *renderer, JobSystem *job_system) {
+
+  JobGroup *wireframe_group = calloc(1, sizeof(JobGroup));
+  job_group_init(wireframe_group, 2);
+
+  // Create a worker for the wireframe creation (can be expensive for highpoly)
+  WireframeJob *job = calloc(1, sizeof(*job));
+  job->group = wireframe_group;
+  job->src = *src_topo;
+  job->mesh = mesh;
+  job->renderer = renderer;
+  job->mesh_generation = 0; // TODO: remove it?
+
+  job_system_submit(job_system, wireframe_group, wireframe_worker_start,
+                    wireframe_worker_done, job);
+}
+
 /**
    Single entry point for adding a mesh. The mesh owns its render config, the
    scene owns the mesh list, and everything else is derived:
@@ -431,7 +498,7 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
 
     // load boundbox as default, before wireframe gets loaded
     mesh_topology_wireframe_override(wireframe, &boundbox);
-    mesh_topology_wireframe_create_async(&base, wireframe, job_system);
+    wireframe_create_async(&base, mesh, renderer, job_system);
   }
 
   mesh_ubo_bind(mesh, engine->ubo.mesh, MeshUBO_Mesh);

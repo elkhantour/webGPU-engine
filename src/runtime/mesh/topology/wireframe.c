@@ -15,14 +15,6 @@
 #include "utils/math.h"
 #include "webgpu/webgpu.h"
 
-typedef struct {
-  JobGroup *group;
-  MeshTopology src;              // read-only view of base topology
-  MeshTopologyWireframe *result; // worker writes here
-  uint32_t mesh_generation;      // detects mesh destroyed/rebuilt meanwhile
-} WireframeJob;
-static void wireframe_worker_start(void *data);
-static void wireframe_worker_done(void *data);
 
 static bool mesh_topology_wireframe_is_face(VertexIndex *);
 
@@ -392,35 +384,6 @@ bool mesh_topology_wireframe_is_face(VertexIndex *index) {
   return false;
 }
 
-// ---- worker thread: pure CPU, no GPU, no logger, no shared mutable state
-static void wireframe_worker_start(void *data) {
-  WireframeJob *job = data;
-  mesh_topology_wireframe_create(&job->src, job->result);
-}
-
-// ---- main thread: GPU side
-static void wireframe_worker_done(void *data) {
-  WireframeJob *job = data;
-  JobGroup *group = job->group;
-
-  // TODO: mesh was destroyed or rebuilt while we were computing -> discard
-  // if (!mesh_is_alive(mesh) || mesh->generation != job->mesh_generation) {
-  //   mesh_topology_wireframe_destroy(&job->result);
-  //   free(job);
-  //   return;
-  // }
-
-  mesh_topology_wireframe_upload(job->result);
-
-  // free the vertex attribute and index cpu data (else memory overflow)
-  vertex_attribute_free_data(&job->result->attribute);
-  vertex_index_free_data(&job->result->index);
-
-  if (group->remaining == 0)
-    free(group);
-
-  free(job);
-}
 
 MeshTopologyWireframeStatus
 mesh_topology_wireframe_override(MeshTopologyWireframe *wireframe,
@@ -437,27 +400,3 @@ mesh_topology_wireframe_override(MeshTopologyWireframe *wireframe,
   return MeshTopologyWireframeStatus_Success;
 }
 
-/**
-   Build meshes Wireframe shader in each scene list
-   Establish pipeline from previously set bind groups
- */
-MeshTopologyWireframeStatus
-mesh_topology_wireframe_create_async(MeshTopology *src_topo,
-                                     MeshTopologyWireframe *dest_topo,
-                                     JobSystem *job_system) {
-
-  JobGroup *wireframe_group = calloc(1, sizeof(JobGroup));
-  job_group_init(wireframe_group, 2);
-
-  // Create a worker for the wireframe creation (can be expensive for highpoly)
-  WireframeJob *job = calloc(1, sizeof(*job));
-  job->group = wireframe_group;
-  job->src = *src_topo;
-  job->result = dest_topo;
-  job->mesh_generation = 0; // TODO: remove it?
-
-  job_system_submit(job_system, wireframe_group, wireframe_worker_start,
-                    wireframe_worker_done, job);
-
-  return MeshTopologyWireframeStatus_Success;
-}

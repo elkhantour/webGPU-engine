@@ -29,10 +29,6 @@ MeshTopologyWireframeStatus
 mesh_topology_wireframe_create(MeshTopology *, MeshTopologyWireframe *);
 
 MeshTopologyWireframeStatus
-mesh_topology_wireframe_create_async(MeshTopology *, MeshTopologyWireframe *,
-                                     JobSystem *);
-
-MeshTopologyWireframeStatus
 mesh_topology_wireframe_override(MeshTopologyWireframe *, MeshTopology *);
 
 MeshTopologyWireframeStatus
