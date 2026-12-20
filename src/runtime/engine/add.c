@@ -410,10 +410,10 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
   mesh_set_render_config(mesh, &mesh_config);
   engine_mesh_default_materials(engine, mesh);
 
-  if (scene_add_mesh(scene, mesh, layer) != SceneStatus_Success) { // ASSUMED
+  if (scene_add_mesh(scene, mesh, layer) != SceneStatus_Success) {
     logger_add(LoggerFlag_Error, "Unable to add mesh '%s' to the scene.",
                mesh->name);
-    return EngineStatus_UnfoundEntity; // ASSUMED: use your generic error
+    return EngineStatus_UnfoundEntity;
   }
 
   scene_layer_set_insert_mesh(&scene->layers,
@@ -429,7 +429,8 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
     mesh_topology_boundbox_create(&mesh->topology.base, mesh->model,
                                   &mesh->topology.boundbox);
 
-    mesh_topology_wireframe_override(wireframe, &base);
+    // load boundbox as default, before wireframe gets loaded
+    mesh_topology_wireframe_override(wireframe, &boundbox);
     mesh_topology_wireframe_create_async(&base, wireframe, job_system);
   }
 

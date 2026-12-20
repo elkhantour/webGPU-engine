@@ -16,11 +16,10 @@
 #include "webgpu/webgpu.h"
 
 typedef struct {
-  Mesh *mesh;
   JobGroup *group;
-  MeshTopology src;             // read-only view of base topology
-  MeshTopologyWireframe result; // worker writes here, NOT into the mesh
-  uint32_t mesh_generation;     // detects mesh destroyed/rebuilt meanwhile
+  MeshTopology src;              // read-only view of base topology
+  MeshTopologyWireframe *result; // worker writes here
+  uint32_t mesh_generation;      // detects mesh destroyed/rebuilt meanwhile
 } WireframeJob;
 static void wireframe_worker_start(void *data);
 static void wireframe_worker_done(void *data);
@@ -396,15 +395,13 @@ bool mesh_topology_wireframe_is_face(VertexIndex *index) {
 // ---- worker thread: pure CPU, no GPU, no logger, no shared mutable state
 static void wireframe_worker_start(void *data) {
   WireframeJob *job = data;
-  mesh_topology_wireframe_create(&job->src, &job->result);
+  mesh_topology_wireframe_create(&job->src, job->result);
 }
-
 
 // ---- main thread: GPU side
 static void wireframe_worker_done(void *data) {
   WireframeJob *job = data;
   JobGroup *group = job->group;
-  Mesh *mesh = job->mesh;
 
   // TODO: mesh was destroyed or rebuilt while we were computing -> discard
   // if (!mesh_is_alive(mesh) || mesh->generation != job->mesh_generation) {
@@ -413,13 +410,11 @@ static void wireframe_worker_done(void *data) {
   //   return;
   // }
 
-  mesh->topology.wireframe = job->result;
-  mesh_topology_wireframe_upload(&mesh->topology.wireframe);
+  mesh_topology_wireframe_upload(job->result);
 
   // free the vertex attribute and index cpu data (else memory overflow)
-  MeshTopology topo = mesh_topology_wireframe(mesh);
-  vertex_attribute_free_data(topo.attribute);
-  vertex_index_free_data(topo.index);
+  vertex_attribute_free_data(&job->result->attribute);
+  vertex_index_free_data(&job->result->index);
 
   if (group->remaining == 0)
     free(group);
@@ -458,6 +453,7 @@ mesh_topology_wireframe_create_async(MeshTopology *src_topo,
   WireframeJob *job = calloc(1, sizeof(*job));
   job->group = wireframe_group;
   job->src = *src_topo;
+  job->result = dest_topo;
   job->mesh_generation = 0; // TODO: remove it?
 
   job_system_submit(job_system, wireframe_group, wireframe_worker_start,

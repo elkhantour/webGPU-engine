@@ -2,9 +2,10 @@
 #define _PIPELINE_LAYOUT_UNLIT_H_
 
 #include "runtime/camera/camera.h"
+#include "runtime/material/uniform.h"
 #include "runtime/mesh/mesh.h"
-#include "runtime/viewport/viewport.h"
 #include "runtime/texture/texture.h"
+#include "runtime/viewport/viewport.h"
 #include "utils/path.h"
 
 #include "commons.h"
@@ -13,27 +14,17 @@
 static const WGPUBindGroupLayoutDescriptor unlint_layout_bind_group = {
     // Group 2 (Billboard Material)
     .label = "Group 2 - Billboard Properties",
-    .entryCount = 2,
+    .entryCount = 1,
     .entries =
         (WGPUBindGroupLayoutEntry[]){
             {
-                .binding = 0, // uColor
-                .visibility = WGPUShaderStage_Fragment,
+                .binding = 0,
+                .visibility = WGPUShaderStage_Vertex | WGPUShaderStage_Fragment,
                 .buffer =
                     (WGPUBufferBindingLayout){
                         .type = WGPUBufferBindingType_Uniform,
                         .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(float) * 4, // vec4<f32>
-                    },
-            },
-            {
-                .binding = 1, // uFixedScale
-                .visibility = WGPUShaderStage_Vertex,
-                .buffer =
-                    (WGPUBufferBindingLayout){
-                        .type = WGPUBufferBindingType_Uniform,
-                        .hasDynamicOffset = false,
-                        .minBindingSize = sizeof(float), // f32
+                        .minBindingSize = sizeof(UnlitMaterialUniform),
                     },
             },
         },
