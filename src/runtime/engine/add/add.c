@@ -35,7 +35,7 @@ Scene *engine_add_scene(Engine *engine, const SceneCreateDescriptor *desc) {
 // === Helpers ===
 
 HelperAddDescriptor engine_helper_desc(Engine *engine, size_t target_index) {
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
   return (HelperAddDescriptor){
       .camera = scene->active_camera,
       .viewport = &scene->viewport,
@@ -78,7 +78,7 @@ void engine_add_helper(Engine *engine, Helper *helper) {
                                  EngineAddFlag_TreeHide |
                                      EngineAddFlag_Unselectable);
 
-    selection_manager_register_mesh(engine_get_selection_manager(engine), mesh,
+    selection_manager_register_mesh(engine_selection_manager(engine), mesh,
                                     helper->id, SelectionType_Helper);
   }
 
@@ -93,7 +93,7 @@ Helper *engine_scene_add_camera(Engine *engine,
                                 const CameraCreateDescriptor *desc,
                                 Camera **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
 
   Camera *camera = scene_add_camera(scene, desc);
   if (camera == NULL)
@@ -104,7 +104,7 @@ Helper *engine_scene_add_camera(Engine *engine,
 
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->cameras.count - 1);
-  Helper *helper = helper_manager_add_camera(engine_get_helper_manager(engine),
+  Helper *helper = helper_manager_add_camera(engine_helper_manager(engine),
                                              camera, &helper_desc);
   engine_add_helper(engine, helper);
 
@@ -114,6 +114,6 @@ Helper *engine_scene_add_camera(Engine *engine,
 // === Grid ===
 
 Mesh *engine_add_grid(Engine *engine) {
-  return helper_manager_add_grid(engine_get_helper_manager(engine),
-                                 engine_get_material_manager(engine));
+  return helper_manager_add_grid(engine_helper_manager(engine),
+                                 engine_material_manager(engine));
 }

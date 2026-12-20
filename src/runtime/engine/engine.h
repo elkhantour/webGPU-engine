@@ -2,14 +2,15 @@
 #define _ENGINE_H_
 
 #include "backend/job_system.h"
+#include "backend/pipeline/render.h"
 #include "backend/renderer/renderer.h"
+#include "runtime/debug/debug.h"
 #include "runtime/gizmo/gizmo.h"
 #include "runtime/gui/gui.h"
 #include "runtime/helper/helper.h"
 #include "runtime/light/light.h"
 #include "runtime/material/manager.h"
 #include "runtime/mesh/mesh.h"
-#include "backend/pipeline/render.h"
 #include "runtime/scene/add.h"
 #include "runtime/scene/scene.h"
 #include "runtime/selection/selection.h"
@@ -57,6 +58,7 @@ struct Engine {
   EngineBindGroups bindgroups;
   MaterialManager material_manager;
   HelperManager helper_manager;
+  DebugManager debug_manager;
   SelectionManager selection_manager;
   Gizmo gizmo;
 
@@ -72,32 +74,36 @@ EngineStatus engine_destroy(Engine *);
 
 EngineStatus engine_set_active_scene(Engine *, Scene *);
 
-static inline Scene *engine_get_active_scene(Engine *engine) {
+static inline Scene *engine_active_scene(Engine *engine) {
   return engine->scenes.entries[engine->scenes.active];
 }
 
-static inline Renderer *engine_get_renderer(Engine *engine) {
+static inline Renderer *engine_renderer(Engine *engine) {
   return engine->renderer;
 }
 
-static inline JobSystem *engine_get_job_system(Engine *engine) {
+static inline JobSystem *engine_job_system(Engine *engine) {
   return engine->job_system;
 }
 
-static inline Gui *engine_get_gui(Engine *engine) { return engine->gui; }
+static inline Gui *engine_gui(Engine *engine) { return engine->gui; }
 
-static inline EngineUBO *engine_get_ubo(Engine *engine) { return &engine->ubo; }
+static inline EngineUBO *engine_ubo(Engine *engine) { return &engine->ubo; }
 
-static inline MaterialManager *engine_get_material_manager(Engine *engine) {
+static inline MaterialManager *engine_material_manager(Engine *engine) {
   return &engine->material_manager;
 }
 
-static inline SelectionManager *engine_get_selection_manager(Engine *engine) {
+static inline SelectionManager *engine_selection_manager(Engine *engine) {
   return &engine->selection_manager;
 }
 
-static inline HelperManager *engine_get_helper_manager(Engine *engine) {
+static inline HelperManager *engine_helper_manager(Engine *engine) {
   return &engine->helper_manager;
+}
+
+static inline DebugManager *engine_debug_manager(Engine *engine) {
+  return &engine->debug_manager;
 }
 
 #endif

@@ -44,8 +44,8 @@ static void wireframe_worker_done(void *);
  */
 static void engine_update_shadow_maps(Engine *engine) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   if (renderer->draw_mode != RendererDrawMode_Texture)
     return;
@@ -145,9 +145,9 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
                                   const RendererMeshConfig *config,
                                   const EngineAddFlag flag) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
-  JobSystem *job_system = engine_get_job_system(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
+  JobSystem *job_system = engine_job_system(engine);
 
   /*
      CONFIG:
@@ -196,12 +196,12 @@ EngineStatus engine_add_mesh_core(Engine *engine, Mesh *mesh, const char *layer,
   }
 
   if ((EngineAddFlag_Unselectable & flag) == 0)
-    selection_manager_register_mesh(engine_get_selection_manager(engine), mesh,
+    selection_manager_register_mesh(engine_selection_manager(engine), mesh,
                                     mesh->id, selection_type);
 
-  if (engine_get_gui(engine) && (flag & EngineAddFlag_TreeHide) == 0 &&
+  if (engine_gui(engine) && (flag & EngineAddFlag_TreeHide) == 0 &&
       mesh->parent == NULL)
-    gui_tree_insert(&engine_get_gui(engine)->tree, mesh->id);
+    gui_tree_insert(&engine_gui(engine)->tree, mesh->id);
 
   return EngineStatus_Success;
 }
@@ -262,8 +262,8 @@ engine_scene_add_mesh_custom(Engine *engine, Mesh *mesh, const char *layer,
  */
 EngineStatus engine_scene_remove_mesh(Engine *engine, Mesh *mesh) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   const bool casts_shadow =
       (mesh->render_config.flags & RendererMeshFlag_Shadow) != 0;
@@ -283,8 +283,8 @@ EngineStatus engine_scene_remove_mesh(Engine *engine, Mesh *mesh) {
 EngineStatus engine_scene_remove_mesh_ref_list(Engine *engine,
                                                MeshRefList *list) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   bool casts_shadow = false;
   for (size_t i = 0; i < list->count; i++) {

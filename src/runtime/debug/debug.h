@@ -22,16 +22,13 @@ typedef enum {
 */
 typedef struct {
   MeshRefList objects[DEBUG_OBJECT_COUNT];
-
-  MaterialManager *materials; // owns ray_material
-
   const Material *ray_material; // shared green wireframe for every ray
 } DebugManager;
 
 EXTERN_C_BEGIN
 
 void debug_manager_init(DebugManager *, MaterialManager *);
-void debug_manager_destroy(DebugManager *);
+void debug_manager_destroy(DebugManager *, MaterialManager *);
 
 static inline MeshRefList *debug_manager_objects(DebugManager *debug,
                                                  DebugObject type) {

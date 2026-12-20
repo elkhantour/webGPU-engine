@@ -36,8 +36,8 @@ Helper *engine_scene_add_point_light(Engine *engine, PointLightDescriptor *desc,
                                      const LightCreateFlag flag,
                                      PointLight **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   PointLight *light = scene_add_point_light(scene, desc);
   if (light == NULL)
@@ -79,7 +79,7 @@ Helper *engine_scene_add_point_light(Engine *engine, PointLightDescriptor *desc,
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.point.count - 1);
   Helper *helper = helper_manager_add_point_light(
-      engine_get_helper_manager(engine), light, flag, &helper_desc);
+      engine_helper_manager(engine), light, flag, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -89,8 +89,8 @@ Helper *engine_scene_add_spot_light(Engine *engine, SpotLightDescriptor *desc,
                                     const LightCreateFlag flag,
                                     SpotLight **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   SpotLight *light = scene_add_spot_light(scene, desc);
   if (light == NULL)
@@ -124,7 +124,7 @@ Helper *engine_scene_add_spot_light(Engine *engine, SpotLightDescriptor *desc,
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.spot.count - 1);
   Helper *helper = helper_manager_add_spot_light(
-      engine_get_helper_manager(engine), light, flag, &helper_desc);
+      engine_helper_manager(engine), light, flag, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -134,8 +134,8 @@ Helper *engine_scene_add_sun_light(Engine *engine, SunLightDescriptor *desc,
                                    const LightCreateFlag flag,
                                    SunLight **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   SunLight *light = scene_add_sun_light(scene, desc);
   if (light == NULL)
@@ -170,7 +170,7 @@ Helper *engine_scene_add_sun_light(Engine *engine, SunLightDescriptor *desc,
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.sun.count - 1);
   Helper *helper = helper_manager_add_sun_light(
-      engine_get_helper_manager(engine), light, flag, &helper_desc);
+      engine_helper_manager(engine), light, flag, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -180,7 +180,7 @@ Helper *engine_scene_add_ambient_light(Engine *engine,
                                        AmbientLightDescriptor *desc,
                                        AmbientLight **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
 
   AmbientLight *light = scene_add_ambient_light(scene, desc);
   if (light == NULL)
@@ -198,7 +198,7 @@ Helper *engine_scene_add_ambient_light(Engine *engine,
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, scene->lights.ambient.count - 1);
   Helper *helper = helper_manager_add_ambient_light(
-      engine_get_helper_manager(engine), light, &helper_desc);
+      engine_helper_manager(engine), light, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;

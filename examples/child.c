@@ -4,7 +4,7 @@
 
 void example_child(Engine *engine) {
 
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
 
   RenderPipeline *const *pipeline =
       std_render_pipeline(RenderPipelineType_Default);

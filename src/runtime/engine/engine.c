@@ -20,6 +20,7 @@
 #include "backend/std_resources/samplers.h"
 #include "backend/std_resources/textures.h"
 #include "backend/ubo.h"
+#include "runtime/debug/debug.h"
 #include "runtime/engine/add/add.h"
 #include "runtime/engine/event.h"
 #include "runtime/engine/material.h"
@@ -57,13 +58,13 @@ EngineStatus engine_init(Engine *engine) {
 
   // === Renderer ===
   engine->renderer = rem_new_renderer();
-  renderer_create(engine_get_renderer(engine),
+  renderer_create(engine_renderer(engine),
                   &(RendererCreateDescriptor){
                       .background = (WGPUColor){0.14f, 0.14f, 0.14f, 1.0f},
                       .dpi = 1.0,
                   });
-  renderer_create_buckets(engine_get_renderer(engine));
-  renderer = engine_get_renderer(engine);
+  renderer_create_buckets(engine_renderer(engine));
+  renderer = engine_renderer(engine);
 
   // === Job System ===
   engine->job_system = rem_new_job_system();
@@ -76,7 +77,7 @@ EngineStatus engine_init(Engine *engine) {
   engine->bindgroups.views = ubo_create_bindgroup(
       engine->ubo.view, ViewUBO_View, &mvp_layout, SCENE_GROUP);
 
-  material_manager_init(engine_get_material_manager(engine));
+  material_manager_init(engine_material_manager(engine));
 
   // === Scene and Selection system
   Scene *scene;
@@ -92,30 +93,33 @@ EngineStatus engine_init(Engine *engine) {
   engine_set_active_scene(engine, scene);
   engine_event_register(engine);
 
-  selection_manager_init(engine_get_selection_manager(engine),
+  selection_manager_init(engine_selection_manager(engine),
                          &(SelectionManagerDescriptor){
                              .gizmo = &engine->gizmo,
-                             .helpers = engine_get_helper_manager(engine),
-                             .renderer = engine_get_renderer(engine),
-                             .materials = engine_get_material_manager(engine),
-                             .scene = engine_get_active_scene(engine),
+                             .helpers = engine_helper_manager(engine),
+                             .renderer = engine_renderer(engine),
+                             .materials = engine_material_manager(engine),
+                             .scene = engine_active_scene(engine),
                          });
 
-  helper_manager_init(engine_get_helper_manager(engine),
-                      engine_get_material_manager(engine),
+  helper_manager_init(engine_helper_manager(engine),
+                      engine_material_manager(engine),
                       theme_icon_atlas(&g_theme));
+
+  debug_manager_init(engine_debug_manager(engine),
+                     engine_material_manager(engine));
 
   // === GUI ===
   engine->gui = rem_new_gui();
-  gui_init(engine_get_gui(engine),
+  gui_init(engine_gui(engine),
            &(GuiDescriptor){
                .active_scene = scene,
                .renderer = renderer,
                .theme = &g_theme,
                .dpi = context_dpi(),
-               .selection = engine_get_selection_manager(engine),
-               .helpers = engine_get_helper_manager(engine),
-               .ubo = engine_get_ubo(engine),
+               .selection = engine_selection_manager(engine),
+               .helpers = engine_helper_manager(engine),
+               .ubo = engine_ubo(engine),
            });
 
   // === Loop Callbacks ===
@@ -128,17 +132,17 @@ EngineStatus engine_init(Engine *engine) {
 
     renderer_add_draw_callback(renderer,
                                material_manager_draw_callback,
-			       (void *)engine_get_material_manager(engine),
+			       (void *)engine_material_manager(engine),
                                RendererDrawMode_All);
 
     renderer_add_draw_callback(renderer,
 			       renderer_draw_bucket_callback,
-			       (void *)engine_get_renderer(engine),
+			       (void *)engine_renderer(engine),
 			       RendererDrawMode_All);
 
     renderer_add_draw_callback(renderer,
 			       gui_draw_callback,
-			       (void *)engine_get_gui(engine),
+			       (void *)engine_gui(engine),
                                RendererDrawMode_All);
 
     renderer_add_draw_callback(renderer,
@@ -147,8 +151,8 @@ EngineStatus engine_init(Engine *engine) {
                                RendererDrawMode_All);
   // clang-format on
 
-  Mesh *grid = helper_manager_add_grid(engine_get_helper_manager(engine),
-                                       engine_get_material_manager(engine));
+  Mesh *grid = helper_manager_add_grid(engine_helper_manager(engine),
+                                       engine_material_manager(engine));
 
   engine_scene_add_mesh(engine, grid, NULL,
                         EngineAddFlag_Unselectable | EngineAddFlag_TreeHide);
@@ -158,17 +162,16 @@ EngineStatus engine_init(Engine *engine) {
                                              .profiler = &renderer->profiler,
                                          });
 
-  engine_init_reflection_pass(&scene->probes, engine_get_renderer(engine),
-                              scene);
+  engine_init_reflection_pass(&scene->probes, engine_renderer(engine), scene);
 
-  ao_bake_init(&engine_get_renderer(engine)->texture.ambient_occlusion,
+  ao_bake_init(&engine_renderer(engine)->texture.ambient_occlusion,
                &(AOBakeInitDescriptor){
                    .size = AO_TEXTURE_RESOLUTION,
                    .layer_count = AO_LAYER_COUNT,
                });
 
   engine_init_gizmo(engine, &engine->gizmo);
-  scene_system_set_draw_mode(scene, engine_get_renderer(engine),
+  scene_system_set_draw_mode(scene, engine_renderer(engine),
                              RendererDrawMode_Solid);
 
   return EngineStatus_Success;
@@ -181,18 +184,21 @@ EngineStatus engine_destroy(Engine *engine) {
   ubo_destroy(engine->ubo.view);
   ubo_destroy(engine->ubo.mesh);
 
-  selection_manager_init(engine_get_selection_manager(engine),
+  selection_manager_init(engine_selection_manager(engine),
                          &(SelectionManagerDescriptor){
                              .gizmo = &engine->gizmo,
-                             .helpers = engine_get_helper_manager(engine),
-                             .renderer = engine_get_renderer(engine),
-                             .materials = engine_get_material_manager(engine),
-                             .scene = engine_get_active_scene(engine),
-                             .ubo = engine_get_ubo(engine),
+                             .helpers = engine_helper_manager(engine),
+                             .renderer = engine_renderer(engine),
+                             .materials = engine_material_manager(engine),
+                             .scene = engine_active_scene(engine),
+                             .ubo = engine_ubo(engine),
                          });
 
-  helper_manager_destroy(engine_get_helper_manager(engine),
-                         engine_get_material_manager(engine));
+  helper_manager_destroy(engine_helper_manager(engine),
+                         engine_material_manager(engine));
+
+  debug_manager_destroy(engine_debug_manager(engine),
+                        engine_material_manager(engine));
 
   for (uint8_t i = 0; i < engine->scenes.count; i++)
     scene_destroy(engine->scenes.entries[i]);
@@ -211,10 +217,10 @@ EngineStatus engine_set_active_scene(Engine *engine, Scene *scene) {
     if (engine->scenes.entries[i] == scene) {
       engine->scenes.active = i;
       engine_sync_environment_bindgroup(engine, scene);
-      selection_manager_set_scene(engine_get_selection_manager(engine), scene);
+      selection_manager_set_scene(engine_selection_manager(engine), scene);
 
       // bind scene view and environment to render passes
-      Scene *active_scene = engine_get_active_scene(engine);
+      Scene *active_scene = engine_active_scene(engine);
 
       const UBOSlot *view_slot = &active_scene->view;
       const uint32_t view_offset =
@@ -223,7 +229,7 @@ EngineStatus engine_set_active_scene(Engine *engine, Scene *scene) {
       const UBOSlot *env_slot = &active_scene->environment.ubo_slot;
 
       renderer_update_mesh_passes_views_env_bindgroup(
-          engine_get_renderer(engine), engine->bindgroups.views, view_offset,
+          engine_renderer(engine), engine->bindgroups.views, view_offset,
           engine->bindgroups.environments);
 
       return EngineStatus_Success;
@@ -238,7 +244,7 @@ EngineStatus engine_set_active_scene(Engine *engine, Scene *scene) {
 
 void engine_sync_environment_bindgroup(Engine *engine, Scene *scene) {
 
-  ShadowMap *shadow_map = &engine_get_renderer(engine)->shadow_map;
+  ShadowMap *shadow_map = &engine_renderer(engine)->shadow_map;
   UBO *environment = engine->ubo.environment;
 
   WGPUBuffer env_buffer =
@@ -395,9 +401,9 @@ void engine_init_reflection_pass(ProbeList *list, Renderer *renderer,
 
 // Create transform gizmos and add them to editor gizmo
 void engine_init_gizmo(Engine *engine, Gizmo *gizmo) {
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
 
-  gizmo_create(gizmo, engine_get_material_manager(engine));
+  gizmo_create(gizmo, engine_material_manager(engine));
 
   for (size_t i = 0; i < GIZMO_MODE_COUNT; i++) {
     for (size_t j = 0; j < gizmo->handles[i].count; j++) {

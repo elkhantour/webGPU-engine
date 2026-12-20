@@ -39,7 +39,7 @@ engine_scene_add_probe_reflection_grid(Engine *engine,
                                        ProbeReflectionGridDescriptor *desc,
                                        ProbeReflectionGrid **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
 
   ProbeReflectionGrid *grid = scene_add_probe_reflection_grid(scene, desc);
   if (grid == NULL)
@@ -70,7 +70,7 @@ engine_scene_add_probe_reflection_grid(Engine *engine,
 
   const HelperAddDescriptor helper_desc = engine_helper_desc(engine, 0);
   Helper *helper = helper_manager_add_probe_reflection_grid(
-      engine_get_helper_manager(engine), grid, &helper_desc);
+      engine_helper_manager(engine), grid, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;
@@ -81,8 +81,8 @@ engine_scene_add_probe_reflection_plane(Engine *engine,
                                         ProbeReflectionPlaneDescriptor *desc,
                                         ProbeReflectionPlane **dest) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   // add draw callback if first probe
   if (scene->probes.reflection_plane.count == 0) {
@@ -125,7 +125,7 @@ engine_scene_add_probe_reflection_plane(Engine *engine,
   const HelperAddDescriptor helper_desc =
       engine_helper_desc(engine, HELPER_TARGET_UNDEFINED);
   Helper *helper = helper_manager_add_probe_reflection_plane(
-      engine_get_helper_manager(engine), probe, &helper_desc);
+      engine_helper_manager(engine), probe, &helper_desc);
   engine_add_helper(engine, helper);
 
   return helper;

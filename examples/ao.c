@@ -13,10 +13,10 @@ void example_ao(Engine *engine, bool debug) {
   }
 
   const MeshRefList *lit_meshes;
-  scene_mesh_query_with_flags(engine_get_active_scene(engine),
+  scene_mesh_query_with_flags(engine_active_scene(engine),
                               RendererMeshFlag_Lit, &lit_meshes);
 
-  ao_bake_draw_list(&engine_get_renderer(engine)->texture.ambient_occlusion,
+  ao_bake_draw_list(&engine_renderer(engine)->texture.ambient_occlusion,
                     &(AOBakeDrawDescriptor){
                         .mesh_list = lit_meshes,
                         .global =

@@ -63,8 +63,8 @@ void example_gltf_spa(Engine *engine) {
       NULL);
 
   // adjust Post FX
-  scene_system_set_post_fx_bloom(engine_get_active_scene(engine),
-                                 engine_get_renderer(engine),
+  scene_system_set_post_fx_bloom(engine_active_scene(engine),
+                                 engine_renderer(engine),
                                  (BloomUniform){
                                      .blur = 2,
                                      .downscale = 3,
@@ -72,8 +72,8 @@ void example_gltf_spa(Engine *engine) {
                                      .threshold = 0.300,
                                  });
 
-  scene_system_set_post_fx_composite(engine_get_active_scene(engine),
-                                     engine_get_renderer(engine),
+  scene_system_set_post_fx_composite(engine_active_scene(engine),
+                                     engine_renderer(engine),
                                      (CompositeUniform){
                                          .exposure = 1.020,
                                          .bloom_intensity = 0.320f,
@@ -109,7 +109,7 @@ void example_gltf_podium(Engine *engine) {
           .position = {0.0f, 1.0f, 0.0f},
           .scale = {10.0f, 10.0f, 10.0f},
           .distance = 1.0f,
-          .camera = engine_get_active_scene(engine)->active_camera,
+          .camera = engine_active_scene(engine)->active_camera,
       },
       &plane);
 
@@ -125,5 +125,5 @@ void example_gltf_podium(Engine *engine) {
   // FIXME
   // if (podium)
   //  mesh_shader_texture_bind_probe(podium, plane,
-  //                                 engine_get_active_scene(engine)->ubo);
+  //                                 engine_active_scene(engine)->ubo);
 }

@@ -24,7 +24,7 @@ void engine_event_register(Engine *engine) {
 
   // ASSUMED: owner is only used to remove the events later. They now belong
   // to the engine; swap for an engine-level owner id if you have one.
-  const reg_id_t owner = engine_get_active_scene(engine)->id;
+  const reg_id_t owner = engine_active_scene(engine)->id;
 
   html_event_add_mouse_move(&(HTMLEventMouse){
       .callback = engine_event_mouse,
@@ -85,7 +85,7 @@ bool engine_event_key(int eventType, const EmscriptenKeyboardEvent *event,
  */
 void engine_event_sync_view(Engine *engine) {
 
-  Scene *scene = engine_get_active_scene(engine);
+  Scene *scene = engine_active_scene(engine);
   EngineUBO *ubo = &engine->ubo;
 
   // camera controls (orbit, fly...)

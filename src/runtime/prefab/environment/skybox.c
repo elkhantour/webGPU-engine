@@ -79,8 +79,8 @@ void prefab_skybox_create_from_texture(Engine *engine,
                                        const size_t resolution,
                                        const mip_t blur) {
 
-  Renderer *renderer = engine_get_renderer(engine);
-  Scene *scene = engine_get_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
 
   ComputePass mipmap;
   compute_pass_mipmap_create(&mipmap, &(ComputePassDescriptor){
@@ -133,8 +133,8 @@ void prefab_skybox_create_from_texture(Engine *engine,
                                          .primitive = &box_primitive,
                                      });
 
-  const Material *mat = material_new(engine_get_material_manager(engine), Material_Skybox, NULL);
-  material_set_texture(engine_get_material_manager(engine), mat, 0, *view);
+  const Material *mat = material_new(engine_material_manager(engine), Material_Skybox, NULL);
+  material_set_texture(engine_material_manager(engine), mat, 0, *view);
   mesh_set_material(skybox_mesh, MeshMaterial_Texture, mat);
 
   engine_scene_add_mesh(engine, skybox_mesh, NULL,
@@ -156,8 +156,8 @@ static void on_texture_job_done(TextureStatus status, const Texture *texture,
   const TextureResolution resolution = job->resolution;
   Engine *engine = job->engine;
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   // create global texture
   SceneEnvironmentSkybox *scene_skybox =
@@ -195,7 +195,7 @@ void prefab_skybox_create(Engine *engine,
   job->blur = desc->blur;
   job->resolution = desc->resolution;
 
-  texture_create_cubemap_from_file_async(engine_get_job_system(engine),
+  texture_create_cubemap_from_file_async(engine_job_system(engine),
                                          &(TextureCreateCubeMapDescriptor){
                                              .path = &desc->path,
                                              .format = TEXTURE_FORMAT_OFFSCREEN,
@@ -211,7 +211,7 @@ void prefab_skybox_gradient_create(
     Engine *engine, const PrefabSkyboxGradientCreateDescriptor *desc) {
 
   SceneEnvironmentSkybox *scene_skybox =
-      scene_environment_skybox(&engine_get_active_scene(engine)->environment);
+      scene_environment_skybox(&engine_active_scene(engine)->environment);
 
   WGPUTexture *skybox_texture = &scene_skybox->texture;
   WGPUTextureView *skybox_cubemap_view = &scene_skybox->view;

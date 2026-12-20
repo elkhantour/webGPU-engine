@@ -7,8 +7,8 @@
 
 void example_glass_probe_grid(Engine *engine, bool debug) {
 
-  Scene *scene = engine_get_active_scene(engine);
-  Renderer *renderer = engine_get_renderer(engine);
+  Scene *scene = engine_active_scene(engine);
+  Renderer *renderer = engine_renderer(engine);
 
   Helper *grid_probe =
       engine_scene_add_probe_reflection_grid(engine,
@@ -103,7 +103,7 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
           .normal = {0.0f, 1.0f, 0.0f},
           .scale = {scale + 5.0f, scale + 5.0f, scale + 5.0f},
           .distance = 3.0f,
-          .camera = engine_get_active_scene(engine)->active_camera,
+          .camera = engine_active_scene(engine)->active_camera,
       },
       &plane);
 
@@ -144,10 +144,10 @@ void example_glass_probe_plane(Engine *engine, bool debug) {
   //  shader_update_uniform_buffer(
   //     shader, shader_pipeline(shader)->bindings.probe->group,
   //     shader_pipeline(shader)->bindings.probe->list,
-  //     ubo_buffer_handle(engine_get_active_scene(engine)->ubo,
+  //     ubo_buffer_handle(engine_active_scene(engine)->ubo,
   //                       UBOType_ProbeList),
   //     0, ShaderUpdateFlag_ReleasePrevious);
 
   // FIXME mesh_shader_texture_bind_probe(mesh, plane,
-  //                               engine_get_active_scene(engine)->ubo);
+  //                               engine_active_scene(engine)->ubo);
 }
